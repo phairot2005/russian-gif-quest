@@ -228,14 +228,24 @@
       will-change: transform;
       transition: transform 270ms var(--duo-ease);
     }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
     .btn {
-      flex: 1 1 110px; min-height: 44px; border: none; border-radius: 12px;
+      min-height: 46px; border: none; border-radius: 12px;
       font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       transition: transform var(--flow-ms) var(--steady-ease), filter var(--flow-ms) var(--steady-ease);
     }
+    .btn-icon { font-size: 1.18rem; line-height: 1; }
+    .btn-badge { font-size: 0.78rem; font-weight: 900; line-height: 1; }
     .btn:active { transform: scale(0.97); }
-    .btn-check { background: var(--ok); color: #052e16; }
+    .btn-check {
+      grid-column: 1 / -1;
+      background: var(--ok); color: #052e16; font-size: 0.98rem;
+    }
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-hint { background: rgba(245,158,11,0.2); color: #b45309; border: 1px solid rgba(245,158,11,0.45); }
     body:not(.light) .btn-hint { color: #fde68a; }
@@ -327,10 +337,10 @@
         <div class="tray" id="tray"></div>
         <div class="bank" id="bank"></div>
         <div class="actions">
-          <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
-          <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
-          <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
-          <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
+          <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียง" title="ฟังเสียง"><span class="btn-icon">🔊</span></button>
+          <button class="btn btn-mic" id="micBtn" onclick="toggleMic()" aria-label="ไมค์พูดตาม" title="ไมค์พูดตาม"><span class="btn-icon">🎙</span></button>
+          <button class="btn btn-hint" onclick="useHint()" aria-label="ใบ้ชิปแรก (-5 XP)" title="ใบ้ชิปแรก (-5 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-5</span></button>
+          <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon">↺</span></button>
           <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
         </div>
       </div>
@@ -721,7 +731,7 @@
     rec.interimResults = false;
     rec.maxAlternatives = 1;
 
-    rec.onstart = () => { listening = true; btn.classList.add("listening"); btn.textContent = "กำลังฟัง..."; };
+    rec.onstart = () => { listening = true; btn.classList.add("listening"); btn.setAttribute("aria-label", "กำลังฟัง"); };
     rec.onresult = (e) => {
       const heard = e.results[0][0].transcript || "";
       const targetParts = normRu(item.word).split(" ").filter(Boolean);
@@ -734,7 +744,7 @@
       beep(false);
       showMicResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
     };
-    rec.onend = () => { listening = false; btn.classList.remove("listening"); btn.textContent = "ไมค์พูดตาม"; };
+    rec.onend = () => { listening = false; btn.classList.remove("listening"); btn.setAttribute("aria-label", "ไมค์พูดตาม"); };
     rec.start();
   }
 
