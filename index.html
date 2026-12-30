@@ -18,11 +18,21 @@
     .top {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
       padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 12px; flex-wrap: wrap;
+      margin-bottom: 10px; flex-wrap: wrap;
     }
     .brand { font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
     .hud { display: flex; gap: 6px; font-size: 0.78rem; font-weight: 700; flex-wrap: nowrap; align-items: center; overflow-x: auto; }
     .pill { background: var(--bg); border: 1px solid var(--line); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+    .cat-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+    .cat-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--line);
+      padding: 6px 11px; border-radius: 99px; font-size: 0.76rem; font-weight: 800;
+      white-space: nowrap; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
     .bar-wrap {
       height: 7px; background: var(--card); border: 1px solid var(--line);
       border-radius: 99px; overflow: hidden; margin-bottom: 12px;
@@ -61,6 +71,12 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
       margin-bottom: 8px;
+    }
+    .ru-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cat-tag {
+      font-size: 0.72rem; font-weight: 800; color: #c4b5fd;
+      background: rgba(124,92,255,0.18); border: 1px solid rgba(124,92,255,0.45);
+      padding: 3px 8px; border-radius: 99px;
     }
     .ru-word { font-size: 1.2rem; font-weight: 900; color: var(--accent-2); }
     .ru-read { color: var(--muted); font-size: 0.85rem; }
@@ -111,13 +127,15 @@
   <div class="top">
     <div class="brand">Russian GIF Quest</div>
     <div class="hud">
-      <span class="pill" id="qIdx">ข้อ 1/4</span>
+      <span class="pill" id="qIdx">ข้อ 1/11</span>
       <span class="pill" id="streakVal">Streak 0</span>
       <span class="pill" id="xpVal">XP 0</span>
       <span class="pill" id="missVal">ซ่อม 0</span>
       <button class="chip" onclick="toggleSfx()" id="sfxBtn">SFX ON</button>
     </div>
   </div>
+
+  <div class="cat-bar" id="catBar" role="tablist" aria-label="หมวดหมู่คำศัพท์"></div>
 
   <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
 
@@ -140,7 +158,10 @@
     </div>
 
     <div class="ru-head">
-      <div class="ru-word" id="ruWord">Приве́т!</div>
+      <div class="ru-meta">
+        <span class="cat-tag" id="catTag">1. ทักทาย & ร่ำลา</span>
+        <div class="ru-word" id="ruWord">Приве́т!</div>
+      </div>
       <div class="ru-read" id="ruRead">ปรี-เวียต</div>
     </div>
 
@@ -173,9 +194,24 @@
 </div>
 
 <script>
+  const CATEGORIES = [
+    { id: "all", label: "ทั้งหมด" },
+    { id: "greeting", label: "1. ทักทาย & ร่ำลา" },
+    { id: "reaction", label: "2. ถามไถ่ & ตอบรับ" },
+    { id: "polite", label: "3. มารยาท & แก้ขัด" },
+    { id: "reply", label: "4. ยืนยัน & ต่อรอง" },
+    { id: "pause", label: "5. คนคิด & ชี้ของ" },
+    { id: "routine", label: "6. กิจวัตร & ชวนกัน" },
+    { id: "food", label: "7. ของกิน & เครื่องดื่ม" },
+    { id: "items", label: "8. ของใช้ส่วนตัว & ห้อง" },
+    { id: "campus", label: "9. เรียน & เดินทาง" },
+    { id: "money_help", label: "10. เงิน เวลา & ช่วยเหลือ" }
+  ];
+
   const QUESTS = [
     {
       id: "G1",
+      cat: "greeting",
       gif: "./1798614156094.gif",
       word: "Приве́т!",
       read: "ปรี-เวียต",
@@ -200,6 +236,7 @@
     },
     {
       id: "G2",
+      cat: "reaction",
       gif: "./1798615979232.gif",
       word: "Как дела́?",
       read: "กัค เด-ลา",
@@ -224,6 +261,7 @@
     },
     {
       id: "G3",
+      cat: "reaction",
       gif: "./1798616462041.gif",
       word: "Отли́чно!",
       read: "อัต-ลีช-นา",
@@ -248,6 +286,7 @@
     },
     {
       id: "G4",
+      cat: "reaction",
       gif: "./1798617000000.gif",
       word: "Хорошо́!",
       read: "คะ-รอ-โช",
@@ -272,6 +311,7 @@
     },
     {
       id: "G5",
+      cat: "greeting",
       gif: "./1798614435635.gif",
       word: "Здра́вствуйте!",
       read: "ซดราฟ-สต์วุย-เตีย",
@@ -296,6 +336,7 @@
     },
     {
       id: "G6",
+      cat: "greeting",
       gif: "./1798603377954.gif",
       word: "Пока́!",
       read: "ปา-กา",
@@ -320,6 +361,7 @@
     },
     {
       id: "G7",
+      cat: "greeting",
       gif: "./1798605651410.gif",
       word: "До свида́ния!",
       read: "ดอ สวี-ดา-นียา",
@@ -344,6 +386,7 @@
     },
     {
       id: "G8",
+      cat: "polite",
       gif: "./1798607178938.gif",
       word: "Извини́те!",
       read: "อิซ-วี-นี-เตีย",
@@ -368,6 +411,7 @@
     },
     {
       id: "G9",
+      cat: "polite",
       gif: "./1798608769550.gif",
       word: "Спаси́бо!",
       read: "สปา-ซี-บา",
@@ -392,6 +436,7 @@
     },
     {
       id: "G10",
+      cat: "polite",
       gif: "./1798609487702.gif",
       word: "Пожа́луйста!",
       read: "ปา-จาล-สต้า",
@@ -416,6 +461,7 @@
     },
     {
       id: "G11",
+      cat: "reply",
       gif: "./1798610160062.gif",
       word: "Да / Нет",
       read: "ดา / เนียต",
@@ -459,6 +505,7 @@
 
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
+  let activeCat = "all";
   let queue = buildQueue();
   let qPos = 0;
   let picked = [];
@@ -475,9 +522,35 @@
     } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }; }
   }
   function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+  function getCatLabel(catId) {
+    const found = CATEGORIES.find(c => c.id === catId);
+    return found ? found.label : "ทั่วไป";
+  }
+  function getFilteredIndices() {
+    if (activeCat === "all") return QUESTS.map((_, i) => i);
+    const list = QUESTS.map((q, i) => (q.cat === activeCat ? i : -1)).filter(i => i >= 0);
+    return list.length ? list : QUESTS.map((_, i) => i);
+  }
   function buildQueue() {
-    const base = QUESTS.map((_, i) => i);
-    return state.misses.length ? base.concat(state.misses.slice(0, 2)) : base;
+    const base = getFilteredIndices();
+    const extraMisses = state.misses.filter(i => base.includes(i)).slice(0, 2);
+    return extraMisses.length ? base.concat(extraMisses) : base;
+  }
+  function setCategory(catId) {
+    clearTimeout(nextTimer);
+    activeCat = catId;
+    queue = buildQueue();
+    qPos = 0;
+    renderCatBar();
+    renderQ(true);
+  }
+  function renderCatBar() {
+    const bar = document.getElementById("catBar");
+    bar.innerHTML = CATEGORIES.map(c => {
+      const count = c.id === "all" ? QUESTS.length : QUESTS.filter(q => q.cat === c.id).length;
+      const active = activeCat === c.id ? "active" : "";
+      return `<button class="cat-btn ${active}" onclick="setCategory('${c.id}')">${c.label} (${count})</button>`;
+    }).join("");
   }
   function stripStress(s) { return s.replace(/́/g, ""); }
   function normRu(s) {
@@ -634,6 +707,7 @@
     gifBox.classList.remove("broken");
     if (gifImg.getAttribute("src") !== item.gif) gifImg.src = item.gif;
 
+    document.getElementById("catTag").textContent = getCatLabel(item.cat);
     document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
     document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
     document.getElementById("hintText").textContent = item.hint;
@@ -730,6 +804,7 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
+  renderCatBar();
   renderQ(true);
 </script>
 </body>
