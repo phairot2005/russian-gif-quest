@@ -30,10 +30,11 @@
       -webkit-user-select: text;
       user-select: text;
     }
-    html { overflow-y: scroll; }
+    html { overflow-y: scroll; overflow-anchor: none; }
     body {
       margin: 0; background: var(--bg); color: var(--text); padding: 16px;
-      display: flex; justify-content: center; overflow-x: hidden;
+      display: flex; justify-content: center; align-items: flex-start;
+      min-height: 100dvh; overflow-x: hidden; overflow-anchor: none;
       transition: background var(--flow-ms) var(--steady-ease), color var(--flow-ms) var(--steady-ease);
     }
     .wrap { width: 100%; max-width: 680px; }
@@ -134,7 +135,7 @@
       z-index: 2;
     }
     .view-panel.anim-out-zoom {
-      animation: zoomOut 140ms var(--duo-ease) both;
+      animation: zoomOut 120ms var(--duo-ease) both;
       pointer-events: none;
       z-index: 1;
     }
@@ -626,21 +627,34 @@
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
-    stackEl.classList.add("is-transitioning");
-    stackEl.style.maxHeight = "";
-
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
 
-    outgoing.classList.add("is-leaving", isIn ? "anim-out-push" : "anim-out-zoom");
-    incoming.classList.add("is-entering", isIn ? "anim-in-zoom" : "anim-in-pull");
+    if (!isIn) {
+      outgoing.classList.add("is-hidden");
+      incoming.classList.add("is-entering", "anim-in-pull");
+      window.scrollTo({ top: homeScrollY, behavior: "instant" });
 
-    window.scrollTo({ top: isIn ? 0 : homeScrollY, behavior: "instant" });
+      const finishOut = () => {
+        clearTimeout(viewTimer);
+        incoming.removeEventListener("animationend", finishOut);
+        activeFinish = null;
+        clearAnimClasses(incoming);
+      };
+      activeFinish = finishOut;
+      incoming.addEventListener("animationend", finishOut, { once: true });
+      viewTimer = setTimeout(finishOut, FLOW_MS + 50);
+      return;
+    }
 
-    const outDuration = isIn ? FLOW_MS : 140;
-    const finish = () => {
+    stackEl.classList.add("is-transitioning");
+    outgoing.classList.add("is-leaving", "anim-out-push");
+    incoming.classList.add("is-entering", "anim-in-zoom");
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    const finishIn = () => {
       clearTimeout(viewTimer);
-      outgoing.removeEventListener("animationend", finish);
+      outgoing.removeEventListener("animationend", finishIn);
       activeFinish = null;
       clearAnimClasses(outgoing);
       outgoing.classList.add("is-hidden");
@@ -648,9 +662,9 @@
       stackEl.classList.remove("is-transitioning");
     };
 
-    activeFinish = finish;
-    outgoing.addEventListener("animationend", finish, { once: true });
-    viewTimer = setTimeout(finish, outDuration + 50);
+    activeFinish = finishIn;
+    outgoing.addEventListener("animationend", finishIn, { once: true });
+    viewTimer = setTimeout(finishIn, FLOW_MS + 50);
   }
 
   function openCategory(catId) {
