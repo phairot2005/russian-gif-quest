@@ -11,6 +11,7 @@
       --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
       --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
@@ -27,8 +28,9 @@
     }
     .stat-box {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 9px 8px; text-align: center;
+      padding: 9px 8px; text-align: center; transition: transform 0.22s var(--ease-out), border-color 0.22s ease;
     }
+    .stat-box.bump { transform: scale(1.05); border-color: var(--accent-2); }
     .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 0.96rem; font-weight: 900; margin-top: 2px; }
     .hero-card {
@@ -42,10 +44,11 @@
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
       padding: 13px 14px; display: flex; align-items: center; gap: 12px;
       cursor: pointer; text-align: left; color: var(--text); width: 100%;
-      transition: border-color 0.18s, transform 0.15s;
+      transition: border-color 0.18s, transform 0.2s var(--ease-out), background 0.18s ease;
+      animation: viewEnter 0.28s var(--ease-out) both;
     }
-    .cat-card:hover { border-color: var(--accent-2); }
-    .cat-card:active { transform: scale(0.99); }
+    .cat-card:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+    .cat-card:active { transform: scale(0.985); }
     .cat-code {
       min-width: 44px; height: 44px; border-radius: 12px;
       background: var(--card-2); border: 1px solid var(--line);
@@ -61,15 +64,22 @@
       padding: 5px 9px; border-radius: 99px; white-space: nowrap;
     }
     .hidden { display: none !important; }
+    .view-enter { animation: viewEnter 0.28s var(--ease-out) both; }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .bar-wrap {
       height: 7px; background: var(--card); border: 1px solid var(--line);
       border-radius: 99px; overflow: hidden; margin-bottom: 12px;
     }
-    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.36s var(--ease-out); }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-      padding: 16px; margin-bottom: 12px; transition: border-color 0.2s, box-shadow 0.2s;
+      padding: 16px; margin-bottom: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.18s ease, transform 0.22s var(--ease-out);
     }
+    .card.q-swap { opacity: 0; transform: translateY(8px); }
     .card.ok-glow { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34,197,94,0.3); }
     .card.bad-glow { border-color: var(--bad); box-shadow: 0 0 0 1px rgba(239,68,68,0.3); animation: cardShake 0.3s ease; }
     @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
@@ -89,11 +99,14 @@
     .toggles label {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
+      transition: border-color 0.15s ease;
     }
     .vibe-btn {
       background: var(--bg); color: var(--muted); border: 1px solid var(--line);
       padding: 6px 10px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.78rem;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s var(--ease-out);
     }
+    .vibe-btn:active { transform: scale(0.95); }
     .vibe-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
     .ru-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -119,14 +132,23 @@
     .chip {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
+      transition: transform 0.16s var(--ease-out), opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .chip.pop { animation: chipPop 0.2s var(--ease-out); }
+    @keyframes chipPop {
+      from { opacity: 0.4; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
+    .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.28; pointer-events: none; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       flex: 1 1 110px; min-height: 44px; border: none; border-radius: 12px;
       font-weight: 800; cursor: pointer;
+      transition: transform 0.15s var(--ease-out), filter 0.15s ease;
     }
+    .btn:active { transform: scale(0.97); }
     .btn-check { background: var(--ok); color: #052e16; }
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-hint { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
@@ -137,7 +159,7 @@
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
     }
-    .mascot.show { display: flex; }
+    .mascot.show { display: flex; animation: viewEnter 0.24s var(--ease-out) both; }
     .mascot.roast { border-color: var(--bad); }
     .mascot.smug { border-color: var(--ok); }
     .mascot.chill { border-color: var(--accent-2); }
@@ -148,6 +170,9 @@
     }
     .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
     .mascot-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -161,10 +186,10 @@
   </div>
 
   <div class="hud-grid">
-    <div class="stat-box"><div class="stat-lbl" id="catLbl">หมวด</div><div class="stat-val" id="catStat">13</div></div>
-    <div class="stat-box"><div class="stat-lbl">Streak</div><div class="stat-val" id="streakVal">0</div></div>
-    <div class="stat-box"><div class="stat-lbl">XP</div><div class="stat-val" id="xpVal">0</div></div>
-    <div class="stat-box"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
+    <div class="stat-box" id="catBox"><div class="stat-lbl" id="catLbl">หมวด</div><div class="stat-val" id="catStat">13</div></div>
+    <div class="stat-box" id="streakBox"><div class="stat-lbl">Streak</div><div class="stat-val" id="streakVal">0</div></div>
+    <div class="stat-box" id="xpBox"><div class="stat-lbl">XP</div><div class="stat-val" id="xpVal">0</div></div>
+    <div class="stat-box" id="missBox"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
   </div>
 
   <section id="homeView">
@@ -390,8 +415,10 @@
   let queue = [];
   let qPos = 0;
   let picked = [];
+  let lastPickedIdx = -1;
   let bankOrder = [];
   let nextTimer = null;
+  let swapTimer = null;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -414,12 +441,22 @@
     return extraMisses.length ? base.concat(extraMisses) : base;
   }
 
+  function bumpBox(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 240);
+  }
+
   function renderHome() {
     const list = document.getElementById("catList");
-    list.innerHTML = CATEGORIES.map(c => {
+    list.innerHTML = CATEGORIES.map((c, idx) => {
       const count = c.id === "all" ? QUESTS.length : QUESTS.filter(q => q.cat === c.id).length;
+      const delay = Math.min(idx * 24, 240);
       return `
-        <button class="cat-card" onclick="openCategory('${c.id}')">
+        <button class="cat-card" style="animation-delay:${delay}ms" onclick="openCategory('${c.id}')">
           <div class="cat-code">${c.code}</div>
           <div class="cat-body">
             <div class="cat-name">${c.label}</div>
@@ -432,7 +469,7 @@
   }
 
   function openCategory(catId) {
-    clearTimeout(nextTimer);
+    clearTimeout(nextTimer); clearTimeout(swapTimer);
     activeCat = catId;
     queue = buildQueue();
     if (!queue.length) {
@@ -442,11 +479,11 @@
     qPos = 0;
     view = "play";
     syncViews();
-    renderQ(true);
+    renderQ(true, false);
   }
 
   function goHome() {
-    clearTimeout(nextTimer);
+    clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
     view = "home";
     syncViews();
@@ -456,8 +493,14 @@
 
   function syncViews() {
     const isPlay = view === "play";
-    document.getElementById("homeView").classList.toggle("hidden", isPlay);
-    document.getElementById("playView").classList.toggle("hidden", !isPlay);
+    const homeEl = document.getElementById("homeView");
+    const playEl = document.getElementById("playView");
+    homeEl.classList.toggle("hidden", isPlay);
+    playEl.classList.toggle("hidden", !isPlay);
+    const activeEl = isPlay ? playEl : homeEl;
+    activeEl.classList.remove("view-enter");
+    void activeEl.offsetWidth;
+    activeEl.classList.add("view-enter");
     document.getElementById("backBtn").classList.toggle("hidden", !isPlay);
     document.getElementById("topBrand").textContent = isPlay ? getCatObj(activeCat).label : "Russian GIF Quest";
   }
@@ -588,20 +631,12 @@
     document.getElementById("barFill").style.width = `${Math.round(((qPos % total) / total) * 100)}%`;
   }
 
-  function renderQ(resetSelection = true) {
-    renderHud(); renderVibeButtons();
+  function paintQuestionContent() {
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
     const showStress = document.getElementById("optStress").checked;
     const showTh = document.getElementById("optTh").checked;
 
-    if (resetSelection) {
-      picked = [];
-      bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
-      hideMascot();
-    }
-
-    document.getElementById("stageCard").className = "card";
     const gifBox = document.getElementById("gifBox");
     const gifImg = document.getElementById("gifImg");
     gifBox.classList.remove("broken");
@@ -615,21 +650,50 @@
     drawTrayAndBank();
   }
 
+  function renderQ(resetSelection = true, animateSwap = false) {
+    renderHud(); renderVibeButtons();
+    const qIdx = queue[qPos % queue.length];
+    const item = QUESTS[qIdx];
+    const card = document.getElementById("stageCard");
+
+    if (resetSelection) {
+      picked = [];
+      lastPickedIdx = -1;
+      bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
+      hideMascot();
+    }
+
+    card.classList.remove("ok-glow", "bad-glow");
+
+    if (!animateSwap) {
+      paintQuestionContent();
+      return;
+    }
+
+    clearTimeout(swapTimer);
+    card.classList.add("q-swap");
+    swapTimer = setTimeout(() => {
+      paintQuestionContent();
+      card.classList.remove("q-swap");
+    }, 150);
+  }
+
   function drawTrayAndBank() {
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
     tray.innerHTML = picked.length
-      ? picked.map((p, i) => `<button class="chip" onclick="removePick(${i})">${p.w} ✕</button>`).join("")
+      ? picked.map((p, i) => `<button class="chip ${p.i === lastPickedIdx ? "pop" : ""}" onclick="removePick(${i})">${p.w} ✕</button>`).join("")
       : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
       return `<button class="chip ${used ? "used" : ""}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
+    lastPickedIdx = -1;
   }
 
-  function addPick(i, w) { picked.push({ i, w }); drawTrayAndBank(); }
+  function addPick(i, w) { picked.push({ i, w }); lastPickedIdx = i; drawTrayAndBank(); }
   function removePick(pos) { picked.splice(pos, 1); drawTrayAndBank(); }
-  function clearTray() { picked = []; drawTrayAndBank(); }
+  function clearTray() { picked = []; lastPickedIdx = -1; drawTrayAndBank(); }
 
   function useHint() {
     const item = QUESTS[queue[qPos % queue.length]];
@@ -638,8 +702,9 @@
     const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
     if (!match) return;
     picked.push({ i: match.i, w: match.w });
+    lastPickedIdx = match.i;
     state.xp = Math.max(0, state.xp - 5);
-    saveState(); renderHud(); drawTrayAndBank();
+    saveState(); renderHud(); bumpBox("xpBox"); drawTrayAndBank();
   }
 
   function showMascot(ok, item) {
@@ -692,12 +757,12 @@
     if (ok) {
       state.xp += 25; state.streak += 1;
       state.misses = state.misses.filter(x => x !== qIdx);
-      saveState(); speakTarget();
-      nextTimer = setTimeout(() => { qPos++; renderQ(true); }, 1400);
+      saveState(); renderHud(); bumpBox("xpBox"); bumpBox("streakBox"); speakTarget();
+      nextTimer = setTimeout(() => { qPos++; renderQ(true, true); }, 1400);
     } else {
       state.streak = 0;
       if (!state.misses.includes(qIdx)) state.misses.push(qIdx);
-      saveState(); renderHud();
+      saveState(); renderHud(); bumpBox("missBox");
     }
   }
 
