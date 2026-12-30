@@ -87,6 +87,8 @@
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-hint { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
     .btn-tts { background: var(--accent); color: #fff; }
+    .btn-mic { background: rgba(56,189,248,0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.5); }
+    .btn-mic.listening { background: rgba(239,68,68,0.22); color: #fecaca; border-color: var(--bad); }
     .mascot {
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
@@ -109,7 +111,7 @@
   <div class="top">
     <div class="brand">Russian GIF Quest</div>
     <div class="hud">
-      <span class="pill" id="qIdx">ข้อ 1/2</span>
+      <span class="pill" id="qIdx">ข้อ 1/4</span>
       <span class="pill" id="streakVal">Streak 0</span>
       <span class="pill" id="xpVal">XP 0</span>
       <span class="pill" id="missVal">ซ่อม 0</span>
@@ -148,6 +150,7 @@
     <div class="bank" id="bank"></div>
     <div class="actions">
       <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
+      <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
       <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
       <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
       <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
@@ -238,8 +241,8 @@
         "สวัสดี (กันเองมาก)",
         "ใช้กับเพื่อนรุ่นเดียวกัน",
         "ลาก่อน (กันเอง)",
-        "ขอโทษนะ",
         "ขอบคุณมาก",
+        "ขอโทษนะ",
         "ราตรีสวัสดิ์"
       ]
     },
@@ -267,18 +270,22 @@
         "ราตรีสวัสดิ์"
       ]
     }
-    ];
+  ];
 
   const LINES = {
     roast: {
       label: "โหมดกวนตีน",
       ok: ["เออ ถูกก็ได้... รอดตัวหลอกไปได้รอบนี้", "ไม่โดนชิปหลอกลากลงเหว ถือว่ามีพัฒนาการ"],
-      bad: ["โดนชิปหลอกเต็ม ๆ เลยดิ แยกไม่ออกเหรอว่าอันไหนเพื่อน อันไหนผู้ใหญ่?", "จับมั่วจนคนในสวนแอบซุบซิบกันแล้วเนี่ย"]
+      bad: ["โดนชิปหลอกเต็ม ๆ เลยดิ แยกไม่ออกเหรอว่าอันไหนเพื่อน อันไหนผู้ใหญ่?", "จับมั่วจนคนในสวนแอบซุบซิบกันแล้วเนี่ย"],
+      micOk: ["ลิ้นไม่พันกันรอบนี้ ถือว่าพอรอดในมอสโก", "ออกเสียงชัดใช้ได้ ไม่โดนเจ้าของภาษาขมวดคิ้ว"],
+      micBad: ["เสียงหลุดไปไกลเลย ลองกดฟังเสียงก่อนแล้วค่อยพูดใหม่ดิ", "ฟังไมค์จับสิ รัสเซียแท้ ๆ หรือคำพากย์นรกเนี่ย"]
     },
     chill: {
       label: "โหมดโค้ช",
       ok: ["จับคู่บริบทได้แม่นมาก! จำระดับความสุภาพแบบนี้ไว้ใช้จริงได้เลย", "ยอดเยี่ยม แยกความหมายกับคนใช้ได้ครบทั้ง 3 ชิป"],
-      bad: ["เกือบแล้ว ลองแยกก่อนว่าคำนี้ 'กันเอง' หรือ 'ทางการ' แล้วค่อยจิ้มใหม่", "ยังไม่ครบ 3 ชิปที่ตรงกันนะ ดูคำเฉลยด้านล่างแล้วลองซ่อมอีกรอบ"]
+      bad: ["เกือบแล้ว ลองแยกก่อนว่าคำนี้ 'กันเอง' หรือ 'ทางการ' แล้วค่อยจิ้มใหม่", "ยังไม่ครบ 3 ชิปที่ตรงกันนะ ดูคำเฉลยด้านล่างแล้วลองซ่อมอีกรอบ"],
+      micOk: ["ออกเสียงตรงเป้ามาก! ลองพูดย้ำอีกทีให้ชินกล้ามเนื้อปาก", "สำเนียงโอเคเลย ฟังออกชัดเจน"],
+      micBad: ["ใกล้เคียงนะ ลองกด 'ฟังเสียง' 0.9x–1x แล้วออกเสียงตามช้า ๆ อีกที", "ไมค์ยังจับไม่ตรงคำเป้า ลองเน้นพยางค์ที่ลงเสียงหนักดู"]
     }
   };
 
@@ -289,6 +296,10 @@
   let picked = [];
   let bankOrder = [];
   let nextTimer = null;
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  let listening = false;
 
   function loadState() {
     try {
@@ -301,6 +312,9 @@
     return state.misses.length ? base.concat(state.misses.slice(0, 2)) : base;
   }
   function stripStress(s) { return s.replace(/́/g, ""); }
+  function normRu(s) {
+    return (s || "").toLowerCase().replace(/ё/g, "е").replace(/[́.,!?…—•-]/g, " ").replace(/\s+/g, " ").trim();
+  }
   function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
   function setVibe(v) {
     state.vibe = v; saveState(); renderVibeButtons();
@@ -348,6 +362,79 @@
       u.lang = "th-TH"; u.rate = 1.08; u.pitch = state.vibe === "roast" ? 1.25 : 1.05;
       speechSynthesis.speak(u);
     } catch {}
+  }
+
+  function toggleMic() {
+    const item = QUESTS[queue[qPos % queue.length]];
+    const btn = document.getElementById("micBtn");
+    if (!SpeechRec) {
+      showMicResult(false, "เครื่องนี้ไม่รองรับไมค์ในเบราว์เซอร์", `เป้า: ${stripStress(item.word)}`);
+      return;
+    }
+    if (listening && rec) {
+      rec.stop();
+      return;
+    }
+
+    rec = new SpeechRec();
+    rec.lang = "ru-RU";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      listening = true;
+      btn.classList.add("listening");
+      btn.textContent = "กำลังฟัง...";
+    };
+    rec.onresult = (e) => {
+      const heard = e.results[0][0].transcript || "";
+      const targetParts = normRu(item.word).split(" ").filter(Boolean);
+      const heardClean = normRu(heard);
+      const ok = heardClean === normRu(item.word) || targetParts.some(p => p.length >= 4 && heardClean.includes(p));
+      beep(ok);
+      showMicResult(ok, `ได้ยินว่า: "${heard}"`, `เป้า: ${stripStress(item.word)}`);
+    };
+    rec.onerror = () => {
+      beep(false);
+      showMicResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
+    };
+    rec.onend = () => {
+      listening = false;
+      btn.classList.remove("listening");
+      btn.textContent = "ไมค์พูดตาม";
+    };
+    rec.start();
+  }
+
+  function showMicResult(ok, heardText, targetText) {
+    const box = document.getElementById("mascotBox");
+    const ring = document.getElementById("ring");
+    const brow = document.getElementById("brow");
+    const mouth = document.getElementById("mouth");
+    const tag = document.getElementById("mascotTag");
+    const msg = document.getElementById("mascotMsg");
+    const ans = document.getElementById("mascotAns");
+
+    if (state.vibe === "mute") {
+      box.className = "mascot show " + (ok ? "smug" : "roast");
+      tag.textContent = ok ? "ไมค์: ผ่าน" : "ไมค์: ลองอีกที";
+      msg.textContent = heardText;
+      ans.textContent = targetText;
+      return;
+    }
+
+    const pack = LINES[state.vibe] || LINES.chill;
+    const pool = ok ? pack.micOk : pack.micBad;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+
+    box.className = "mascot show " + (state.vibe === "chill" ? "chill" : (ok ? "smug" : "roast"));
+    ring.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
+    brow.setAttribute("d", ok ? "M18 29 L36 24 M62 28 L44 26" : "M18 22 L36 32 M62 32 L44 22");
+    mouth.setAttribute("d", ok ? "M28 52 Q42 60 56 47" : "M26 58 Q40 48 54 58");
+    tag.textContent = ok ? "ไมค์: ผ่าน" : "ไมค์: ลองอีกที";
+    msg.textContent = `${heardText} — ${line}`;
+    ans.textContent = targetText;
+    sayMascot(line);
   }
 
   function renderHud() {
