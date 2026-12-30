@@ -38,7 +38,7 @@
     .gif-box {
       position: relative; min-height: 190px; border-radius: 14px; overflow: hidden;
       border: 1px solid var(--line); background: var(--bg); margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .gif-box img { display: block; width: 100%; height: auto; }
     .gif-box.broken img { display: none; }
@@ -47,10 +47,10 @@
     }
     .gif-box.broken .gif-fallback { display: block; }
     .gif-badge {
-      position: absolute; top: 10px; left: 10px;
-      background: rgba(11,16,32,0.86); border: 1px solid var(--line);
+      align-self: flex-start; margin: 10px 0 0 10px;
+      background: rgba(11,16,32,0.9); border: 1px solid var(--line);
       color: var(--accent-2); font-size: 0.74rem; font-weight: 800;
-      padding: 4px 10px; border-radius: 99px; backdrop-filter: blur(6px);
+      padding: 4px 10px; border-radius: 99px;
     }
     .toggles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
     .toggles label {
@@ -107,9 +107,9 @@
 
   <div class="card" id="stageCard">
     <div class="gif-box" id="gifBox">
+      <span class="gif-badge" id="gifTag">LIVE GIF</span>
       <img id="gifImg" src="./1798369526430.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
       <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
-      <span class="gif-badge" id="gifTag">LIVE GIF</span>
     </div>
     <div class="toggles">
       <label><input type="checkbox" id="optStress" checked onchange="renderQ()" /> โชว์ ударение</label>
