@@ -219,6 +219,7 @@
       min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
       align-items: center; margin-bottom: 12px;
+      will-change: height;
     }
     .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
@@ -243,6 +244,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
+      will-change: transform;
     }
     .btn {
       min-height: 46px; border: none; border-radius: 12px;
@@ -347,7 +349,7 @@
         <div class="sub-hint" id="subHint"></div>
         <div class="tray" id="tray"></div>
         <div class="bank" id="bank"></div>
-        <div class="actions">
+        <div class="actions" id="actionsBar">
           <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียง" title="ฟังเสียง"><span class="btn-icon">🔊</span></button>
           <button class="btn btn-mic" id="micBtn" onclick="toggleMic()" aria-label="ไมค์พูดตาม" title="ไมค์พูดตาม"><span class="btn-icon">🎙</span></button>
           <button class="btn btn-hint" onclick="useHint()" aria-label="ใบ้ชิปแรก (-5 XP)" title="ใบ้ชิปแรก (-5 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-5</span></button>
@@ -875,6 +877,66 @@
     }, FLOW_MS);
   }
 
+  function smoothLayoutUpdate(updateFn) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      updateFn();
+      return;
+    }
+    const tray = document.getElementById("tray");
+    const bank = document.getElementById("bank");
+    const actions = document.getElementById("actionsBar");
+    const oldTrayH = tray ? tray.getBoundingClientRect().height : 0;
+    const oldBankTop = bank ? bank.getBoundingClientRect().top : 0;
+    const oldActionsTop = actions ? actions.getBoundingClientRect().top : 0;
+
+    updateFn();
+
+    const newTrayH = tray ? tray.getBoundingClientRect().height : 0;
+    const newBankTop = bank ? bank.getBoundingClientRect().top : 0;
+    const newActionsTop = actions ? actions.getBoundingClientRect().top : 0;
+
+    if (tray && Math.abs(oldTrayH - newTrayH) > 1) {
+      tray.style.transition = "none";
+      tray.style.height = `${oldTrayH}px`;
+      requestAnimationFrame(() => {
+        tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
+        tray.style.height = `${newTrayH}px`;
+        setTimeout(() => {
+          tray.style.transition = "";
+          tray.style.height = "";
+        }, FLOW_MS + 30);
+      });
+    }
+
+    const bankDelta = oldBankTop - newBankTop;
+    if (bank && Math.abs(bankDelta) > 1) {
+      bank.style.transition = "none";
+      bank.style.transform = `translateY(${bankDelta}px)`;
+      requestAnimationFrame(() => {
+        bank.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
+        bank.style.transform = "translateY(0)";
+        setTimeout(() => {
+          bank.style.transition = "";
+          bank.style.transform = "";
+        }, FLOW_MS + 30);
+      });
+    }
+
+    const actionsDelta = oldActionsTop - newActionsTop;
+    if (actions && Math.abs(actionsDelta) > 1) {
+      actions.style.transition = "none";
+      actions.style.transform = `translateY(${actionsDelta}px)`;
+      requestAnimationFrame(() => {
+        actions.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
+        actions.style.transform = "translateY(0)";
+        setTimeout(() => {
+          actions.style.transition = "";
+          actions.style.transform = "";
+        }, FLOW_MS + 30);
+      });
+    }
+  }
+
   function drawTrayAndBank() {
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
@@ -928,7 +990,7 @@
     picked.push({ i, w });
     const trayPos = picked.length - 1;
     flyingTrayPos = trayPos;
-    drawTrayAndBank();
+    smoothLayoutUpdate(drawTrayAndBank);
 
     const targetEl = document.querySelector(`.tray .chip[data-tray-pos="${trayPos}"]`);
     const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
@@ -952,7 +1014,7 @@
 
     picked.splice(pos, 1);
     flyingBankSet.add(item.i);
-    drawTrayAndBank();
+    smoothLayoutUpdate(drawTrayAndBank);
 
     const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
     const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
@@ -981,24 +1043,23 @@
     picked = [];
     flyingTrayPos = -1;
     snapshots.forEach(({ item }) => flyingBankSet.add(item.i));
-    drawTrayAndBank();
+    smoothLayoutUpdate(drawTrayAndBank);
 
     let remaining = snapshots.length;
-    snapshots.forEach(({ item, fromRect }, idx) => {
-      const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
-      const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
+    const finishOne = (itemId) => {
+      flyingBankSet.delete(itemId);
+      remaining -= 1;
+      if (remaining <= 0) drawTrayAndBank();
+    };
 
+    snapshots.forEach(({ item, fromRect }, idx) => {
       const launch = () => {
+        const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
+        const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
         if (fromRect && toRect) {
-          flyChip(fromRect, toRect, item.w, () => {
-            flyingBankSet.delete(item.i);
-            remaining -= 1;
-            if (remaining <= 0) drawTrayAndBank();
-          });
+          flyChip(fromRect, toRect, item.w, () => finishOne(item.i));
         } else {
-          flyingBankSet.delete(item.i);
-          remaining -= 1;
-          if (remaining <= 0) drawTrayAndBank();
+          finishOne(item.i);
         }
       };
 
