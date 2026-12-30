@@ -21,18 +21,46 @@
       margin-bottom: 10px; flex-wrap: wrap;
     }
     .brand { font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
-    .hud { display: flex; gap: 6px; font-size: 0.78rem; font-weight: 700; flex-wrap: nowrap; align-items: center; overflow-x: auto; }
-    .pill { background: var(--bg); border: 1px solid var(--line); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
-    .cat-bar {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
-      scrollbar-width: thin;
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .hud-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
     }
-    .cat-btn {
-      background: var(--card); color: var(--muted); border: 1px solid var(--line);
-      padding: 6px 11px; border-radius: 99px; font-size: 0.76rem; font-weight: 800;
-      white-space: nowrap; cursor: pointer;
+    .stat-box {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 9px 8px; text-align: center;
     }
-    .cat-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 0.96rem; font-weight: 900; margin-top: 2px; }
+    .hero-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .hero-title { font-weight: 900; font-size: 1.05rem; margin-bottom: 4px; }
+    .hero-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+    .cat-list { display: flex; flex-direction: column; gap: 9px; }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 13px 14px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer; text-align: left; color: var(--text); width: 100%;
+      transition: border-color 0.18s, transform 0.15s;
+    }
+    .cat-card:hover { border-color: var(--accent-2); }
+    .cat-card:active { transform: scale(0.99); }
+    .cat-code {
+      min-width: 44px; height: 44px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.86rem; color: var(--accent-2); flex-shrink: 0;
+    }
+    .cat-body { flex: 1; min-width: 0; }
+    .cat-name { font-weight: 800; font-size: 0.96rem; }
+    .cat-desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+    .cat-count {
+      font-size: 0.82rem; font-weight: 800; color: #cbd5e1;
+      background: var(--bg); border: 1px solid var(--line);
+      padding: 5px 9px; border-radius: 99px; white-space: nowrap;
+    }
+    .hidden { display: none !important; }
     .bar-wrap {
       height: 7px; background: var(--card); border: 1px solid var(--line);
       border-radius: 99px; overflow: hidden; margin-bottom: 12px;
@@ -92,7 +120,7 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
     }
-    .top .chip { padding: 5px 10px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
+    .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
     .chip.used { opacity: 0.28; pointer-events: none; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
@@ -125,442 +153,216 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand">Russian GIF Quest</div>
-    <div class="hud">
-      <span class="pill" id="qIdx">ข้อ 1/14</span>
-      <span class="pill" id="streakVal">Streak 0</span>
-      <span class="pill" id="xpVal">XP 0</span>
-      <span class="pill" id="missVal">ซ่อม 0</span>
+    <div class="brand" id="topBrand">Russian GIF Quest</div>
+    <div class="top-actions">
+      <button class="chip hidden" id="backBtn" onclick="goHome()">← หมวด</button>
       <button class="chip" onclick="toggleSfx()" id="sfxBtn">SFX ON</button>
     </div>
   </div>
 
-  <div class="cat-bar" id="catBar" role="tablist" aria-label="หมวดหมู่คำศัพท์"></div>
-
-  <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
-
-  <div class="card" id="stageCard">
-    <div class="gif-box" id="gifBox">
-      <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
-      <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
-    </div>
-
-    <div class="toolbar">
-      <div class="toggles">
-        <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
-        <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
-      </div>
-      <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
-        <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
-        <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
-        <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
-      </div>
-    </div>
-
-    <div class="ru-head">
-      <div class="ru-meta">
-        <span class="cat-tag" id="catTag">1. ทักทาย & ร่ำลา</span>
-        <div class="ru-word" id="ruWord">Приве́т!</div>
-      </div>
-      <div class="ru-read" id="ruRead">ปรี-เวียต</div>
-    </div>
-
-    <div class="hint" id="hintText"></div>
-    <div class="sub-hint" id="subHint"></div>
-    <div class="tray" id="tray"></div>
-    <div class="bank" id="bank"></div>
-    <div class="actions">
-      <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
-      <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
-      <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
-      <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
-      <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
-    </div>
+  <div class="hud-grid">
+    <div class="stat-box"><div class="stat-lbl">หมวด</div><div class="stat-val" id="catStat">13</div></div>
+    <div class="stat-box"><div class="stat-lbl">Streak</div><div class="stat-val" id="streakVal">0</div></div>
+    <div class="stat-box"><div class="stat-lbl">XP</div><div class="stat-val" id="xpVal">0</div></div>
+    <div class="stat-box"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
   </div>
 
-  <div class="mascot" id="mascotBox">
-    <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
-      <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
-      <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
-      <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
-      <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
-    </svg>
-    <div>
-      <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
-      <div class="mascot-msg" id="mascotMsg"></div>
-      <div class="mascot-ans" id="mascotAns"></div>
+  <section id="homeView">
+    <div class="hero-card">
+      <div class="hero-title">เลือกหมวดฝึกบริบท &amp; GIF</div>
+      <div class="hero-sub">แยกเป็นด่านย่อยเพื่อไม่ให้แถบด้านบนกระจุก — เล่นทีละหมวดหรือกดรวมทั้งหมดได้ตามจังหวะ</div>
     </div>
-  </div>
+    <div class="cat-list" id="catList"></div>
+  </section>
+
+  <section id="playView" class="hidden">
+    <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+
+    <div class="card" id="stageCard">
+      <div class="gif-box" id="gifBox">
+        <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
+        <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toggles">
+          <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
+          <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
+        </div>
+        <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
+          <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
+          <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
+          <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
+        </div>
+      </div>
+
+      <div class="ru-head">
+        <div class="ru-meta">
+          <span class="cat-tag" id="catTag">1. ทักทาย &amp; ร่ำลา</span>
+          <div class="ru-word" id="ruWord">Приве́т!</div>
+        </div>
+        <div class="ru-read" id="ruRead">ปรี-เวียต</div>
+      </div>
+
+      <div class="hint" id="hintText"></div>
+      <div class="sub-hint" id="subHint"></div>
+      <div class="tray" id="tray"></div>
+      <div class="bank" id="bank"></div>
+      <div class="actions">
+        <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
+        <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
+        <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
+        <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
+        <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <div class="mascot" id="mascotBox">
+      <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
+        <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
+        <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
+        <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
+        <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
+        <div class="mascot-msg" id="mascotMsg"></div>
+        <div class="mascot-ans" id="mascotAns"></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
   const CATEGORIES = [
-    { id: "all", label: "ทั้งหมด" },
-    { id: "greeting", label: "1. ทักทาย & ร่ำลา" },
-    { id: "reaction", label: "2. ถามไถ่ & ตอบรับ" },
-    { id: "polite", label: "3. มารยาท & แก้ขัด" },
-    { id: "reply", label: "4. ยืนยัน & ต่อรอง" },
-    { id: "pause", label: "5. คนคิด & ชี้ของ" },
-    { id: "routine", label: "6. กิจวัตร & ชวนกัน" },
-    { id: "food", label: "7. ของกิน & เครื่องดื่ม" },
-    { id: "items", label: "8. ของใช้ส่วนตัว & ห้อง" },
-    { id: "campus", label: "9. เรียน & เดินทาง" },
-    { id: "money_help", label: "10. เงิน เวลา & ช่วยเหลือ" },
-    { id: "intro", label: "11. แนะนำตัว & ข้อมูล" },
-    { id: "survival", label: "12. รอดชีวิต & ขอซ้ำ" },
-    { id: "direction", label: "13. ตำแหน่ง & ทิศทาง" }
+    { id: "all", code: "ALL", label: "รวมทุกหมวด", desc: "เล่นวนทุกข้อที่เปิดอยู่ทั้งหมด" },
+    { id: "greeting", code: "C1", label: "1. ทักทาย & ร่ำลา", desc: "กันเอง vs ทางการ • เข้าห้อง • บ๊ายบาย" },
+    { id: "reaction", code: "C2", label: "2. ถามไถ่ & ตอบรับ", desc: "Как дела́ • Отли́чно • Хорошо́" },
+    { id: "polite", code: "C3", label: "3. มารยาท & แก้ขัด", desc: "ขอบคุณ • ขอโทษ • ขอทาง" },
+    { id: "reply", code: "C4", label: "4. ยืนยัน & ต่อรอง", desc: "ใช่/ไม่ใช่ • คำตอบรับสั้น ๆ" },
+    { id: "pause", code: "C5", label: "5. คนคิด & ชี้ของ", desc: "จังหวะนึกไม่ออก • ชี้เป้า" },
+    { id: "routine", code: "C6", label: "6. กิจวัตร & ชวนกัน", desc: "ตื่นนอน • กาแฟ • ชวนไป" },
+    { id: "food", code: "C7", label: "7. ของกิน & เครื่องดื่ม", desc: "อาหาร • น้ำ • ของว่าง" },
+    { id: "items", code: "C8", label: "8. ของใช้ส่วนตัว & ห้อง", desc: "สมุด • กุญแจ • มือถือ" },
+    { id: "campus", code: "C9", label: "9. เรียน & เดินทาง", desc: "มอ • อาจารย์ • รถเมล์" },
+    { id: "money_help", code: "C10", label: "10. เงิน เวลา & ช่วยเหลือ", desc: "ราคา • วันเวลา • ขอความช่วยเหลือ" },
+    { id: "intro", code: "C11", label: "11. แนะนำตัว & ข้อมูล", desc: "ชื่อ • สัญชาติ • สถานะ" },
+    { id: "survival", code: "C12", label: "12. รอดชีวิต & ขอซ้ำ", desc: "ฟังไม่ทัน • ขอพูดช้าลง" },
+    { id: "direction", code: "C13", label: "13. ตำแหน่ง & ทิศทาง", desc: "ซ้าย • ขวา • ตรงไป" }
   ];
 
   const QUESTS = [
     {
-      id: "G1",
-      cat: "greeting",
-      gif: "./1798614156094.gif",
-      word: "Приве́т!",
-      read: "ปรี-เวียต",
+      id: "G1", cat: "greeting", gif: "./1798614156094.gif",
+      word: "Приве́т!", read: "ปรี-เวียต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "ดูท่าโบกมือในสวนแล้วเลือกให้ตรงบริบท ระวังตัวหลอกสายทางการ",
-      target: [
-        "สวัสดี (กันเอง)",
-        "ใช้กับเพื่อน / คนรุ่นเดียวกัน",
-        "ห้ามใช้กับผู้ใหญ่ / อาจารย์"
-      ],
-      bank: [
-        "สวัสดี (กันเอง)",
-        "ใช้กับเพื่อน / คนรุ่นเดียวกัน",
-        "ห้ามใช้กับผู้ใหญ่ / อาจารย์",
-        "สวัสดี (ทางการมาก)",
-        "ใช้กับผู้ใหญ่ / คนแปลกหน้า",
-        "ลาก่อน (กันเอง)",
-        "ขอบคุณมาก",
-        "ขอโทษนะ",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์"],
+      bank: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์", "สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / คนแปลกหน้า", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G2",
-      cat: "reaction",
-      gif: "./1798615979232.gif",
-      word: "Как дела́?",
-      read: "กัค เด-ลา",
+      id: "G2", cat: "reaction", gif: "./1798615979232.gif",
+      word: "Как дела́?", read: "กัค เด-ลา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "จังหวะถามไถ่ว่าสบายดีไหมบนม้านั่งในสวน — ใช้กับเพื่อนหรือคนคุ้นเคย",
-      target: [
-        "สบายดีไหม (คำถามเปิด)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับรายงานทางการ"
-      ],
-      bank: [
-        "สบายดีไหม (คำถามเปิด)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับรายงานทางการ",
-        "คุณชื่ออะไร / ฉันชื่อ...",
-        "ใช้กับคนแปลกหน้า / ตำรวจ",
-        "ขอโทษนะ / ไม่เป็นไร",
-        "ราคาเท่าไหร่ / แพงมาก",
-        "ช่วยด้วย / รีบมา",
-        "ราตรีสวัสดิ์ / ฝันดี"
-      ]
+      target: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ"],
+      bank: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ", "คุณชื่ออะไร / ฉันชื่อ...", "ใช้กับคนแปลกหน้า / ตำรวจ", "ขอโทษนะ / ไม่เป็นไร", "ราคาเท่าไหร่ / แพงมาก", "ช่วยด้วย / รีบมา", "ราตรีสวัสดิ์ / ฝันดี"]
     },
     {
-      id: "G3",
-      cat: "reaction",
-      gif: "./1798616462041.gif",
-      word: "Отли́чно!",
-      read: "อัต-ลีช-นา",
+      id: "G3", cat: "reaction", gif: "./1798616462041.gif",
+      word: "Отли́чно!", read: "อัต-ลีช-นา",
       hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คำตอบรับแบบสดใสว่าเยี่ยมมาก — ใช้ตอบเพื่อนหรือคนคุ้นเคยได้ลื่น แต่ถ้าเป็นรายงานทางการมักใช้คำเต็มรูปกว่า",
-      target: [
-        "เยี่ยมเลย / สุดยอด (ตอบรับ)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับรายงานหรือเอกสารทางการ"
-      ],
-      bank: [
-        "เยี่ยมเลย / สุดยอด (ตอบรับ)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับรายงานหรือเอกสารทางการ",
-        "สบายดีไหม (คำถามเปิด)",
-        "ลาก่อน (กันเอง)",
-        "ขอโทษนะ",
-        "ขอบคุณมาก",
-        "ไม่เป็นไร / ยินดี",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ"],
+      bank: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G4",
-      cat: "reaction",
-      gif: "./1798617000000.gif",
-      word: "Хорошо́!",
-      read: "คะ-รอ-โช",
+      id: "G4", cat: "reaction", gif: "./1798617000000.gif",
+      word: "Хорошо́!", read: "คะ-รอ-โช",
       hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คำตอบรับว่าโอเค/ดีนะ — นุ่มและกลางกว่า Отли́чно! ใช้ได้ทั้งตอบเพื่อนและบทสนทนาทั่วไป",
-      target: [
-        "โอเค / ดีนะ (ตอบรับ)",
-        "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป",
-        "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)"
-      ],
-      bank: [
-        "โอเค / ดีนะ (ตอบรับ)",
-        "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป",
-        "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)",
-        "สบายดีไหม (คำถามเปิด)",
-        "ลาก่อน (กันเอง)",
-        "ขอโทษนะ",
-        "ขอบคุณมาก",
-        "ไม่เป็นไร / ยินดี",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)"],
+      bank: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G5",
-      cat: "greeting",
-      gif: "./1798614435635.gif",
-      word: "Здра́вствуйте!",
-      read: "ซดราฟ-สต์วุย-เตีย",
+      id: "G5", cat: "greeting", gif: "./1798614435635.gif",
+      word: "Здра́вствуйте!", read: "ซดราฟ-สต์วุย-เตีย",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ทักทายอาจารย์หรือผู้ใหญ่หน้าห้องเรียน — สุภาพและเป็นทางการมาก",
-      target: [
-        "สวัสดี (ทางการมาก)",
-        "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า",
-        "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)"
-      ],
-      bank: [
-        "สวัสดี (ทางการมาก)",
-        "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า",
-        "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)",
-        "สวัสดี (กันเองมาก)",
-        "ใช้กับเพื่อนรุ่นเดียวกัน",
-        "ลาก่อน (กันเอง)",
-        "ขอบคุณมาก",
-        "ขอโทษนะ",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)"],
+      bank: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)", "สวัสดี (กันเองมาก)", "ใช้กับเพื่อนรุ่นเดียวกัน", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G6",
-      cat: "greeting",
-      gif: "./1798603377954.gif",
-      word: "Пока́!",
-      read: "ปา-กา",
+      id: "G6", cat: "greeting", gif: "./1798603377954.gif",
+      word: "Пока́!", read: "ปา-กา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "โบกมือลาเพื่อนในสวนช่วงเย็น — กันเองมาก ไม่เหมาะกับผู้ใหญ่หรืออาจารย์",
-      target: [
-        "ลาก่อน / บ๊ายบาย (กันเอง)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับอาจารย์ / เจ้านาย"
-      ],
-      bank: [
-        "ลาก่อน / บ๊ายบาย (กันเอง)",
-        "ใช้กับเพื่อน / คนคุ้นเคย",
-        "ไม่เหมาะกับอาจารย์ / เจ้านาย",
-        "ลาก่อน (สุภาพมาก)",
-        "ใช้ในที่ประชุมทางการ",
-        "สวัสดีตอนเช้า",
-        "ขอบคุณมาก",
-        "ขอโทษนะ",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย"],
+      bank: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย", "ลาก่อน (สุภาพมาก)", "ใช้ในที่ประชุมทางการ", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G7",
-      cat: "greeting",
-      gif: "./1798605651410.gif",
-      word: "До свида́ния!",
-      read: "ดอ สวี-ดา-นียา",
+      id: "G7", cat: "greeting", gif: "./1798605651410.gif",
+      word: "До свида́ния!", read: "ดอ สวี-ดา-นียา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ร่ำลาอาจารย์ ผู้ใหญ่ หรือเจ้าหน้าที่หลังจบธุระ — สุภาพและเป็นทางการกว่า Пока́!",
-      target: [
-        "ลาก่อน (สุภาพ / ทางการ)",
-        "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่",
-        "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท"
-      ],
-      bank: [
-        "ลาก่อน (สุภาพ / ทางการ)",
-        "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่",
-        "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท",
-        "บ๊ายบาย (กันเองมาก)",
-        "ใช้กับเพื่อนสนิทในกลุ่มแชท",
-        "สวัสดีตอนเช้า",
-        "ขอบคุณมาก",
-        "ขอโทษนะ",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท"],
+      bank: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท", "บ๊ายบาย (กันเองมาก)", "ใช้กับเพื่อนสนิทในกลุ่มแชท", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G8",
-      cat: "polite",
-      gif: "./1798607178938.gif",
-      word: "Извини́те!",
-      read: "อิซ-วี-นี-เตีย",
+      id: "G8", cat: "polite", gif: "./1798607178938.gif",
+      word: "Извини́те!", read: "อิซ-วี-นี-เตีย",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ใช้ขอโทษหรือขอทางคนแปลกหน้า ผู้ใหญ่ และเรียกพนักงาน — สุภาพและปลอดภัยสุดในชีวิตจริง",
-      target: [
-        "ขอโทษ / ขออนุญาต (สุภาพ)",
-        "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน",
-        "ใช้รบกวนถามทางหรือเรียกความสนใจได้"
-      ],
-      bank: [
-        "ขอโทษ / ขออนุญาต (สุภาพ)",
-        "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน",
-        "ใช้รบกวนถามทางหรือเรียกความสนใจได้",
-        "ขอโทษนะ (กันเองมาก)",
-        "ใช้ด่าหรือไล่คนออกจากทาง",
-        "ขอบคุณมาก (ทางการ)",
-        "ลาก่อน / บ๊ายบาย",
-        "สบายดีไหม",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้"],
+      bank: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้", "ขอโทษนะ (กันเองมาก)", "ใช้ด่าหรือไล่คนออกจากทาง", "ขอบคุณมาก (ทางการ)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G9",
-      cat: "polite",
-      gif: "./1798608769550.gif",
-      word: "Спаси́бо!",
-      read: "สปา-ซี-บา",
+      id: "G9", cat: "polite", gif: "./1798608769550.gif",
+      word: "Спаси́бо!", read: "สปา-ซี-บา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ขอบคุณแบบมาตรฐานในชีวิตประจำวัน — ใช้ได้ทั้งกับเพื่อน คนรู้จัก และผู้ใหญ่ทั่วไป",
-      target: [
-        "ขอบคุณ (มาตรฐานทั่วไป)",
-        "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป",
-        "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное"
-      ],
-      bank: [
-        "ขอบคุณ (มาตรฐานทั่วไป)",
-        "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป",
-        "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное",
-        "ขอโทษนะ (กันเอง)",
-        "ลาก่อน / บ๊ายบาย",
-        "สวัสดีตอนเช้า",
-        "สบายดีไหม",
-        "ไม่เป็นไร / ยินดี",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное"],
+      bank: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G10",
-      cat: "polite",
-      gif: "./1798609487702.gif",
-      word: "Пожа́луйста!",
-      read: "ปา-จาล-สต้า",
+      id: "G10", cat: "polite", gif: "./1798609487702.gif",
+      word: "Пожа́луйста!", read: "ปา-จาล-สต้า",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คู่หูของ Спаси́бо! — ใช้ได้ทั้งตอบรับคำขอบคุณ และใช้ตอนขอร้องอย่างสุภาพ",
-      target: [
-        "ไม่เป็นไร / ด้วยความยินดี / กรุณา",
-        "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป",
-        "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)"
-      ],
-      bank: [
-        "ไม่เป็นไร / ด้วยความยินดี / กรุณา",
-        "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป",
-        "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)",
-        "ขอโทษนะ (กันเอง)",
-        "สวัสดี (ทางการมาก)",
-        "ลาก่อน / บ๊ายบาย",
-        "สบายดีไหม",
-        "ขอบคุณมาก",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)"],
+      bank: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)", "ขอโทษนะ (กันเอง)", "สวัสดี (ทางการมาก)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ขอบคุณมาก", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G11",
-      cat: "reply",
-      gif: "./1798610160062.gif",
-      word: "Да / Нет",
-      read: "ดา / เนียต",
+      id: "G11", cat: "reply", gif: "./1798610160062.gif",
+      word: "Да / Нет", read: "ดา / เนียต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ตอบรับหรือปฏิเสธแบบสั้นกระชับ — ชัดเจนแต่ถ้าตอบกับผู้ใหญ่หรือเจ้านาย มักต่อด้วยคำสุภาพเพิ่ม",
-      target: [
-        "ใช่ / ไม่ใช่",
-        "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ",
-        "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม"
-      ],
-      bank: [
-        "ใช่ / ไม่ใช่",
-        "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ",
-        "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม",
-        "ขอบคุณมาก",
-        "ขอโทษนะ (กันเอง)",
-        "ลาก่อน / บ๊ายบาย",
-        "สวัสดีตอนเช้า",
-        "สบายดีไหม",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม"],
+      bank: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม", "ขอบคุณมาก", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G12",
-      cat: "intro",
-      gif: "./1798618000000.gif",
-      word: "Меня́ зову́т...",
-      read: "มี-เนีย ซา-วูต",
+      id: "G12", cat: "intro", gif: "./1798618000000.gif",
+      word: "Меня́ зову́т...", read: "มี-เนีย ซา-วูต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "แพตเทิร์นแนะนำชื่อตัวเองมาตรฐาน — ใช้ได้ทั้งกับอาจารย์ เพื่อนร่วมชั้น และทำเอกสาร",
-      target: [
-        "ฉันชื่อ... (แนะนำตัว)",
-        "ใช้ได้ทั้งทางการและกันเอง",
-        "ตามด้วยชื่อจริงของตัวเอง"
-      ],
-      bank: [
-        "ฉันชื่อ... (แนะนำตัว)",
-        "ใช้ได้ทั้งทางการและกันเอง",
-        "ตามด้วยชื่อจริงของตัวเอง",
-        "คุณชื่ออะไร (คำถาม)",
-        "ห้ามใช้กับอาจารย์",
-        "ลาก่อน / บ๊ายบาย",
-        "ขอบคุณมาก",
-        "ขอโทษนะ",
-        "สบายดีไหม"
-      ]
+      target: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง"],
+      bank: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง", "คุณชื่ออะไร (คำถาม)", "ห้ามใช้กับอาจารย์", "ลาก่อน / บ๊ายบาย", "ขอบคุณมาก", "ขอโทษนะ", "สบายดีไหม"]
     },
     {
-      id: "G13",
-      cat: "survival",
-      gif: "./1798618100000.gif",
-      word: "Я не понима́ю",
-      read: "ยา เนีย ปา-นี-มา-ยู",
+      id: "G13", cat: "survival", gif: "./1798618100000.gif",
+      word: "Я не понима́ю", read: "ยา เนีย ปา-นี-มา-ยู",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ประโยครอดชีวิตตอนฟังไม่ทัน — พูดคู่กับ Повтори́те, пожа́луйста จะยิ่งลื่น",
-      target: [
-        "ฉันไม่เข้าใจ (ฟังไม่ทัน)",
-        "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด",
-        "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง"
-      ],
-      bank: [
-        "ฉันไม่เข้าใจ (ฟังไม่ทัน)",
-        "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด",
-        "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง",
-        "ฉันเข้าใจหมดแล้ว",
-        "ใช้เฉพาะกับเพื่อนสนิท",
-        "ขอบคุณมาก",
-        "ลาก่อน / บ๊ายบาย",
-        "สวัสดีตอนเช้า",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง"],
+      bank: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง", "ฉันเข้าใจหมดแล้ว", "ใช้เฉพาะกับเพื่อนสนิท", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G14",
-      cat: "direction",
-      gif: "./1798618200000.gif",
-      word: "нале́во / напра́во",
-      read: "นา-เลีย-วา / นา-ปรา-วา",
+      id: "G14", cat: "direction", gif: "./1798618200000.gif",
+      word: "нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี",
-      target: [
-        "ไปทางซ้าย / ไปทางขวา",
-        "ใช้ถามทางหรือบอกเส้นทางทั่วไป",
-        "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด"
-      ],
-      bank: [
-        "ไปทางซ้าย / ไปทางขวา",
-        "ใช้ถามทางหรือบอกเส้นทางทั่วไป",
-        "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด",
-        "ข้างบน / ข้างล่าง",
-        "ใช้เฉพาะในห้องเรียน",
-        "ขอบคุณมาก",
-        "ลาก่อน / บ๊ายบาย",
-        "ขอโทษนะ",
-        "ราตรีสวัสดิ์"
-      ]
+      target: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด"],
+      bank: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด", "ข้างบน / ข้างล่าง", "ใช้เฉพาะในห้องเรียน", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     }
   ];
 
@@ -583,8 +385,9 @@
 
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
+  let view = "home";
   let activeCat = "all";
-  let queue = buildQueue();
+  let queue = [];
   let qPos = 0;
   let picked = [];
   let bankOrder = [];
@@ -600,36 +403,65 @@
     } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }; }
   }
   function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
-  function getCatLabel(catId) {
-    const found = CATEGORIES.find(c => c.id === catId);
-    return found ? found.label : "ทั่วไป";
-  }
+  function getCatObj(catId) { return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0]; }
   function getFilteredIndices() {
     if (activeCat === "all") return QUESTS.map((_, i) => i);
-    const list = QUESTS.map((q, i) => (q.cat === activeCat ? i : -1)).filter(i => i >= 0);
-    return list.length ? list : QUESTS.map((_, i) => i);
+    return QUESTS.map((q, i) => (q.cat === activeCat ? i : -1)).filter(i => i >= 0);
   }
   function buildQueue() {
     const base = getFilteredIndices();
     const extraMisses = state.misses.filter(i => base.includes(i)).slice(0, 2);
     return extraMisses.length ? base.concat(extraMisses) : base;
   }
-  function setCategory(catId) {
+
+  function renderHome() {
+    const list = document.getElementById("catList");
+    list.innerHTML = CATEGORIES.map(c => {
+      const count = c.id === "all" ? QUESTS.length : QUESTS.filter(q => q.cat === c.id).length;
+      return `
+        <button class="cat-card" onclick="openCategory('${c.id}')">
+          <div class="cat-code">${c.code}</div>
+          <div class="cat-body">
+            <div class="cat-name">${c.label}</div>
+            <div class="cat-desc">${c.desc}</div>
+          </div>
+          <div class="cat-count">${count} ข้อ</div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function openCategory(catId) {
     clearTimeout(nextTimer);
     activeCat = catId;
     queue = buildQueue();
+    if (!queue.length) {
+      queue = QUESTS.map((_, i) => i);
+      activeCat = "all";
+    }
     qPos = 0;
-    renderCatBar();
+    view = "play";
+    syncViews();
     renderQ(true);
   }
-  function renderCatBar() {
-    const bar = document.getElementById("catBar");
-    bar.innerHTML = CATEGORIES.map(c => {
-      const count = c.id === "all" ? QUESTS.length : QUESTS.filter(q => q.cat === c.id).length;
-      const active = activeCat === c.id ? "active" : "";
-      return `<button class="cat-btn ${active}" onclick="setCategory('${c.id}')">${c.label} (${count})</button>`;
-    }).join("");
+
+  function goHome() {
+    clearTimeout(nextTimer);
+    if (listening && rec) rec.stop();
+    view = "home";
+    syncViews();
+    renderHome();
+    renderHud();
   }
+
+  function syncViews() {
+    const isPlay = view === "play";
+    document.getElementById("homeView").classList.toggle("hidden", isPlay);
+    document.getElementById("playView").classList.toggle("hidden", !isPlay);
+    document.getElementById("backBtn").classList.toggle("hidden", !isPlay);
+    document.getElementById("topBrand").textContent = isPlay ? getCatObj(activeCat).label : "Russian GIF Quest";
+  }
+
   function stripStress(s) { return s.replace(/́/g, ""); }
   function normRu(s) {
     return (s || "").toLowerCase().replace(/ё/g, "е").replace(/[́.,!?…—•-]/g, " ").replace(/\s+/g, " ").trim();
@@ -690,21 +522,14 @@
       showMicResult(false, "เครื่องนี้ไม่รองรับไมค์ในเบราว์เซอร์", `เป้า: ${stripStress(item.word)}`);
       return;
     }
-    if (listening && rec) {
-      rec.stop();
-      return;
-    }
+    if (listening && rec) { rec.stop(); return; }
 
     rec = new SpeechRec();
     rec.lang = "ru-RU";
     rec.interimResults = false;
     rec.maxAlternatives = 1;
 
-    rec.onstart = () => {
-      listening = true;
-      btn.classList.add("listening");
-      btn.textContent = "กำลังฟัง...";
-    };
+    rec.onstart = () => { listening = true; btn.classList.add("listening"); btn.textContent = "กำลังฟัง..."; };
     rec.onresult = (e) => {
       const heard = e.results[0][0].transcript || "";
       const targetParts = normRu(item.word).split(" ").filter(Boolean);
@@ -717,11 +542,7 @@
       beep(false);
       showMicResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
     };
-    rec.onend = () => {
-      listening = false;
-      btn.classList.remove("listening");
-      btn.textContent = "ไมค์พูดตาม";
-    };
+    rec.onend = () => { listening = false; btn.classList.remove("listening"); btn.textContent = "ไมค์พูดตาม"; };
     rec.start();
   }
 
@@ -737,8 +558,7 @@
     if (state.vibe === "mute") {
       box.className = "mascot show " + (ok ? "smug" : "roast");
       tag.textContent = ok ? "ไมค์: ผ่าน" : "ไมค์: ลองอีกที";
-      msg.textContent = heardText;
-      ans.textContent = targetText;
+      msg.textContent = heardText; ans.textContent = targetText;
       return;
     }
 
@@ -757,11 +577,11 @@
   }
 
   function renderHud() {
-    const total = queue.length;
-    document.getElementById("qIdx").textContent = `ข้อ ${(qPos % total) + 1}/${total}`;
-    document.getElementById("streakVal").textContent = `Streak ${state.streak}`;
-    document.getElementById("xpVal").textContent = `XP ${state.xp}`;
-    document.getElementById("missVal").textContent = `ซ่อม ${state.misses.length}`;
+    const total = Math.max(1, queue.length);
+    document.getElementById("catStat").textContent = view === "play" ? `${(qPos % total) + 1}/${total}` : `${CATEGORIES.length - 1}`;
+    document.getElementById("streakVal").textContent = `${state.streak}`;
+    document.getElementById("xpVal").textContent = `${state.xp}`;
+    document.getElementById("missVal").textContent = `${state.misses.length}`;
     document.getElementById("sfxBtn").textContent = state.sfx ? "SFX ON" : "SFX OFF";
     document.getElementById("barFill").style.width = `${Math.round(((qPos % total) / total) * 100)}%`;
   }
@@ -785,7 +605,7 @@
     gifBox.classList.remove("broken");
     if (gifImg.getAttribute("src") !== item.gif) gifImg.src = item.gif;
 
-    document.getElementById("catTag").textContent = getCatLabel(item.cat);
+    document.getElementById("catTag").textContent = getCatObj(item.cat).label;
     document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
     document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
     document.getElementById("hintText").textContent = item.hint;
@@ -882,8 +702,9 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
-  renderCatBar();
-  renderQ(true);
+  syncViews();
+  renderHome();
+  renderHud();
 </script>
 </body>
 </html>
