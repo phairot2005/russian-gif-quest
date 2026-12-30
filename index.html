@@ -11,7 +11,7 @@
       --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
       --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
-      --flow-ms: 300ms;
+      --flow-ms: 240ms;
       --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
@@ -19,7 +19,17 @@
       --bg: #f1f5f9; --card: #ffffff; --card-2: #e2e8f0; --line: #cbd5e1;
       --text: #0f172a; --muted: #475569; --accent: #6d4aff; --accent-2: #0284c7;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .ru-word, .mascot-ans {
+      -webkit-user-select: text;
+      user-select: text;
+    }
     html { overflow-y: scroll; }
     body {
       margin: 0; background: var(--bg); color: var(--text); padding: 16px;
@@ -85,7 +95,7 @@
       overflow-anchor: none;
     }
     .stage-stack.is-transitioning {
-      overflow: hidden;
+      overflow: clip;
     }
     .view-panel {
       grid-area: 1 / 1;
@@ -124,25 +134,25 @@
       z-index: 2;
     }
     .view-panel.anim-out-zoom {
-      animation: zoomOut var(--flow-ms) var(--duo-ease) both;
+      animation: zoomOut 140ms var(--duo-ease) both;
       pointer-events: none;
       z-index: 1;
     }
     @keyframes zoomIn {
-      from { opacity: 0; transform: scale(0.96); }
+      from { opacity: 0; transform: scale(0.97); }
       to   { opacity: 1; transform: scale(1); }
     }
     @keyframes pushBack {
       from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(1.025); }
+      to   { opacity: 0; transform: scale(1.02); }
     }
     @keyframes pullIn {
-      from { opacity: 0; transform: scale(1.025); }
+      from { opacity: 0; transform: scale(1.015); }
       to   { opacity: 1; transform: scale(1); }
     }
     @keyframes zoomOut {
       from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 0; transform: scale(0.97); }
     }
     .hidden { display: none !important; }
     .bar-wrap {
@@ -512,7 +522,7 @@
     }
   };
 
-  const FLOW_MS = 300;
+  const FLOW_MS = 240;
   const FLY_MS = 270;
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
@@ -612,15 +622,12 @@
       activeFinish = null;
     }
 
-    window.scrollTo({ top: isIn ? 0 : homeScrollY, behavior: "instant" });
-
     view = targetView;
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
-    const prevHeight = stackEl.offsetHeight;
     stackEl.classList.add("is-transitioning");
-    if (prevHeight > 0) stackEl.style.maxHeight = `${Math.max(prevHeight, window.innerHeight - 130)}px`;
+    stackEl.style.maxHeight = "";
 
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
@@ -628,6 +635,9 @@
     outgoing.classList.add("is-leaving", isIn ? "anim-out-push" : "anim-out-zoom");
     incoming.classList.add("is-entering", isIn ? "anim-in-zoom" : "anim-in-pull");
 
+    window.scrollTo({ top: isIn ? 0 : homeScrollY, behavior: "instant" });
+
+    const outDuration = isIn ? FLOW_MS : 140;
     const finish = () => {
       clearTimeout(viewTimer);
       outgoing.removeEventListener("animationend", finish);
@@ -636,13 +646,11 @@
       outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
       stackEl.classList.remove("is-transitioning");
-      stackEl.style.maxHeight = "";
-      if (!isIn) window.scrollTo({ top: homeScrollY, behavior: "instant" });
     };
 
     activeFinish = finish;
     outgoing.addEventListener("animationend", finish, { once: true });
-    viewTimer = setTimeout(finish, FLOW_MS + 60);
+    viewTimer = setTimeout(finish, outDuration + 50);
   }
 
   function openCategory(catId) {
