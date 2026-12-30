@@ -988,74 +988,21 @@
   }
 
   function removePick(pos) {
-    const item = picked[pos];
-    if (!item) return;
-    const sourceEl = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
-    const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
-
+    if (pos < 0 || pos >= picked.length) return;
     picked.splice(pos, 1);
-    flyingBankSet.add(item.i);
+    flyingBankSet.clear();
+    flyingTrayPos = -1;
     smoothLayoutUpdate(drawTrayAndBank);
-
-    const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
-    const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
-
-    if (fromRect && toRect) {
-      flyChip(fromRect, toRect, item.w, () => {
-        flyingBankSet.delete(item.i);
-        drawTrayAndBank();
-      });
-    } else {
-      flyingBankSet.delete(item.i);
-      drawTrayAndBank();
-    }
   }
 
   function clearTray() {
     if (!picked.length) return;
     clearTimers.forEach(t => clearTimeout(t));
     clearTimers = [];
-
-    // เฟส 1: จับพิกัดต้นทาง (ถาด) และปลายทาง (bank) ก่อนที่หน้าจะหด
-    const flights = picked.map((item, pos) => {
-      const trayEl = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
-      const bankEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
-      return {
-        item,
-        fromRect: trayEl ? trayEl.getBoundingClientRect() : null,
-        toRect: bankEl ? bankEl.getBoundingClientRect() : null
-      };
-    });
-
-    document.querySelectorAll(".tray .chip").forEach(el => el.classList.add("flight-hide"));
-
     picked = [];
+    flyingBankSet.clear();
     flyingTrayPos = -1;
-    flights.forEach(({ item }) => flyingBankSet.add(item.i));
-
-    let remaining = flights.length;
-    const finishAllFlights = () => {
-      flyingBankSet.clear();
-      // เฟส 2: ค่อยให้หน้าย่อกลับแบบนุ่ม ๆ หลังชิปถึงที่แล้ว
-      smoothLayoutUpdate(drawTrayAndBank);
-    };
-
-    flights.forEach(({ item, fromRect, toRect }, idx) => {
-      const launch = () => {
-        if (fromRect && toRect) {
-          flyChip(fromRect, toRect, item.w, () => {
-            remaining -= 1;
-            if (remaining <= 0) finishAllFlights();
-          });
-        } else {
-          remaining -= 1;
-          if (remaining <= 0) finishAllFlights();
-        }
-      };
-
-      if (idx === 0) launch();
-      else clearTimers.push(setTimeout(launch, idx * 35));
-    });
+    smoothLayoutUpdate(drawTrayAndBank);
   }
 
   function useHint() {
