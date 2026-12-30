@@ -65,24 +65,49 @@
       background: var(--bg); border: 1px solid var(--line);
       padding: 5px 9px; border-radius: 99px; white-space: nowrap;
     }
-    .stage-stack { display: grid; }
+    .stage-stack { display: grid; position: relative; }
     .view-panel {
       grid-area: 1 / 1;
-      transform-origin: 50% 34%;
-      opacity: 1; transform: scale(1);
-      transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
+      transform-origin: 50% 28%;
+      contain: layout style;
       will-change: opacity, transform;
     }
-    .view-panel.is-off {
-      opacity: 0; transform: scale(0.94);
-      pointer-events: none; visibility: hidden;
+    .view-panel.is-hidden {
+      display: none;
     }
-    .view-panel.is-off-back {
-      opacity: 0; transform: scale(1.04);
-      pointer-events: none; visibility: hidden;
+    .view-panel.anim-in-zoom {
+      animation: zoomIn var(--flow-ms) var(--steady-ease) both;
+      z-index: 2;
     }
-    .view-panel.is-fading-out {
-      pointer-events: none; visibility: visible;
+    .view-panel.anim-out-push {
+      animation: pushBack var(--flow-ms) var(--steady-ease) both;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .view-panel.anim-in-pull {
+      animation: pullIn var(--flow-ms) var(--steady-ease) both;
+      z-index: 2;
+    }
+    .view-panel.anim-out-zoom {
+      animation: zoomOut var(--flow-ms) var(--steady-ease) both;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pushBack {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(1.035); }
+    }
+    @keyframes pullIn {
+      from { opacity: 0; transform: scale(1.035); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes zoomOut {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(0.95); }
     }
     .hidden { display: none !important; }
     .bar-wrap {
@@ -227,7 +252,7 @@
       <div class="cat-list" id="catList"></div>
     </section>
 
-    <section id="playView" class="view-panel is-off">
+    <section id="playView" class="view-panel is-hidden">
       <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
 
       <div class="card" id="stageCard">
@@ -499,6 +524,10 @@
     }).join("");
   }
 
+  function clearAnimClasses(el) {
+    el.classList.remove("is-hidden", "anim-in-zoom", "anim-out-push", "anim-in-pull", "anim-out-zoom");
+  }
+
   function switchViewZoom(targetView, direction) {
     clearTimeout(viewTimer);
     const homeEl = document.getElementById("homeView");
@@ -511,37 +540,22 @@
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
-    const enterStartScale = isIn ? "scale(0.94)" : "scale(1.04)";
-    const exitEndScale = isIn ? "scale(1.04)" : "scale(0.94)";
+    clearAnimClasses(incoming);
+    clearAnimClasses(outgoing);
 
-    incoming.style.transition = "none";
-    incoming.classList.remove("is-off", "is-off-back", "is-fading-out");
-    incoming.style.opacity = "0";
-    incoming.style.transform = enterStartScale;
+    incoming.classList.add(isIn ? "anim-in-zoom" : "anim-in-pull");
+    outgoing.classList.add(isIn ? "anim-out-push" : "anim-out-zoom");
 
-    outgoing.classList.remove("is-off", "is-off-back");
-    outgoing.classList.add("is-fading-out");
-    outgoing.style.opacity = "1";
-    outgoing.style.transform = "scale(1)";
+    const finish = () => {
+      clearTimeout(viewTimer);
+      clearAnimClasses(outgoing);
+      outgoing.classList.add("is-hidden");
+      clearAnimClasses(incoming);
+      outgoing.removeEventListener("animationend", finish);
+    };
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        incoming.style.transition = "";
-        outgoing.style.transition = "";
-        incoming.style.opacity = "1";
-        incoming.style.transform = "scale(1)";
-        outgoing.style.opacity = "0";
-        outgoing.style.transform = exitEndScale;
-      });
-    });
-
-    viewTimer = setTimeout(() => {
-      outgoing.classList.add(isIn ? "is-off-back" : "is-off");
-      outgoing.classList.remove("is-fading-out");
-      outgoing.style.opacity = "";
-      outgoing.style.transform = "";
-      outgoing.style.transition = "";
-    }, FLOW_MS);
+    outgoing.addEventListener("animationend", finish, { once: true });
+    viewTimer = setTimeout(finish, FLOW_MS + 60);
   }
 
   function openCategory(catId) {
