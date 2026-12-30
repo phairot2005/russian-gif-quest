@@ -893,6 +893,11 @@
     clearTimeout(layoutTimer);
     const oldTrayH = tray.getBoundingClientRect().height;
 
+    const prevChipTops = new Map();
+    tray.querySelectorAll(".chip[data-chip-i]").forEach((el) => {
+      prevChipTops.set(el.dataset.chipI, el.getBoundingClientRect().top);
+    });
+
     updateFn();
 
     const prevTransition = tray.style.transition;
@@ -901,21 +906,49 @@
     tray.style.height = "auto";
     const newTrayH = tray.getBoundingClientRect().height;
 
-    if (Math.abs(oldTrayH - newTrayH) <= 2) {
+    const movedChips = [];
+    tray.querySelectorAll(".chip[data-chip-i]").forEach((el) => {
+      const oldTop = prevChipTops.get(el.dataset.chipI);
+      if (oldTop === undefined) return;
+      const newTop = el.getBoundingClientRect().top;
+      const dy = oldTop - newTop;
+      if (Math.abs(dy) > 1) {
+        el.style.transition = "none";
+        el.style.transform = `translateY(${dy}px)`;
+        movedChips.push(el);
+      }
+    });
+
+    if (Math.abs(oldTrayH - newTrayH) <= 2 && !movedChips.length) {
       tray.style.height = prevHeight;
       tray.style.transition = prevTransition;
       return;
     }
 
-    tray.style.height = `${oldTrayH}px`;
+    if (Math.abs(oldTrayH - newTrayH) > 2) {
+      tray.style.height = `${oldTrayH}px`;
+    } else {
+      tray.style.height = prevHeight;
+    }
     void tray.offsetHeight;
 
     requestAnimationFrame(() => {
-      tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
-      tray.style.height = `${newTrayH}px`;
+      if (Math.abs(oldTrayH - newTrayH) > 2) {
+        tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
+        tray.style.height = `${newTrayH}px`;
+      }
+      movedChips.forEach((el) => {
+        el.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
+        el.style.transform = "translateY(0)";
+      });
+
       layoutTimer = setTimeout(() => {
         tray.style.transition = "";
         tray.style.height = "";
+        movedChips.forEach((el) => {
+          el.style.transition = "";
+          el.style.transform = "";
+        });
       }, FLOW_MS + 30);
     });
   }
