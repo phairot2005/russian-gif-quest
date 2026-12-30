@@ -532,12 +532,13 @@
   let queue = [];
   let qPos = 0;
   let picked = [];
-  let flyingBankIdx = -1;
+  let flyingBankSet = new Set();
   let flyingTrayPos = -1;
   let bankOrder = [];
   let nextTimer = null;
   let swapTimer = null;
   let viewTimer = null;
+  let clearTimers = [];
   let activeFinish = null;
   let homeScrollY = 0;
 
@@ -849,8 +850,10 @@
     const card = document.getElementById("stageCard");
 
     if (resetSelection) {
+      clearTimers.forEach(t => clearTimeout(t));
+      clearTimers = [];
       picked = [];
-      flyingBankIdx = -1;
+      flyingBankSet.clear();
       flyingTrayPos = -1;
       bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
       hideMascot();
@@ -883,7 +886,7 @@
       : `<span style="color:var(--muted);font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
-      const hide = i === flyingBankIdx ? "flight-hide" : "";
+      const hide = flyingBankSet.has(i) ? "flight-hide" : "";
       return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
   }
@@ -948,7 +951,7 @@
     const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
 
     picked.splice(pos, 1);
-    flyingBankIdx = item.i;
+    flyingBankSet.add(item.i);
     drawTrayAndBank();
 
     const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
@@ -956,16 +959,57 @@
 
     if (fromRect && toRect) {
       flyChip(fromRect, toRect, item.w, () => {
-        flyingBankIdx = -1;
+        flyingBankSet.delete(item.i);
         drawTrayAndBank();
       });
     } else {
-      flyingBankIdx = -1;
+      flyingBankSet.delete(item.i);
       drawTrayAndBank();
     }
   }
 
-  function clearTray() { picked = []; flyingBankIdx = -1; flyingTrayPos = -1; drawTrayAndBank(); }
+  function clearTray() {
+    if (!picked.length) return;
+    clearTimers.forEach(t => clearTimeout(t));
+    clearTimers = [];
+
+    const snapshots = picked.map((item, pos) => {
+      const el = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
+      return { item, fromRect: el ? el.getBoundingClientRect() : null };
+    });
+
+    picked = [];
+    flyingTrayPos = -1;
+    snapshots.forEach(({ item }) => flyingBankSet.add(item.i));
+    drawTrayAndBank();
+
+    let remaining = snapshots.length;
+    snapshots.forEach(({ item, fromRect }, idx) => {
+      const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
+      const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
+
+      const launch = () => {
+        if (fromRect && toRect) {
+          flyChip(fromRect, toRect, item.w, () => {
+            flyingBankSet.delete(item.i);
+            remaining -= 1;
+            if (remaining <= 0) drawTrayAndBank();
+          });
+        } else {
+          flyingBankSet.delete(item.i);
+          remaining -= 1;
+          if (remaining <= 0) drawTrayAndBank();
+        }
+      };
+
+      if (idx === 0) {
+        launch();
+      } else {
+        const timer = setTimeout(launch, idx * 35);
+        clearTimers.push(timer);
+      }
+    });
+  }
 
   function useHint() {
     const item = QUESTS[queue[qPos % queue.length]];
