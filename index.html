@@ -15,9 +15,17 @@
       --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
+    body.light {
+      --bg: #f1f5f9; --card: #ffffff; --card-2: #e2e8f0; --line: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --accent: #6d4aff; --accent-2: #0284c7;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     html { overflow-y: scroll; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; overflow-x: hidden; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); padding: 16px;
+      display: flex; justify-content: center; overflow-x: hidden;
+      transition: background var(--flow-ms) var(--steady-ease), color var(--flow-ms) var(--steady-ease);
+    }
     .wrap { width: 100%; max-width: 680px; }
     .top {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -66,7 +74,7 @@
     .cat-name { font-weight: 800; font-size: 0.96rem; }
     .cat-desc { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
     .cat-count {
-      font-size: 0.82rem; font-weight: 800; color: #cbd5e1;
+      font-size: 0.82rem; font-weight: 800; color: var(--text);
       background: var(--bg); border: 1px solid var(--line);
       padding: 5px 9px; border-radius: 99px; white-space: nowrap;
     }
@@ -187,14 +195,15 @@
     }
     .ru-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .cat-tag {
-      font-size: 0.72rem; font-weight: 800; color: #c4b5fd;
-      background: rgba(124,92,255,0.18); border: 1px solid rgba(124,92,255,0.45);
+      font-size: 0.72rem; font-weight: 800; color: var(--accent);
+      background: rgba(124,92,255,0.16); border: 1px solid rgba(124,92,255,0.42);
       padding: 3px 8px; border-radius: 99px;
     }
     .ru-word { font-size: 1.2rem; font-weight: 900; color: var(--accent-2); }
     .ru-read { color: var(--muted); font-size: 0.85rem; }
     .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
-    .sub-hint { color: #fde68a; font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; }
+    .sub-hint { color: #d97706; font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; }
+    body:not(.light) .sub-hint { color: #fde68a; }
     .tray {
       min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
@@ -207,6 +216,7 @@
       transition: transform 0.18s var(--duo-ease), opacity 0.18s var(--duo-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
+    .top .theme-btn { padding: 6px 9px; font-size: 0.92rem; line-height: 1; }
     .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
@@ -214,7 +224,7 @@
       position: fixed; z-index: 9999; pointer-events: none; margin: 0;
       background: var(--card-2); color: var(--text); border: 1px solid var(--accent-2);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       will-change: transform;
       transition: transform 270ms var(--duo-ease);
     }
@@ -227,10 +237,13 @@
     .btn:active { transform: scale(0.97); }
     .btn-check { background: var(--ok); color: #052e16; }
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
-    .btn-hint { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
+    .btn-hint { background: rgba(245,158,11,0.2); color: #b45309; border: 1px solid rgba(245,158,11,0.45); }
+    body:not(.light) .btn-hint { color: #fde68a; }
     .btn-tts { background: var(--accent); color: #fff; }
-    .btn-mic { background: rgba(56,189,248,0.18); color: #bae6fd; border: 1px solid rgba(56,189,248,0.5); }
-    .btn-mic.listening { background: rgba(239,68,68,0.22); color: #fecaca; border-color: var(--bad); }
+    .btn-mic { background: rgba(56,189,248,0.18); color: #0369a1; border: 1px solid rgba(56,189,248,0.5); }
+    body:not(.light) .btn-mic { color: #bae6fd; }
+    .btn-mic.listening { background: rgba(239,68,68,0.22); color: #b91c1c; border-color: var(--bad); }
+    body:not(.light) .btn-mic.listening { color: #fecaca; }
     .mascot {
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
@@ -259,6 +272,7 @@
     <div class="brand" id="topBrand">Russian GIF Quest</div>
     <div class="top-actions">
       <button class="chip hidden" id="backBtn" onclick="goHome()">← หมวด</button>
+      <button class="chip theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">☀</button>
       <button class="chip" onclick="toggleSfx()" id="sfxBtn">SFX ON</button>
     </div>
   </div>
@@ -504,6 +518,7 @@
   let swapTimer = null;
   let viewTimer = null;
   let activeFinish = null;
+  let homeScrollY = 0;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -511,10 +526,23 @@
 
   function loadState() {
     try {
-      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
-    } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }; }
+      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill", theme: "dark" }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
+    } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill", theme: "dark" }; }
   }
   function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+  function applyTheme() {
+    const isLight = state.theme === "light";
+    document.body.classList.toggle("light", isLight);
+    const btn = document.getElementById("themeBtn");
+    if (btn) btn.textContent = isLight ? "☾" : "☀";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", isLight ? "#f1f5f9" : "#0b1020");
+  }
+  function toggleTheme() {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    saveState();
+    applyTheme();
+  }
   function getCatObj(catId) { return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0]; }
   function getFilteredIndices() {
     if (activeCat === "all") return QUESTS.map((_, i) => i);
@@ -574,7 +602,7 @@
       activeFinish = null;
     }
 
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: isIn ? 0 : homeScrollY, behavior: "instant" });
 
     view = targetView;
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
@@ -599,6 +627,7 @@
       clearAnimClasses(incoming);
       stackEl.classList.remove("is-transitioning");
       stackEl.style.maxHeight = "";
+      if (!isIn) window.scrollTo({ top: homeScrollY, behavior: "instant" });
     };
 
     activeFinish = finish;
@@ -608,6 +637,7 @@
 
   function openCategory(catId) {
     clearTimeout(nextTimer); clearTimeout(swapTimer);
+    homeScrollY = window.scrollY || window.pageYOffset || 0;
     activeCat = catId;
     queue = buildQueue();
     if (!queue.length) { queue = QUESTS.map((_, i) => i); activeCat = "all"; }
@@ -807,7 +837,7 @@
           const hide = i === flyingTrayPos ? "flight-hide" : "";
           return `<button class="chip ${hide}" data-tray-pos="${i}" onclick="removePick(${i})">${p.w} ✕</button>`;
         }).join("")
-      : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
+      : `<span style="color:var(--muted);font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
       const hide = i === flyingBankIdx ? "flight-hide" : "";
@@ -967,6 +997,7 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
+  applyTheme();
   renderHome();
   renderHud();
 </script>
