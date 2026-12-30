@@ -1035,40 +1035,46 @@
     clearTimers.forEach(t => clearTimeout(t));
     clearTimers = [];
 
-    const snapshots = picked.map((item, pos) => {
-      const el = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
-      return { item, fromRect: el ? el.getBoundingClientRect() : null };
+    // เฟส 1: จับพิกัดต้นทาง (ถาด) และปลายทาง (bank) ก่อนที่หน้าจะหด
+    const flights = picked.map((item, pos) => {
+      const trayEl = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
+      const bankEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
+      return {
+        item,
+        fromRect: trayEl ? trayEl.getBoundingClientRect() : null,
+        toRect: bankEl ? bankEl.getBoundingClientRect() : null
+      };
     });
+
+    // ซ่อนชิปในถาดชั่วคราวระหว่างบินกลับ แต่ยังไม่หดกล่อง
+    document.querySelectorAll(".tray .chip").forEach(el => el.classList.add("flight-hide"));
 
     picked = [];
     flyingTrayPos = -1;
-    snapshots.forEach(({ item }) => flyingBankSet.add(item.i));
-    smoothLayoutUpdate(drawTrayAndBank);
+    flights.forEach(({ item }) => flyingBankSet.add(item.i));
 
-    let remaining = snapshots.length;
-    const finishOne = (itemId) => {
-      flyingBankSet.delete(itemId);
-      remaining -= 1;
-      if (remaining <= 0) drawTrayAndBank();
+    let remaining = flights.length;
+    const finishAllFlights = () => {
+      flyingBankSet.clear();
+      // เฟส 2: ค่อยให้หน้าย่อกลับแบบนุ่ม ๆ หลังชิปถึงที่แล้ว
+      smoothLayoutUpdate(drawTrayAndBank);
     };
 
-    snapshots.forEach(({ item, fromRect }, idx) => {
+    flights.forEach(({ item, fromRect, toRect }, idx) => {
       const launch = () => {
-        const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
-        const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
         if (fromRect && toRect) {
-          flyChip(fromRect, toRect, item.w, () => finishOne(item.i));
+          flyChip(fromRect, toRect, item.w, () => {
+            remaining -= 1;
+            if (remaining <= 0) finishAllFlights();
+          });
         } else {
-          finishOne(item.i);
+          remaining -= 1;
+          if (remaining <= 0) finishAllFlights();
         }
       };
 
-      if (idx === 0) {
-        launch();
-      } else {
-        const timer = setTimeout(launch, idx * 35);
-        clearTimers.push(timer);
-      }
+      if (idx === 0) launch();
+      else clearTimers.push(setTimeout(launch, idx * 35));
     });
   }
 
