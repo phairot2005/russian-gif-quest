@@ -11,7 +11,7 @@
       --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
       --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
-      --flow-ms: 240ms;
+      --flow-ms: 220ms;
       --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
@@ -218,19 +218,19 @@
     .tray {
       min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; margin-bottom: 12px; overflow: hidden;
-      will-change: height;
+      align-items: center; align-content: flex-start; margin-bottom: 12px;
+      overflow: hidden;
+      transition: height var(--flow-ms) var(--duo-ease);
     }
     .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
-      transform: translateZ(0);
-      transition: opacity 0.14s var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
+      transition: opacity 0.12s var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
     .top .theme-btn { padding: 6px 9px; font-size: 0.92rem; line-height: 1; }
-    .chip:active { transition: transform 80ms var(--steady-ease); transform: scale(0.96); }
+    .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
     .chip-flyer {
@@ -500,7 +500,7 @@
     },
     {
       id: "G14", cat: "direction", gif: "./1798618200000.gif",
-      word: "нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
+      word: "Нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี",
       target: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด"],
@@ -525,7 +525,7 @@
     }
   };
 
-  const FLOW_MS = 240;
+  const FLOW_MS = 220;
   const FLY_MS = 270;
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
@@ -843,6 +843,8 @@
     document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
     document.getElementById("hintText").textContent = item.hint;
     document.getElementById("subHint").textContent = item.note;
+    const tray = document.getElementById("tray");
+    if (tray) tray.style.height = "";
     drawTrayAndBank();
   }
 
@@ -879,78 +881,41 @@
     }, FLOW_MS);
   }
 
+  // ยืด/หดความสูงกล่อง .tray อย่างเดียว ชิปข้างในอยู่นิ่งสนิทไม่เด้งตาม
   function smoothLayoutUpdate(updateFn) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      updateFn();
-      return;
-    }
     const tray = document.getElementById("tray");
-    if (!tray) {
+    if (!tray || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
       updateFn();
       return;
     }
 
     clearTimeout(layoutTimer);
-    const oldTrayH = tray.getBoundingClientRect().height;
-
-    const prevChipTops = new Map();
-    tray.querySelectorAll(".chip[data-chip-i]").forEach((el) => {
-      prevChipTops.set(el.dataset.chipI, el.getBoundingClientRect().top);
-    });
+    const oldH = tray.getBoundingClientRect().height;
 
     updateFn();
 
+    // วัดความสูงจริงใหม่แบบไม่ให้กระพริบ
     const prevTransition = tray.style.transition;
-    const prevHeight = tray.style.height;
     tray.style.transition = "none";
     tray.style.height = "auto";
-    const newTrayH = tray.getBoundingClientRect().height;
+    const newH = tray.getBoundingClientRect().height;
 
-    const movedChips = [];
-    tray.querySelectorAll(".chip[data-chip-i]").forEach((el) => {
-      const oldTop = prevChipTops.get(el.dataset.chipI);
-      if (oldTop === undefined) return;
-      const newTop = el.getBoundingClientRect().top;
-      const dy = oldTop - newTop;
-      if (Math.abs(dy) > 1) {
-        el.style.transition = "none";
-        el.style.transform = `translateY(${dy}px)`;
-        movedChips.push(el);
-      }
-    });
-
-    if (Math.abs(oldTrayH - newTrayH) <= 2 && !movedChips.length) {
-      tray.style.height = prevHeight;
+    if (Math.abs(oldH - newH) <= 1) {
+      tray.style.height = "";
       tray.style.transition = prevTransition;
       return;
     }
 
-    if (Math.abs(oldTrayH - newTrayH) > 2) {
-      tray.style.height = `${oldTrayH}px`;
-    } else {
-      tray.style.height = prevHeight;
-    }
-    void tray.offsetHeight;
+    tray.style.height = `${oldH}px`;
+    void tray.offsetHeight; // บังคับ reflow 1 ครั้ง
 
-    requestAnimationFrame(() => {
-      if (Math.abs(oldTrayH - newTrayH) > 2) {
-        tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
-        tray.style.height = `${newTrayH}px`;
-      }
-      movedChips.forEach((el) => {
-        el.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
-        el.style.transform = "translateY(0)";
-      });
+    tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
+    tray.style.height = `${newH}px`;
 
-      layoutTimer = setTimeout(() => {
-        tray.style.transition = "";
-        tray.style.height = "";
-        movedChips.forEach((el) => {
-          el.style.transition = "";
-          el.style.transform = "";
-        });
-      }, FLOW_MS + 30);
-    });
+    layoutTimer = setTimeout(() => {
+      tray.style.transition = "";
+      tray.style.height = "";
+    }, FLOW_MS + 30);
   }
 
   function drawTrayAndBank() {
