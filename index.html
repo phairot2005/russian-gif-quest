@@ -11,11 +11,12 @@
       --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
       --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
-      --flow-ms: 340ms;
+      --flow-ms: 300ms;
       --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html { overflow-y: scroll; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; overflow-x: hidden; }
     .wrap { width: 100%; max-width: 680px; }
     .top {
@@ -69,11 +70,15 @@
       display: grid;
       position: relative;
       align-items: start;
+      overflow-anchor: none;
+    }
+    .stage-stack.is-transitioning {
+      overflow: hidden;
     }
     .view-panel {
       grid-area: 1 / 1;
       width: 100%;
-      transform-origin: 50% 24%;
+      transform-origin: 50% 220px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: opacity, transform;
@@ -94,38 +99,38 @@
       display: none;
     }
     .view-panel.anim-in-zoom {
-      animation: zoomIn var(--flow-ms) var(--steady-ease) both;
+      animation: zoomIn var(--flow-ms) var(--duo-ease) both;
       z-index: 2;
     }
     .view-panel.anim-out-push {
-      animation: pushBack var(--flow-ms) var(--steady-ease) both;
+      animation: pushBack var(--flow-ms) var(--duo-ease) both;
       pointer-events: none;
       z-index: 1;
     }
     .view-panel.anim-in-pull {
-      animation: pullIn var(--flow-ms) var(--steady-ease) both;
+      animation: pullIn var(--flow-ms) var(--duo-ease) both;
       z-index: 2;
     }
     .view-panel.anim-out-zoom {
-      animation: zoomOut var(--flow-ms) var(--steady-ease) both;
+      animation: zoomOut var(--flow-ms) var(--duo-ease) both;
       pointer-events: none;
       z-index: 1;
     }
     @keyframes zoomIn {
-      from { opacity: 0; transform: scale(0.95); }
+      from { opacity: 0; transform: scale(0.96); }
       to   { opacity: 1; transform: scale(1); }
     }
     @keyframes pushBack {
       from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(1.035); }
+      to   { opacity: 0; transform: scale(1.025); }
     }
     @keyframes pullIn {
-      from { opacity: 0; transform: scale(1.035); }
+      from { opacity: 0; transform: scale(1.025); }
       to   { opacity: 1; transform: scale(1); }
     }
     @keyframes zoomOut {
       from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 0; transform: scale(0.96); }
     }
     .hidden { display: none !important; }
     .bar-wrap {
@@ -479,7 +484,7 @@
     }
   };
 
-  const FLOW_MS = 340;
+  const FLOW_MS = 300;
   const FLY_MS = 270;
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
@@ -560,31 +565,26 @@
     const isIn = direction === "in";
 
     if (activeFinish) {
-      outgoing.removeEventListener("animationend", activeFinish);
       homeEl.removeEventListener("animationend", activeFinish);
       playEl.removeEventListener("animationend", activeFinish);
       activeFinish = null;
     }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     view = targetView;
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
     const prevHeight = stackEl.offsetHeight;
-    if (prevHeight > 0) stackEl.style.minHeight = `${prevHeight}px`;
+    stackEl.classList.add("is-transitioning");
+    if (prevHeight > 0) stackEl.style.maxHeight = `${Math.max(prevHeight, window.innerHeight - 130)}px`;
 
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
 
     outgoing.classList.add("is-leaving", isIn ? "anim-out-push" : "anim-out-zoom");
     incoming.classList.add("is-entering", isIn ? "anim-in-zoom" : "anim-in-pull");
-
-    const nextHeight = incoming.offsetHeight;
-    if (nextHeight > 0) {
-      requestAnimationFrame(() => {
-        stackEl.style.minHeight = `${nextHeight}px`;
-      });
-    }
 
     const finish = () => {
       clearTimeout(viewTimer);
@@ -593,7 +593,8 @@
       clearAnimClasses(outgoing);
       outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
-      stackEl.style.minHeight = "";
+      stackEl.classList.remove("is-transitioning");
+      stackEl.style.maxHeight = "";
     };
 
     activeFinish = finish;
