@@ -793,6 +793,7 @@
     clearTimeout(swapTimer);
     card.classList.add("q-swap");
     swapTimer = setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
       paintQuestionContent();
       card.classList.remove("q-swap");
     }, FLOW_MS);
