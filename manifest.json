@@ -1,7 +1,7 @@
 {
   "name": "Russian GIF Quest",
   "short_name": "GIF Quest",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -18,7 +18,7 @@
       "src": "./1798601160024.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
