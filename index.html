@@ -272,10 +272,11 @@
     .mascot {
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
-      opacity: 0; transform: scale(0.97);
+      opacity: 0; transform: scale(0.97); overflow-anchor: none;
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
     .mascot.show { display: flex; opacity: 1; transform: scale(1); }
+    .mascot.is-hiding { opacity: 0; transform: scale(0.97); pointer-events: none; }
     .mascot.roast { border-color: var(--bad); }
     .mascot.smug { border-color: var(--ok); }
     .mascot.chill { border-color: var(--accent-2); }
@@ -541,6 +542,7 @@
   let bankOrder = [];
   let nextTimer = null;
   let swapTimer = null;
+  let mascotHideTimer = null;
   let viewTimer = null;
   let clearTimers = [];
   let layoutTimer = null;
@@ -715,11 +717,24 @@
   function renderVibeButtons() {
     document.querySelectorAll(".vibe-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.vibe === state.vibe));
   }
-  function hideMascot() {
+  function hideMascot(smooth = false) {
+    clearTimeout(mascotHideTimer);
     const box = document.getElementById("mascotBox");
-    box.className = "mascot";
-    document.getElementById("mascotMsg").textContent = "";
-    document.getElementById("mascotAns").textContent = "";
+    if (!box) return;
+    if (!smooth || !box.classList.contains("show")) {
+      box.className = "mascot";
+      document.getElementById("mascotMsg").textContent = "";
+      document.getElementById("mascotAns").textContent = "";
+      return;
+    }
+    box.classList.add("is-hiding");
+    mascotHideTimer = setTimeout(() => {
+      if (box.classList.contains("is-hiding")) {
+        box.className = "mascot";
+        document.getElementById("mascotMsg").textContent = "";
+        document.getElementById("mascotAns").textContent = "";
+      }
+    }, FLOW_MS);
   }
 
   function beep(ok) {
@@ -864,7 +879,7 @@
       flyingBankSet.clear();
       flyingTrayPos = -1;
       bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
-      hideMascot();
+      hideMascot(animateSwap);
     }
 
     card.classList.remove("ok-glow", "bad-glow");
@@ -877,13 +892,12 @@
     clearTimeout(swapTimer);
     card.classList.add("q-swap");
     swapTimer = setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
       paintQuestionContent();
-      card.classList.remove("q-swap");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      requestAnimationFrame(() => card.classList.remove("q-swap"));
     }, FLOW_MS);
   }
 
-  // เปลี่ยนความสูง .tray แบบเรียบ ๆ เฉพาะตอนขยาย/หดจริง โดยไม่ลากชิปหรือแผงด้านบนสั่น
   function smoothLayoutUpdate(updateFn) {
     const tray = document.getElementById("tray");
     if (!tray || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
