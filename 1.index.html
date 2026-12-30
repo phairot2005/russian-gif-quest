@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Russian GIF Quest • จับคำต่อประโยค</title>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 680px; }
+    .top {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+    .hud { display: flex; gap: 6px; font-size: 0.78rem; font-weight: 700; flex-wrap: nowrap; align-items: center; overflow-x: auto; }
+    .pill { background: var(--bg); border: 1px solid var(--line); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+    .bar-wrap {
+      height: 7px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 99px; overflow: hidden; margin-bottom: 12px;
+    }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px; margin-bottom: 12px; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card.ok-glow { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34,197,94,0.3); }
+    .card.bad-glow { border-color: var(--bad); box-shadow: 0 0 0 1px rgba(239,68,68,0.3); animation: cardShake 0.3s ease; }
+    @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+    .gif-box {
+      position: relative; min-height: 190px; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--bg); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gif-box img { display: block; width: 100%; height: auto; }
+    .gif-box.broken img { display: none; }
+    .gif-fallback {
+      display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
+    }
+    .gif-box.broken .gif-fallback { display: block; }
+    .gif-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(11,16,32,0.86); border: 1px solid var(--line);
+      color: var(--accent-2); font-size: 0.74rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 99px; backdrop-filter: blur(6px);
+    }
+    .toggles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
+    .toggles label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
+    }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
+    .sub-hint { color: var(--accent-2); font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; }
+    .tray {
+      min-height: 56px; background: var(--bg); border: 1px dashed var(--accent-2);
+      border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; margin-bottom: 12px;
+    }
+    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .top .chip { padding: 5px 10px; font-size: 0.78rem; border-radius: 99px; }
+    .chip.used { opacity: 0.3; pointer-events: none; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1 1 110px; min-height: 44px; border: none; border-radius: 12px;
+      font-weight: 800; cursor: pointer;
+    }
+    .btn-check { background: var(--ok); color: #052e16; }
+    .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+    .btn-hint { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
+    .btn-tts { background: var(--accent); color: #fff; }
+    .mascot {
+      display: none; align-items: center; gap: 12px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+    }
+    .mascot.show { display: flex; }
+    .mascot.roast { border-color: var(--bad); }
+    .mascot.smug { border-color: var(--ok); }
+    .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Russian GIF Quest</div>
+    <div class="hud">
+      <span class="pill" id="qIdx">ข้อ 1/2</span>
+      <span class="pill" id="streakVal">Streak 0</span>
+      <span class="pill" id="xpVal">XP 0</span>
+      <span class="pill" id="missVal">ซ่อม 0</span>
+      <button class="chip" onclick="toggleSfx()" id="sfxBtn">SFX ON</button>
+    </div>
+  </div>
+
+  <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card" id="stageCard">
+    <div class="gif-box" id="gifBox">
+      <img id="gifImg" src="./1000018704.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
+      <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
+      <span class="gif-badge" id="gifTag">LIVE GIF</span>
+    </div>
+    <div class="toggles">
+      <label><input type="checkbox" id="optStress" checked onchange="renderQ()" /> โชว์ ударение</label>
+      <label><input type="checkbox" id="optTh" checked onchange="renderQ()" /> คำอ่าน/แปลไทย</label>
+    </div>
+    <div class="hint" id="hintText"></div>
+    <div class="sub-hint" id="subHint"></div>
+    <div class="tray" id="tray"></div>
+    <div class="bank" id="bank"></div>
+    <div class="actions">
+      <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
+      <button class="btn btn-hint" onclick="useHint()">ใบ้คำแรก (-5 XP)</button>
+      <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
+      <button class="btn btn-check" onclick="checkSentence()">ตรวจประโยค</button>
+    </div>
+  </div>
+
+  <div class="mascot" id="mascotBox">
+    <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
+      <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
+      <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
+      <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
+      <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>
+    <div class="mascot-msg" id="mascotMsg"></div>
+  </div>
+</div>
+
+<script>
+  const QUESTS = [
+    {
+      id: "G1", tag: "ทักทายเพื่อน",
+      gif: "./1000018704.gif",
+      hint: "จับคำมาต่อเป็นประโยคทักทายเพื่อนแบบกันเอง ตามใน GIF",
+      th: "สวัสดี! สบายดีไหม?",
+      target: ["Приве́т!", "Как", "дела́?"],
+      bank: ["Приве́т!", "Как", "дела́?", "Пока́", "Спаси́бо"]
+    },
+    {
+      id: "G2", tag: "บอลลูนคำพูด",
+      gif: "./1000018704.gif",
+      hint: "จับคำทักทายสั้น ๆ ที่เห็นในบอลลูนคำพูด",
+      th: "หวัดดี!",
+      target: ["Приве́т!"],
+      bank: ["Приве́т!", "Здра́вствуйте", "Ночь", "Да"]
+    }
+  ];
+
+  const ROASTS = [
+    "เรียงคำมั่วขนาดนี้ เด็กใน GIF ยังส่ายหัวเลย เก็บเข้ากองซ่อมนะ",
+    "ปุ่มคำก็อยู่ตรงหน้า ยังต่อผิดได้อีก เดี๋ยววนมาถามใหม่แน่"
+  ];
+  const PRAISE = [
+    "เออ ถูกก็ได้... แต่แอบจำจากบอลลูนคำพูดใช่ไหม? ห้ามเหลิง",
+    "พอถูไถนะ ข้อหน้าลองไม่พึ่งใบ้คำดูบ้างสิ"
+  ];
+
+  const SAVE_KEY = "russian_gif_quest_v1";
+  let state = loadState();
+  let queue = buildQueue();
+  let qPos = 0;
+  let picked = [];
+  let bankOrder = [];
+
+  function loadState() {
+    try {
+      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
+    } catch { return { xp: 0, streak: 0, sfx: true, misses: [] }; }
+  }
+  function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+  function buildQueue() {
+    const base = QUESTS.map((_, i) => i);
+    return state.misses.length ? base.concat(state.misses.slice(0, 2)) : base;
+  }
+  function stripStress(s) { return s.replace(/́/g, ""); }
+  function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
+
+  function beep(ok) {
+    if (!state.sfx) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = ok ? "triangle" : "sawtooth";
+      o.frequency.value = ok ? 720 : 240;
+      g.gain.value = 0.05;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 120);
+    } catch {}
+  }
+
+  function speakTarget() {
+    if (!("speechSynthesis" in window)) return;
+    const item = QUESTS[queue[qPos % queue.length]];
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(stripStress(item.target.join(" ")));
+    u.lang = "ru-RU"; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }
+
+  function sayMascot(text) {
+    if (!state.sfx || !("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const th = (speechSynthesis.getVoices() || []).find(v => /th/i.test(v.lang));
+      if (th) u.voice = th;
+      u.lang = "th-TH"; u.rate = 1.08; u.pitch = 1.25;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  function renderHud() {
+    const total = queue.length;
+    document.getElementById("qIdx").textContent = `ข้อ ${(qPos % total) + 1}/${total}`;
+    document.getElementById("streakVal").textContent = `Streak ${state.streak}`;
+    document.getElementById("xpVal").textContent = `XP ${state.xp}`;
+    document.getElementById("missVal").textContent = `ซ่อม ${state.misses.length}`;
+    document.getElementById("sfxBtn").textContent = state.sfx ? "SFX ON" : "SFX OFF";
+    document.getElementById("barFill").style.width = `${Math.round(((qPos % total) / total) * 100)}%`;
+  }
+
+  function renderQ() {
+    renderHud();
+    const qIdx = queue[qPos % queue.length];
+    const item = QUESTS[qIdx];
+    const showStress = document.getElementById("optStress").checked;
+    const showTh = document.getElementById("optTh").checked;
+
+    picked = [];
+    bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
+
+    document.getElementById("stageCard").className = "card";
+    const gifBox = document.getElementById("gifBox");
+    const gifImg = document.getElementById("gifImg");
+    gifBox.classList.remove("broken");
+    gifImg.src = item.gif;
+    document.getElementById("gifTag").textContent = `LIVE GIF • ${item.tag}`;
+    document.getElementById("hintText").textContent = item.hint;
+    document.getElementById("subHint").textContent = showTh
+      ? `ความหมาย: ${item.th} (${item.target.length} คำ)`
+      : `ความยาว: ${item.target.length} คำ`;
+    drawTrayAndBank(showStress);
+  }
+
+  function fmtWord(w, showStress) { return showStress ? w : stripStress(w); }
+
+  function drawTrayAndBank(showStress = document.getElementById("optStress").checked) {
+    const tray = document.getElementById("tray");
+    const bank = document.getElementById("bank");
+
+    tray.innerHTML = picked.length
+      ? picked.map((p, i) => `<button class="chip" onclick="removePick(${i})">${fmtWord(p.w, showStress)} ✕</button>`).join("")
+      : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มคำด้านล่างเพื่อต่อประโยค (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
+
+    bank.innerHTML = bankOrder.map(({ i, w }) => {
+      const used = picked.some(p => p.i === i);
+      return `<button class="chip ${used ? "used" : ""}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${fmtWord(w, showStress)}</button>`;
+    }).join("");
+  }
+
+  function addPick(i, w) { picked.push({ i, w }); drawTrayAndBank(); }
+  function removePick(pos) { picked.splice(pos, 1); drawTrayAndBank(); }
+  function clearTray() { picked = []; drawTrayAndBank(); }
+
+  function useHint() {
+    const item = QUESTS[queue[qPos % queue.length]];
+    const nextWord = item.target[picked.length];
+    if (!nextWord) return;
+    const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
+    if (!match) return;
+    picked.push({ i: match.i, w: match.w });
+    state.xp = Math.max(0, state.xp - 5);
+    saveState(); renderHud(); drawTrayAndBank();
+  }
+
+  function showMascot(ok) {
+    const box = document.getElementById("mascotBox");
+    const ring = document.getElementById("ring");
+    const brow = document.getElementById("brow");
+    const mouth = document.getElementById("mouth");
+    const msg = document.getElementById("mascotMsg");
+    box.className = "mascot show " + (ok ? "smug" : "roast");
+    ring.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
+    brow.setAttribute("d", ok ? "M18 29 L36 24 M62 28 L44 26" : "M18 22 L36 32 M62 32 L44 22");
+    mouth.setAttribute("d", ok ? "M28 52 Q42 60 56 47" : "M26 58 Q40 48 54 58");
+    const text = (ok ? PRAISE : ROASTS)[Math.floor(Math.random() * 2)];
+    msg.textContent = text;
+    beep(ok);
+    sayMascot(text);
+  }
+
+  function checkSentence() {
+    const qIdx = queue[qPos % queue.length];
+    const item = QUESTS[qIdx];
+    const ok = JSON.stringify(picked.map(p => p.w)) === JSON.stringify(item.target);
+    const card = document.getElementById("stageCard");
+    card.classList.remove("ok-glow", "bad-glow");
+    void card.offsetWidth;
+    card.classList.add(ok ? "ok-glow" : "bad-glow");
+
+    showMascot(ok);
+    if (ok) {
+      state.xp += 25; state.streak += 1;
+      state.misses = state.misses.filter(x => x !== qIdx);
+      saveState(); speakTarget();
+      setTimeout(() => { qPos++; renderQ(); }, 1300);
+    } else {
+      state.streak = 0;
+      if (!state.misses.includes(qIdx)) state.misses.push(qIdx);
+      saveState(); renderHud();
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
+  renderQ();
+</script>
+</body>
+</html>
+
