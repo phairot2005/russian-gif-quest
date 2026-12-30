@@ -1,10 +1,11 @@
-const CACHE = "russian-gif-quest-v2";
+const CACHE = "russian-gif-quest-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./1798369526430.gif",
-  "./1798369623703.gif"
+  "./1798369623703.gif",
+  "./1798601160024.png"
 ];
 
 self.addEventListener("install", (e) => {
