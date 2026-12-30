@@ -65,12 +65,30 @@
       background: var(--bg); border: 1px solid var(--line);
       padding: 5px 9px; border-radius: 99px; white-space: nowrap;
     }
-    .stage-stack { display: grid; position: relative; }
+    .stage-stack {
+      display: grid;
+      position: relative;
+      align-items: start;
+    }
     .view-panel {
       grid-area: 1 / 1;
-      transform-origin: 50% 28%;
-      contain: layout style;
+      width: 100%;
+      transform-origin: 50% 24%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       will-change: opacity, transform;
+    }
+    .view-panel.is-leaving {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .view-panel.is-entering {
+      position: relative;
+      z-index: 2;
     }
     .view-panel.is-hidden {
       display: none;
@@ -476,6 +494,7 @@
   let nextTimer = null;
   let swapTimer = null;
   let viewTimer = null;
+  let activeFinish = null;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -525,35 +544,59 @@
   }
 
   function clearAnimClasses(el) {
-    el.classList.remove("is-hidden", "anim-in-zoom", "anim-out-push", "anim-in-pull", "anim-out-zoom");
+    el.classList.remove(
+      "is-hidden", "is-leaving", "is-entering",
+      "anim-in-zoom", "anim-out-push", "anim-in-pull", "anim-out-zoom"
+    );
   }
 
   function switchViewZoom(targetView, direction) {
     clearTimeout(viewTimer);
+    const stackEl = document.querySelector(".stage-stack");
     const homeEl = document.getElementById("homeView");
     const playEl = document.getElementById("playView");
     const incoming = targetView === "play" ? playEl : homeEl;
     const outgoing = targetView === "play" ? homeEl : playEl;
     const isIn = direction === "in";
 
+    if (activeFinish) {
+      outgoing.removeEventListener("animationend", activeFinish);
+      homeEl.removeEventListener("animationend", activeFinish);
+      playEl.removeEventListener("animationend", activeFinish);
+      activeFinish = null;
+    }
+
     view = targetView;
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
+    const prevHeight = stackEl.offsetHeight;
+    if (prevHeight > 0) stackEl.style.minHeight = `${prevHeight}px`;
+
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
 
-    incoming.classList.add(isIn ? "anim-in-zoom" : "anim-in-pull");
-    outgoing.classList.add(isIn ? "anim-out-push" : "anim-out-zoom");
+    outgoing.classList.add("is-leaving", isIn ? "anim-out-push" : "anim-out-zoom");
+    incoming.classList.add("is-entering", isIn ? "anim-in-zoom" : "anim-in-pull");
+
+    const nextHeight = incoming.offsetHeight;
+    if (nextHeight > 0) {
+      requestAnimationFrame(() => {
+        stackEl.style.minHeight = `${nextHeight}px`;
+      });
+    }
 
     const finish = () => {
       clearTimeout(viewTimer);
+      outgoing.removeEventListener("animationend", finish);
+      activeFinish = null;
       clearAnimClasses(outgoing);
       outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
-      outgoing.removeEventListener("animationend", finish);
+      stackEl.style.minHeight = "";
     };
 
+    activeFinish = finish;
     outgoing.addEventListener("animationend", finish, { once: true });
     viewTimer = setTimeout(finish, FLOW_MS + 60);
   }
