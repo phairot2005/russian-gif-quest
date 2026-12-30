@@ -167,7 +167,7 @@
     }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-      padding: 16px; margin-bottom: 12px;
+      padding: 16px; margin-bottom: 12px; overflow-anchor: none;
       transition: border-color var(--flow-ms) var(--steady-ease), box-shadow var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
     .card.q-swap { opacity: 0; transform: scale(0.96); }
@@ -219,13 +219,13 @@
       min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
       align-items: center; align-content: flex-start; margin-bottom: 12px;
-      overflow: hidden;
-      transition: height var(--flow-ms) var(--duo-ease);
+      overflow: hidden; overflow-anchor: none;
     }
-    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; overflow-anchor: none; }
     .chip {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
+      white-space: nowrap;
       transition: opacity 0.12s var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
@@ -235,16 +235,18 @@
     .chip.flight-hide { opacity: 0; }
     .chip-flyer {
       position: fixed; z-index: 9999; pointer-events: none; margin: 0;
-      background: var(--card-2); color: var(--text); border: none;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
+      white-space: nowrap; width: auto;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
       will-change: transform;
-      transition: transform 270ms var(--duo-ease);
+      transition: transform 250ms var(--duo-ease);
     }
     .actions {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
+      overflow-anchor: none;
     }
     .btn {
       min-height: 46px; border: none; border-radius: 12px;
@@ -526,7 +528,7 @@
   };
 
   const FLOW_MS = 220;
-  const FLY_MS = 270;
+  const FLY_MS = 250;
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
   let view = "home";
@@ -881,7 +883,7 @@
     }, FLOW_MS);
   }
 
-  // ยืด/หดความสูงกล่อง .tray อย่างเดียว ชิปข้างในอยู่นิ่งสนิทไม่เด้งตาม
+  // เปลี่ยนความสูง .tray แบบเรียบ ๆ เฉพาะตอนขยาย/หดจริง โดยไม่ลากชิปหรือแผงด้านบนสั่น
   function smoothLayoutUpdate(updateFn) {
     const tray = document.getElementById("tray");
     if (!tray || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
@@ -894,28 +896,27 @@
 
     updateFn();
 
-    // วัดความสูงจริงใหม่แบบไม่ให้กระพริบ
-    const prevTransition = tray.style.transition;
     tray.style.transition = "none";
     tray.style.height = "auto";
     const newH = tray.getBoundingClientRect().height;
 
     if (Math.abs(oldH - newH) <= 1) {
       tray.style.height = "";
-      tray.style.transition = prevTransition;
+      tray.style.transition = "";
       return;
     }
 
     tray.style.height = `${oldH}px`;
-    void tray.offsetHeight; // บังคับ reflow 1 ครั้ง
+    void tray.offsetHeight;
 
-    tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
-    tray.style.height = `${newH}px`;
-
-    layoutTimer = setTimeout(() => {
-      tray.style.transition = "";
-      tray.style.height = "";
-    }, FLOW_MS + 30);
+    requestAnimationFrame(() => {
+      tray.style.transition = `height ${FLOW_MS}ms var(--steady-ease)`;
+      tray.style.height = `${newH}px`;
+      layoutTimer = setTimeout(() => {
+        tray.style.transition = "";
+        tray.style.height = "";
+      }, FLOW_MS + 30);
+    });
   }
 
   function drawTrayAndBank() {
@@ -951,12 +952,13 @@
     flyer.textContent = label;
     flyer.style.left = `${fromRect.left}px`;
     flyer.style.top = `${fromRect.top}px`;
-    flyer.style.width = `${fromRect.width}px`;
+    flyer.style.height = `${fromRect.height}px`;
     flyer.style.transform = "translate3d(0, 0, 0)";
     document.body.appendChild(flyer);
 
-    const dx = toRect.left - fromRect.left;
-    const dy = toRect.top - fromRect.top;
+    const flyerRect = flyer.getBoundingClientRect();
+    const dx = toRect.left - flyerRect.left;
+    const dy = toRect.top + (toRect.height - flyerRect.height) / 2 - flyerRect.top;
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
