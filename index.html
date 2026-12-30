@@ -218,7 +218,7 @@
     .tray {
       min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; margin-bottom: 12px;
+      align-items: center; margin-bottom: 12px; overflow: hidden;
       will-change: height;
     }
     .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -244,7 +244,6 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      will-change: transform;
     }
     .btn {
       min-height: 46px; border: none; border-radius: 12px;
@@ -541,6 +540,7 @@
   let swapTimer = null;
   let viewTimer = null;
   let clearTimers = [];
+  let layoutTimer = null;
   let activeFinish = null;
   let homeScrollY = 0;
 
@@ -854,6 +854,7 @@
     if (resetSelection) {
       clearTimers.forEach(t => clearTimeout(t));
       clearTimers = [];
+      clearTimeout(layoutTimer);
       picked = [];
       flyingBankSet.clear();
       flyingTrayPos = -1;
@@ -883,58 +884,38 @@
       return;
     }
     const tray = document.getElementById("tray");
-    const bank = document.getElementById("bank");
-    const actions = document.getElementById("actionsBar");
-    const oldTrayH = tray ? tray.getBoundingClientRect().height : 0;
-    const oldBankTop = bank ? bank.getBoundingClientRect().top : 0;
-    const oldActionsTop = actions ? actions.getBoundingClientRect().top : 0;
+    if (!tray) {
+      updateFn();
+      return;
+    }
+
+    clearTimeout(layoutTimer);
+    const oldTrayH = tray.getBoundingClientRect().height;
+    tray.style.transition = "none";
+    tray.style.height = `${oldTrayH}px`;
 
     updateFn();
 
-    const newTrayH = tray ? tray.getBoundingClientRect().height : 0;
-    const newBankTop = bank ? bank.getBoundingClientRect().top : 0;
-    const newActionsTop = actions ? actions.getBoundingClientRect().top : 0;
+    tray.style.height = "auto";
+    const newTrayH = tray.getBoundingClientRect().height;
 
-    if (tray && Math.abs(oldTrayH - newTrayH) > 1) {
-      tray.style.transition = "none";
-      tray.style.height = `${oldTrayH}px`;
-      requestAnimationFrame(() => {
-        tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
-        tray.style.height = `${newTrayH}px`;
-        setTimeout(() => {
-          tray.style.transition = "";
-          tray.style.height = "";
-        }, FLOW_MS + 30);
-      });
+    if (Math.abs(oldTrayH - newTrayH) <= 1) {
+      tray.style.height = "";
+      tray.style.transition = "";
+      return;
     }
 
-    const bankDelta = oldBankTop - newBankTop;
-    if (bank && Math.abs(bankDelta) > 1) {
-      bank.style.transition = "none";
-      bank.style.transform = `translateY(${bankDelta}px)`;
-      requestAnimationFrame(() => {
-        bank.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
-        bank.style.transform = "translateY(0)";
-        setTimeout(() => {
-          bank.style.transition = "";
-          bank.style.transform = "";
-        }, FLOW_MS + 30);
-      });
-    }
+    tray.style.height = `${oldTrayH}px`;
+    void tray.offsetHeight;
 
-    const actionsDelta = oldActionsTop - newActionsTop;
-    if (actions && Math.abs(actionsDelta) > 1) {
-      actions.style.transition = "none";
-      actions.style.transform = `translateY(${actionsDelta}px)`;
-      requestAnimationFrame(() => {
-        actions.style.transition = `transform ${FLOW_MS}ms var(--duo-ease)`;
-        actions.style.transform = "translateY(0)";
-        setTimeout(() => {
-          actions.style.transition = "";
-          actions.style.transform = "";
-        }, FLOW_MS + 30);
-      });
-    }
+    requestAnimationFrame(() => {
+      tray.style.transition = `height ${FLOW_MS}ms var(--duo-ease)`;
+      tray.style.height = `${newTrayH}px`;
+      layoutTimer = setTimeout(() => {
+        tray.style.transition = "";
+        tray.style.height = "";
+      }, FLOW_MS + 30);
+    });
   }
 
   function drawTrayAndBank() {
@@ -1046,7 +1027,6 @@
       };
     });
 
-    // ซ่อนชิปในถาดชั่วคราวระหว่างบินกลับ แต่ยังไม่หดกล่อง
     document.querySelectorAll(".tray .chip").forEach(el => el.classList.add("flight-hide"));
 
     picked = [];
