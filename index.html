@@ -161,7 +161,7 @@
   </div>
 
   <div class="hud-grid">
-    <div class="stat-box"><div class="stat-lbl">หมวด</div><div class="stat-val" id="catStat">13</div></div>
+    <div class="stat-box"><div class="stat-lbl" id="catLbl">หมวด</div><div class="stat-val" id="catStat">13</div></div>
     <div class="stat-box"><div class="stat-lbl">Streak</div><div class="stat-val" id="streakVal">0</div></div>
     <div class="stat-box"><div class="stat-lbl">XP</div><div class="stat-val" id="xpVal">0</div></div>
     <div class="stat-box"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
@@ -578,7 +578,9 @@
 
   function renderHud() {
     const total = Math.max(1, queue.length);
-    document.getElementById("catStat").textContent = view === "play" ? `${(qPos % total) + 1}/${total}` : `${CATEGORIES.length - 1}`;
+    const isPlay = view === "play";
+    document.getElementById("catLbl").textContent = isPlay ? "ข้อ" : "หมวด";
+    document.getElementById("catStat").textContent = isPlay ? `${(qPos % total) + 1}/${total}` : `${CATEGORIES.length - 1}`;
     document.getElementById("streakVal").textContent = `${state.streak}`;
     document.getElementById("xpVal").textContent = `${state.xp}`;
     document.getElementById("missVal").textContent = `${state.misses.length}`;
