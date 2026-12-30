@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#0b1020" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Russian GIF Quest • จับคำต่อประโยค</title>
+  <title>Russian GIF Quest • ถอดอารมณ์ & บริบท</title>
   <style>
     :root {
       --bg: #0b1020; --card: #141c33; --card-2: #1b2542; --line: #2a3963;
@@ -46,25 +46,38 @@
       display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
     }
     .gif-box.broken .gif-fallback { display: block; }
-    .toggles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
+    .toolbar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
+    .toggles, .vibe-switch { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .toggles label {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
     }
-    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 8px; }
-    .sub-hint { color: var(--accent-2); font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; }
+    .vibe-btn {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--line);
+      padding: 6px 10px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.78rem;
+    }
+    .vibe-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
+    .ru-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .ru-word { font-size: 1.2rem; font-weight: 900; color: var(--accent-2); }
+    .ru-read { color: var(--muted); font-size: 0.85rem; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+    .sub-hint { color: #fde68a; font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; }
     .tray {
-      min-height: 56px; background: var(--bg); border: 1px dashed var(--accent-2);
+      min-height: 58px; background: var(--bg); border: 1px dashed var(--accent-2);
       border-radius: 14px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px;
       align-items: center; margin-bottom: 12px;
     }
     .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
     }
-    .top .chip { padding: 5px 10px; font-size: 0.78rem; border-radius: 99px; }
-    .chip.used { opacity: 0.3; pointer-events: none; }
+    .top .chip { padding: 5px 10px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
+    .chip.used { opacity: 0.28; pointer-events: none; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       flex: 1 1 110px; min-height: 44px; border: none; border-radius: 12px;
@@ -81,7 +94,14 @@
     .mascot.show { display: flex; }
     .mascot.roast { border-color: var(--bad); }
     .mascot.smug { border-color: var(--ok); }
+    .mascot.chill { border-color: var(--accent-2); }
+    .mascot-tag {
+      display: inline-block; font-size: 0.7rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 99px; margin-bottom: 4px;
+      background: var(--bg); color: var(--accent-2); border: 1px solid var(--line);
+    }
     .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
+    .mascot-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -104,19 +124,33 @@
       <img id="gifImg" src="./1798369526430.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
       <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
     </div>
-    <div class="toggles">
-      <label><input type="checkbox" id="optStress" checked onchange="renderQ()" /> โชว์ ударение</label>
-      <label><input type="checkbox" id="optTh" checked onchange="renderQ()" /> คำอ่าน/แปลไทย</label>
+
+    <div class="toolbar">
+      <div class="toggles">
+        <label><input type="checkbox" id="optStress" checked onchange="renderQ()" /> โชว์ ударение</label>
+        <label><input type="checkbox" id="optTh" checked onchange="renderQ()" /> คำอ่านไทย</label>
+      </div>
+      <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
+        <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
+        <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
+        <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
+      </div>
     </div>
+
+    <div class="ru-head">
+      <div class="ru-word" id="ruWord">Приве́т!</div>
+      <div class="ru-read" id="ruRead">ปรี-เวียต</div>
+    </div>
+
     <div class="hint" id="hintText"></div>
     <div class="sub-hint" id="subHint"></div>
     <div class="tray" id="tray"></div>
     <div class="bank" id="bank"></div>
     <div class="actions">
       <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
-      <button class="btn btn-hint" onclick="useHint()">ใบ้คำแรก (-5 XP)</button>
+      <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
       <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
-      <button class="btn btn-check" onclick="checkSentence()">ตรวจประโยค</button>
+      <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
     </div>
   </div>
 
@@ -127,40 +161,80 @@
       <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
       <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
     </svg>
-    <div class="mascot-msg" id="mascotMsg"></div>
+    <div>
+      <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
+      <div class="mascot-msg" id="mascotMsg"></div>
+      <div class="mascot-ans" id="mascotAns"></div>
+    </div>
   </div>
 </div>
 
 <script>
   const QUESTS = [
     {
-      id: "G1", tag: "ทักทายเพื่อน",
+      id: "G1",
       gif: "./1798369526430.gif",
-      hint: "จับคำมาต่อเป็นประโยคทักทายเพื่อนแบบกันเอง ตามใน GIF",
-      th: "สวัสดี! สบายดีไหม?",
-      target: ["Приве́т!", "Как", "дела́?"],
-      bank: ["Приве́т!", "Как", "дела́?", "Пока́", "Спаси́бо"]
+      word: "Приве́т!",
+      read: "ปรี-เวียต",
+      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
+      note: "ดูท่าโบกมือในสวนแล้วเลือกให้ตรงบริบท ระวังตัวหลอกสายทางการ",
+      target: [
+        "สวัสดี (กันเอง)",
+        "ใช้กับเพื่อน / คนรุ่นเดียวกัน",
+        "ห้ามใช้กับผู้ใหญ่ / อาจารย์"
+      ],
+      bank: [
+        "สวัสดี (กันเอง)",
+        "ใช้กับเพื่อน / คนรุ่นเดียวกัน",
+        "ห้ามใช้กับผู้ใหญ่ / อาจารย์",
+        "สวัสดี (ทางการมาก)",
+        "ใช้กับผู้ใหญ่ / คนแปลกหน้า",
+        "ลาก่อน (กันเอง)",
+        "ขอบคุณมาก",
+        "ขอโทษนะ",
+        "ราตรีสวัสดิ์"
+      ]
     },
     {
-      id: "G2", tag: "บอลลูนคำพูด",
+      id: "G2",
       gif: "./1798369526430.gif",
-      hint: "จับคำทักทายสั้น ๆ ที่เห็นในบอลลูนคำพูด",
-      th: "หวัดดี!",
-      target: ["Приве́т!"],
-      bank: ["Приве́т!", "Здра́вствуйте", "Ночь", "Да"]
+      word: "Как дела́?",
+      read: "กัค เด-ลา",
+      hint: "จับชิปถอดอารมณ์ของประโยคถามไถ่ในวงเพื่อน (3 ชิป)",
+      note: "เน้นฟีลคุยเล่น ไม่ใช่การรายงานผลทางการ",
+      target: [
+        "สบายดีไหม / เป็นไงบ้าง",
+        "อารมณ์ชิล ๆ ถามเพื่อน",
+        "ไม่เหมาะกับสัมภาษณ์งาน"
+      ],
+      bank: [
+        "สบายดีไหม / เป็นไงบ้าง",
+        "อารมณ์ชิล ๆ ถามเพื่อน",
+        "ไม่เหมาะกับสัมภาษณ์งาน",
+        "คุณชื่ออะไร",
+        "ยินดีที่ได้รู้จัก",
+        "ราคาเท่าไหร่",
+        "ช่วยด้วย",
+        "ไม่เป็นไรเลย",
+        "เจอกันพรุ่งนี้"
+      ]
     }
   ];
 
-  const ROASTS = [
-    "เรียงคำมั่วขนาดนี้ เด็กใน GIF ยังส่ายหัวเลย เก็บเข้ากองซ่อมนะ",
-    "ปุ่มคำก็อยู่ตรงหน้า ยังต่อผิดได้อีก เดี๋ยววนมาถามใหม่แน่"
-  ];
-  const PRAISE = [
-    "เออ ถูกก็ได้... แต่แอบจำจากบอลลูนคำพูดใช่ไหม? ห้ามเหลิง",
-    "พอถูไถนะ ข้อหน้าลองไม่พึ่งใบ้คำดูบ้างสิ"
-  ];
+  const LINES = {
+    roast: {
+      label: "โหมดกวนตีน",
+      ok: ["เออ ถูกก็ได้... รอดตัวหลอกไปได้รอบนี้", "ไม่โดนชิปหลอกลากลงเหว ถือว่ามีพัฒนาการ"],
+      bad: ["โดนชิปหลอกเต็ม ๆ เลยดิ แยกไม่ออกเหรอว่าอันไหนเพื่อน อันไหนผู้ใหญ่?", "จับมั่วจนคนในสวนแอบซุบซิบกันแล้วเนี่ย"]
+    },
+    chill: {
+      label: "โหมดโค้ช",
+      ok: ["จับคู่บริบทได้แม่นมาก! จำระดับความสุภาพแบบนี้ไว้ใช้จริงได้เลย", "ยอดเยี่ยม แยกความหมายกับคนใช้ได้ครบทั้ง 3 ชิป"],
+      bad: ["เกือบแล้ว ลองแยกก่อนว่าคำนี้ 'กันเอง' หรือ 'ทางการ' แล้วค่อยจิ้มใหม่", "ยังไม่ครบ 3 ชิปที่ตรงกันนะ ดูคำเฉลยด้านล่างแล้วลองซ่อมอีกรอบ"]
+    }
+  };
 
-  const SAVE_KEY = "russian_gif_quest_v1";
+  const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
   let queue = buildQueue();
   let qPos = 0;
@@ -169,8 +243,8 @@
 
   function loadState() {
     try {
-      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [] }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
-    } catch { return { xp: 0, streak: 0, sfx: true, misses: [] }; }
+      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
+    } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill" }; }
   }
   function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
   function buildQueue() {
@@ -179,6 +253,13 @@
   }
   function stripStress(s) { return s.replace(/́/g, ""); }
   function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
+  function setVibe(v) {
+    state.vibe = v; saveState(); renderVibeButtons();
+    if (v === "mute") document.getElementById("mascotBox").className = "mascot";
+  }
+  function renderVibeButtons() {
+    document.querySelectorAll(".vibe-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.vibe === state.vibe));
+  }
 
   function beep(ok) {
     if (!state.sfx) return;
@@ -197,19 +278,19 @@
     if (!("speechSynthesis" in window)) return;
     const item = QUESTS[queue[qPos % queue.length]];
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(stripStress(item.target.join(" ")));
+    const u = new SpeechSynthesisUtterance(stripStress(item.word));
     u.lang = "ru-RU"; u.rate = 0.9;
     speechSynthesis.speak(u);
   }
 
   function sayMascot(text) {
-    if (!state.sfx || !("speechSynthesis" in window)) return;
+    if (!state.sfx || state.vibe === "mute" || !("speechSynthesis" in window)) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const th = (speechSynthesis.getVoices() || []).find(v => /th/i.test(v.lang));
       if (th) u.voice = th;
-      u.lang = "th-TH"; u.rate = 1.08; u.pitch = 1.25;
+      u.lang = "th-TH"; u.rate = 1.08; u.pitch = state.vibe === "roast" ? 1.25 : 1.05;
       speechSynthesis.speak(u);
     } catch {}
   }
@@ -225,7 +306,7 @@
   }
 
   function renderQ() {
-    renderHud();
+    renderHud(); renderVibeButtons();
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
     const showStress = document.getElementById("optStress").checked;
@@ -239,26 +320,23 @@
     const gifImg = document.getElementById("gifImg");
     gifBox.classList.remove("broken");
     gifImg.src = item.gif;
+
+    document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
+    document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
     document.getElementById("hintText").textContent = item.hint;
-    document.getElementById("subHint").textContent = showTh
-      ? `ความหมาย: ${item.th} (${item.target.length} คำ)`
-      : `ความยาว: ${item.target.length} คำ`;
-    drawTrayAndBank(showStress);
+    document.getElementById("subHint").textContent = item.note;
+    drawTrayAndBank();
   }
 
-  function fmtWord(w, showStress) { return showStress ? w : stripStress(w); }
-
-  function drawTrayAndBank(showStress = document.getElementById("optStress").checked) {
+  function drawTrayAndBank() {
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
-
     tray.innerHTML = picked.length
-      ? picked.map((p, i) => `<button class="chip" onclick="removePick(${i})">${fmtWord(p.w, showStress)} ✕</button>`).join("")
-      : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มคำด้านล่างเพื่อต่อประโยค (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
-
+      ? picked.map((p, i) => `<button class="chip" onclick="removePick(${i})">${p.w} ✕</button>`).join("")
+      : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
-      return `<button class="chip ${used ? "used" : ""}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${fmtWord(w, showStress)}</button>`;
+      return `<button class="chip ${used ? "used" : ""}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
   }
 
@@ -268,7 +346,7 @@
 
   function useHint() {
     const item = QUESTS[queue[qPos % queue.length]];
-    const nextWord = item.target[picked.length];
+    const nextWord = item.target.find(t => !picked.some(p => p.w === t));
     if (!nextWord) return;
     const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
     if (!match) return;
@@ -277,37 +355,57 @@
     saveState(); renderHud(); drawTrayAndBank();
   }
 
-  function showMascot(ok) {
+  function showMascot(ok, item) {
     const box = document.getElementById("mascotBox");
     const ring = document.getElementById("ring");
     const brow = document.getElementById("brow");
     const mouth = document.getElementById("mouth");
+    const tag = document.getElementById("mascotTag");
     const msg = document.getElementById("mascotMsg");
-    box.className = "mascot show " + (ok ? "smug" : "roast");
+    const ans = document.getElementById("mascotAns");
+    const summary = item.target.join(" • ");
+
+    beep(ok);
+    if (state.vibe === "mute") {
+      box.className = "mascot show " + (ok ? "smug" : "roast");
+      tag.textContent = "โหมดเงียบ";
+      msg.textContent = ok ? "ถูกต้อง!" : "ยังไม่ตรงบริบท";
+      ans.textContent = `ครบชุด: ${summary}`;
+      return;
+    }
+
+    const pack = LINES[state.vibe] || LINES.chill;
+    const pool = ok ? pack.ok : pack.bad;
+    const text = pool[Math.floor(Math.random() * pool.length)];
+
+    box.className = "mascot show " + (state.vibe === "chill" ? "chill" : (ok ? "smug" : "roast"));
     ring.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
     brow.setAttribute("d", ok ? "M18 29 L36 24 M62 28 L44 26" : "M18 22 L36 32 M62 32 L44 22");
     mouth.setAttribute("d", ok ? "M28 52 Q42 60 56 47" : "M26 58 Q40 48 54 58");
-    const text = (ok ? PRAISE : ROASTS)[Math.floor(Math.random() * 2)];
+    tag.textContent = pack.label;
     msg.textContent = text;
-    beep(ok);
+    ans.textContent = `ครบชุด: ${summary}`;
     sayMascot(text);
   }
 
   function checkSentence() {
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
-    const ok = JSON.stringify(picked.map(p => p.w)) === JSON.stringify(item.target);
+    const chosen = picked.map(p => p.w).sort();
+    const expected = [...item.target].sort();
+    const ok = chosen.length === expected.length && chosen.every((w, i) => w === expected[i]);
+
     const card = document.getElementById("stageCard");
     card.classList.remove("ok-glow", "bad-glow");
     void card.offsetWidth;
     card.classList.add(ok ? "ok-glow" : "bad-glow");
 
-    showMascot(ok);
+    showMascot(ok, item);
     if (ok) {
       state.xp += 25; state.streak += 1;
       state.misses = state.misses.filter(x => x !== qIdx);
       saveState(); speakTarget();
-      setTimeout(() => { qPos++; renderQ(); }, 1300);
+      setTimeout(() => { qPos++; renderQ(); }, 1400);
     } else {
       state.streak = 0;
       if (!state.misses.includes(qIdx)) state.misses.push(qIdx);
