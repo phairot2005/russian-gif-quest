@@ -21,11 +21,15 @@
     .wrap { width: 100%; max-width: 680px; }
     .top {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 10px; flex-wrap: wrap;
+      padding: 0 14px; min-height: 54px; height: 54px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; flex-wrap: nowrap; overflow: hidden;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
-    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .brand {
+      font-weight: 800; font-size: 1.02rem; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;
+    }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .hud-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
     }
