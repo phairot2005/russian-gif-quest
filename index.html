@@ -47,7 +47,6 @@
       padding: 13px 14px; display: flex; align-items: center; gap: 12px;
       cursor: pointer; text-align: left; color: var(--text); width: 100%;
       transition: border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
-      animation: viewEnter var(--flow-ms) var(--steady-ease) both;
     }
     .cat-card:hover { border-color: var(--accent-2); }
     .cat-card:active { transform: translateY(1px); }
@@ -65,17 +64,21 @@
       background: var(--bg); border: 1px solid var(--line);
       padding: 5px 9px; border-radius: 99px; white-space: nowrap;
     }
-    .hidden { display: none !important; }
-    .view-enter { animation: viewEnter var(--flow-ms) var(--steady-ease) both; }
-    .view-leave {
-      opacity: 0; transform: translateY(6px);
+    .stage-stack { display: grid; }
+    .view-panel {
+      grid-area: 1 / 1;
+      opacity: 1; transform: translateY(0);
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
-      pointer-events: none;
     }
-    @keyframes viewEnter {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .view-panel.is-off {
+      opacity: 0; transform: translateY(6px);
+      pointer-events: none; visibility: hidden;
     }
+    .view-panel.is-fading-out {
+      opacity: 0; transform: translateY(6px);
+      pointer-events: none; visibility: visible;
+    }
+    .hidden { display: none !important; }
     .bar-wrap {
       height: 7px; background: var(--card); border: 1px solid var(--line);
       border-radius: 99px; overflow: hidden; margin-bottom: 12px;
@@ -169,8 +172,10 @@
     .mascot {
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
-    .mascot.show { display: flex; animation: viewEnter var(--flow-ms) var(--steady-ease) both; }
+    .mascot.show { display: flex; opacity: 1; transform: translateY(0); }
     .mascot.roast { border-color: var(--bad); }
     .mascot.smug { border-color: var(--ok); }
     .mascot.chill { border-color: var(--accent-2); }
@@ -203,70 +208,72 @@
     <div class="stat-box" id="missBox"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
   </div>
 
-  <section id="homeView">
-    <div class="hero-card">
-      <div class="hero-title">เลือกหมวดฝึกบริบท &amp; GIF</div>
-      <div class="hero-sub">เลือกหมวดเพื่อฝึกแยกบริบทและอารมณ์จากภาพ GIF — เล่นทีละหมวดหรือกดรวมทั้งหมดได้ตามจังหวะ</div>
-    </div>
-    <div class="cat-list" id="catList"></div>
-  </section>
-
-  <section id="playView" class="hidden">
-    <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
-
-    <div class="card" id="stageCard">
-      <div class="gif-box" id="gifBox">
-        <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
-        <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
+  <div class="stage-stack">
+    <section id="homeView" class="view-panel">
+      <div class="hero-card">
+        <div class="hero-title">เลือกหมวดฝึกบริบท &amp; GIF</div>
+        <div class="hero-sub">เลือกหมวดเพื่อฝึกแยกบริบทและอารมณ์จากภาพ GIF — เล่นทีละหมวดหรือกดรวมทั้งหมดได้ตามจังหวะ</div>
       </div>
+      <div class="cat-list" id="catList"></div>
+    </section>
 
-      <div class="toolbar">
-        <div class="toggles">
-          <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
-          <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
+    <section id="playView" class="view-panel is-off">
+      <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+
+      <div class="card" id="stageCard">
+        <div class="gif-box" id="gifBox">
+          <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
+          <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
         </div>
-        <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
-          <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
-          <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
-          <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
+
+        <div class="toolbar">
+          <div class="toggles">
+            <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
+            <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
+          </div>
+          <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
+            <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
+            <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
+            <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
+          </div>
+        </div>
+
+        <div class="ru-head">
+          <div class="ru-meta">
+            <span class="cat-tag" id="catTag">1. ทักทาย &amp; ร่ำลา</span>
+            <div class="ru-word" id="ruWord">Приве́т!</div>
+          </div>
+          <div class="ru-read" id="ruRead">ปรี-เวียต</div>
+        </div>
+
+        <div class="hint" id="hintText"></div>
+        <div class="sub-hint" id="subHint"></div>
+        <div class="tray" id="tray"></div>
+        <div class="bank" id="bank"></div>
+        <div class="actions">
+          <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
+          <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
+          <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
+          <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
+          <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
         </div>
       </div>
 
-      <div class="ru-head">
-        <div class="ru-meta">
-          <span class="cat-tag" id="catTag">1. ทักทาย &amp; ร่ำลา</span>
-          <div class="ru-word" id="ruWord">Приве́т!</div>
+      <div class="mascot" id="mascotBox">
+        <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
+          <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
+          <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
+          <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
+          <div class="mascot-msg" id="mascotMsg"></div>
+          <div class="mascot-ans" id="mascotAns"></div>
         </div>
-        <div class="ru-read" id="ruRead">ปรี-เวียต</div>
       </div>
-
-      <div class="hint" id="hintText"></div>
-      <div class="sub-hint" id="subHint"></div>
-      <div class="tray" id="tray"></div>
-      <div class="bank" id="bank"></div>
-      <div class="actions">
-        <button class="btn btn-tts" onclick="speakTarget()">ฟังเสียง</button>
-        <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">ไมค์พูดตาม</button>
-        <button class="btn btn-hint" onclick="useHint()">ใบ้ชิปแรก (-5 XP)</button>
-        <button class="btn btn-clear" onclick="clearTray()">ล้างคำ</button>
-        <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
-      </div>
-    </div>
-
-    <div class="mascot" id="mascotBox">
-      <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
-        <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
-        <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
-        <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
-        <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
-      </svg>
-      <div>
-        <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
-        <div class="mascot-msg" id="mascotMsg"></div>
-        <div class="mascot-ans" id="mascotAns"></div>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -432,7 +439,6 @@
   let nextTimer = null;
   let swapTimer = null;
   let viewTimer = null;
-  let isTransitioning = false;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -466,11 +472,10 @@
 
   function renderHome() {
     const list = document.getElementById("catList");
-    list.innerHTML = CATEGORIES.map((c, idx) => {
+    list.innerHTML = CATEGORIES.map((c) => {
       const count = c.id === "all" ? QUESTS.length : QUESTS.filter(q => q.cat === c.id).length;
-      const delay = Math.min(idx * 20, 140);
       return `
-        <button class="cat-card" style="animation-delay:${delay}ms" onclick="openCategory('${c.id}')">
+        <button class="cat-card" onclick="openCategory('${c.id}')">
           <div class="cat-code">${c.code}</div>
           <div class="cat-body">
             <div class="cat-name">${c.label}</div>
@@ -482,61 +487,57 @@
     }).join("");
   }
 
-  function transitionView(targetView, onReady) {
-    if (isTransitioning || view === targetView) return;
-    isTransitioning = true;
+  function switchViewCrossfade(targetView) {
     clearTimeout(viewTimer);
+    const homeEl = document.getElementById("homeView");
+    const playEl = document.getElementById("playView");
+    const incoming = targetView === "play" ? playEl : homeEl;
+    const outgoing = targetView === "play" ? homeEl : playEl;
 
-    const currentEl = document.getElementById(view === "play" ? "playView" : "homeView");
-    currentEl.classList.add("view-leave");
+    view = targetView;
+    document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
+    document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
+
+    incoming.classList.remove("is-off", "is-fading-out");
+    incoming.style.opacity = "0";
+    incoming.style.transform = "translateY(6px)";
+
+    outgoing.classList.remove("is-off");
+    outgoing.classList.add("is-fading-out");
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        incoming.style.opacity = "";
+        incoming.style.transform = "";
+        outgoing.style.opacity = "0";
+        outgoing.style.transform = "translateY(6px)";
+      });
+    });
 
     viewTimer = setTimeout(() => {
-      view = targetView;
-      syncViews();
-      if (onReady) onReady();
-      currentEl.classList.remove("view-leave");
-      isTransitioning = false;
+      outgoing.classList.add("is-off");
+      outgoing.classList.remove("is-fading-out");
+      outgoing.style.opacity = "";
+      outgoing.style.transform = "";
     }, FLOW_MS);
   }
 
   function openCategory(catId) {
     clearTimeout(nextTimer); clearTimeout(swapTimer);
-    const nextCat = catId;
-    let nextQueue = (() => {
-      activeCat = nextCat;
-      const q = buildQueue();
-      if (!q.length) { activeCat = "all"; return QUESTS.map((_, i) => i); }
-      return q;
-    })();
-
-    transitionView("play", () => {
-      queue = nextQueue;
-      qPos = 0;
-      renderQ(true, false);
-    });
+    activeCat = catId;
+    queue = buildQueue();
+    if (!queue.length) { queue = QUESTS.map((_, i) => i); activeCat = "all"; }
+    qPos = 0;
+    renderQ(true, false);
+    switchViewCrossfade("play");
   }
 
   function goHome() {
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
-    transitionView("home", () => {
-      renderHome();
-      renderHud();
-    });
-  }
-
-  function syncViews() {
-    const isPlay = view === "play";
-    const homeEl = document.getElementById("homeView");
-    const playEl = document.getElementById("playView");
-    homeEl.classList.toggle("hidden", isPlay);
-    playEl.classList.toggle("hidden", !isPlay);
-    const activeEl = isPlay ? playEl : homeEl;
-    activeEl.classList.remove("view-leave", "view-enter");
-    void activeEl.offsetWidth;
-    activeEl.classList.add("view-enter");
-    document.getElementById("backBtn").classList.toggle("hidden", !isPlay);
-    document.getElementById("topBrand").textContent = isPlay ? getCatObj(activeCat).label : "Russian GIF Quest";
+    renderHome();
+    renderHud();
+    switchViewCrossfade("home");
   }
 
   function stripStress(s) { return s.replace(/́/g, ""); }
@@ -803,7 +804,6 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
-  syncViews();
   renderHome();
   renderHud();
 </script>
