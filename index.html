@@ -12,10 +12,11 @@
       --text: #f8fafc; --muted: #94a3b8; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
       --flow-ms: 340ms;
+      --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; overflow-x: hidden; }
     .wrap { width: 100%; max-width: 680px; }
     .top {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -49,7 +50,7 @@
       transition: border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cat-card:hover { border-color: var(--accent-2); }
-    .cat-card:active { transform: translateY(1px); }
+    .cat-card:active { transform: scale(0.985); }
     .cat-code {
       min-width: 44px; height: 44px; border-radius: 12px;
       background: var(--card-2); border: 1px solid var(--line);
@@ -67,15 +68,20 @@
     .stage-stack { display: grid; }
     .view-panel {
       grid-area: 1 / 1;
-      opacity: 1; transform: translateY(0);
+      transform-origin: 50% 34%;
+      opacity: 1; transform: scale(1);
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
+      will-change: opacity, transform;
     }
     .view-panel.is-off {
-      opacity: 0; transform: translateY(6px);
+      opacity: 0; transform: scale(0.94);
+      pointer-events: none; visibility: hidden;
+    }
+    .view-panel.is-off-back {
+      opacity: 0; transform: scale(1.04);
       pointer-events: none; visibility: hidden;
     }
     .view-panel.is-fading-out {
-      opacity: 0; transform: translateY(6px);
       pointer-events: none; visibility: visible;
     }
     .hidden { display: none !important; }
@@ -93,7 +99,7 @@
       padding: 16px; margin-bottom: 12px;
       transition: border-color var(--flow-ms) var(--steady-ease), box-shadow var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
-    .card.q-swap { opacity: 0; transform: translateY(6px); }
+    .card.q-swap { opacity: 0; transform: scale(0.96); }
     .card.ok-glow { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(34,197,94,0.3); }
     .card.bad-glow { border-color: var(--bad); box-shadow: 0 0 0 1px rgba(239,68,68,0.3); animation: cardShake var(--flow-ms) var(--steady-ease); }
     @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
@@ -120,7 +126,7 @@
       padding: 6px 10px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.78rem;
       transition: background var(--flow-ms) var(--steady-ease), color var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
-    .vibe-btn:active { transform: translateY(1px); }
+    .vibe-btn:active { transform: scale(0.96); }
     .vibe-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
     .ru-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -146,23 +152,27 @@
     .chip {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.86rem;
-      transition: transform var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
-    }
-    .chip.pop { animation: chipPop var(--flow-ms) var(--steady-ease); }
-    @keyframes chipPop {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      transition: transform 0.18s var(--duo-ease), opacity 0.18s var(--duo-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
-    .chip:active { transform: translateY(1px); }
-    .chip.used { opacity: 0.28; pointer-events: none; }
+    .chip:active { transform: scale(0.96); }
+    .chip.used { opacity: 0.22; pointer-events: none; }
+    .chip.flight-hide { opacity: 0; }
+    .chip-flyer {
+      position: fixed; z-index: 9999; pointer-events: none; margin: 0;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--accent-2);
+      padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      will-change: transform;
+      transition: transform 270ms var(--duo-ease);
+    }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       flex: 1 1 110px; min-height: 44px; border: none; border-radius: 12px;
       font-weight: 800; cursor: pointer;
       transition: transform var(--flow-ms) var(--steady-ease), filter var(--flow-ms) var(--steady-ease);
     }
-    .btn:active { transform: translateY(1px); }
+    .btn:active { transform: scale(0.97); }
     .btn-check { background: var(--ok); color: #052e16; }
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-hint { background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid rgba(245,158,11,0.45); }
@@ -172,10 +182,10 @@
     .mascot {
       display: none; align-items: center; gap: 12px; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
-      opacity: 0; transform: translateY(6px);
+      opacity: 0; transform: scale(0.97);
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
-    .mascot.show { display: flex; opacity: 1; transform: translateY(0); }
+    .mascot.show { display: flex; opacity: 1; transform: scale(1); }
     .mascot.roast { border-color: var(--bad); }
     .mascot.smug { border-color: var(--ok); }
     .mascot.chill { border-color: var(--accent-2); }
@@ -427,6 +437,7 @@
   };
 
   const FLOW_MS = 340;
+  const FLY_MS = 270;
   const SAVE_KEY = "russian_gif_quest_v2";
   let state = loadState();
   let view = "home";
@@ -434,7 +445,8 @@
   let queue = [];
   let qPos = 0;
   let picked = [];
-  let lastPickedIdx = -1;
+  let flyingBankIdx = -1;
+  let flyingTrayPos = -1;
   let bankOrder = [];
   let nextTimer = null;
   let swapTimer = null;
@@ -487,38 +499,48 @@
     }).join("");
   }
 
-  function switchViewCrossfade(targetView) {
+  function switchViewZoom(targetView, direction) {
     clearTimeout(viewTimer);
     const homeEl = document.getElementById("homeView");
     const playEl = document.getElementById("playView");
     const incoming = targetView === "play" ? playEl : homeEl;
     const outgoing = targetView === "play" ? homeEl : playEl;
+    const isIn = direction === "in";
 
     view = targetView;
     document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
     document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
 
-    incoming.classList.remove("is-off", "is-fading-out");
-    incoming.style.opacity = "0";
-    incoming.style.transform = "translateY(6px)";
+    const enterStartScale = isIn ? "scale(0.94)" : "scale(1.04)";
+    const exitEndScale = isIn ? "scale(1.04)" : "scale(0.94)";
 
-    outgoing.classList.remove("is-off");
+    incoming.style.transition = "none";
+    incoming.classList.remove("is-off", "is-off-back", "is-fading-out");
+    incoming.style.opacity = "0";
+    incoming.style.transform = enterStartScale;
+
+    outgoing.classList.remove("is-off", "is-off-back");
     outgoing.classList.add("is-fading-out");
+    outgoing.style.opacity = "1";
+    outgoing.style.transform = "scale(1)";
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        incoming.style.opacity = "";
-        incoming.style.transform = "";
+        incoming.style.transition = "";
+        outgoing.style.transition = "";
+        incoming.style.opacity = "1";
+        incoming.style.transform = "scale(1)";
         outgoing.style.opacity = "0";
-        outgoing.style.transform = "translateY(6px)";
+        outgoing.style.transform = exitEndScale;
       });
     });
 
     viewTimer = setTimeout(() => {
-      outgoing.classList.add("is-off");
+      outgoing.classList.add(isIn ? "is-off-back" : "is-off");
       outgoing.classList.remove("is-fading-out");
       outgoing.style.opacity = "";
       outgoing.style.transform = "";
+      outgoing.style.transition = "";
     }, FLOW_MS);
   }
 
@@ -529,7 +551,7 @@
     if (!queue.length) { queue = QUESTS.map((_, i) => i); activeCat = "all"; }
     qPos = 0;
     renderQ(true, false);
-    switchViewCrossfade("play");
+    switchViewZoom("play", "in");
   }
 
   function goHome() {
@@ -537,7 +559,7 @@
     if (listening && rec) rec.stop();
     renderHome();
     renderHud();
-    switchViewCrossfade("home");
+    switchViewZoom("home", "out");
   }
 
   function stripStress(s) { return s.replace(/́/g, ""); }
@@ -693,7 +715,8 @@
 
     if (resetSelection) {
       picked = [];
-      lastPickedIdx = -1;
+      flyingBankIdx = -1;
+      flyingTrayPos = -1;
       bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
       hideMascot();
     }
@@ -717,18 +740,96 @@
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
     tray.innerHTML = picked.length
-      ? picked.map((p, i) => `<button class="chip ${p.i === lastPickedIdx ? "pop" : ""}" onclick="removePick(${i})">${p.w} ✕</button>`).join("")
+      ? picked.map((p, i) => {
+          const hide = i === flyingTrayPos ? "flight-hide" : "";
+          return `<button class="chip ${hide}" data-tray-pos="${i}" onclick="removePick(${i})">${p.w} ✕</button>`;
+        }).join("")
       : `<span style="color:#94a3b8;font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
-      return `<button class="chip ${used ? "used" : ""}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
+      const hide = i === flyingBankIdx ? "flight-hide" : "";
+      return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
-    lastPickedIdx = -1;
   }
 
-  function addPick(i, w) { picked.push({ i, w }); lastPickedIdx = i; drawTrayAndBank(); }
-  function removePick(pos) { picked.splice(pos, 1); drawTrayAndBank(); }
-  function clearTray() { picked = []; lastPickedIdx = -1; drawTrayAndBank(); }
+  function flyChip(fromRect, toRect, label, onDone) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (onDone) onDone();
+      return;
+    }
+    const flyer = document.createElement("div");
+    flyer.className = "chip-flyer";
+    flyer.textContent = label;
+    flyer.style.left = `${fromRect.left}px`;
+    flyer.style.top = `${fromRect.top}px`;
+    flyer.style.width = `${fromRect.width}px`;
+    flyer.style.transform = "translate3d(0, 0, 0)";
+    document.body.appendChild(flyer);
+
+    const dx = toRect.left - fromRect.left;
+    const dy = toRect.top - fromRect.top;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+    });
+
+    setTimeout(() => {
+      flyer.remove();
+      if (onDone) onDone();
+    }, FLY_MS);
+  }
+
+  function addPick(i, w) {
+    if (picked.some(p => p.i === i)) return;
+    const sourceEl = document.querySelector(`.bank .chip[data-bank-idx="${i}"]`);
+    const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
+
+    picked.push({ i, w });
+    const trayPos = picked.length - 1;
+    flyingTrayPos = trayPos;
+    drawTrayAndBank();
+
+    const targetEl = document.querySelector(`.tray .chip[data-tray-pos="${trayPos}"]`);
+    const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
+
+    if (fromRect && toRect) {
+      flyChip(fromRect, toRect, w, () => {
+        flyingTrayPos = -1;
+        drawTrayAndBank();
+      });
+    } else {
+      flyingTrayPos = -1;
+      drawTrayAndBank();
+    }
+  }
+
+  function removePick(pos) {
+    const item = picked[pos];
+    if (!item) return;
+    const sourceEl = document.querySelector(`.tray .chip[data-tray-pos="${pos}"]`);
+    const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
+
+    picked.splice(pos, 1);
+    flyingBankIdx = item.i;
+    drawTrayAndBank();
+
+    const targetEl = document.querySelector(`.bank .chip[data-bank-idx="${item.i}"]`);
+    const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
+
+    if (fromRect && toRect) {
+      flyChip(fromRect, toRect, item.w, () => {
+        flyingBankIdx = -1;
+        drawTrayAndBank();
+      });
+    } else {
+      flyingBankIdx = -1;
+      drawTrayAndBank();
+    }
+  }
+
+  function clearTray() { picked = []; flyingBankIdx = -1; flyingTrayPos = -1; drawTrayAndBank(); }
 
   function useHint() {
     const item = QUESTS[queue[qPos % queue.length]];
@@ -736,10 +837,9 @@
     if (!nextWord) return;
     const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
     if (!match) return;
-    picked.push({ i: match.i, w: match.w });
-    lastPickedIdx = match.i;
     state.xp = Math.max(0, state.xp - 5);
-    saveState(); renderHud(); bumpBox("xpBox"); drawTrayAndBank();
+    saveState(); renderHud(); bumpBox("xpBox");
+    addPick(match.i, match.w);
   }
 
   function showMascot(ok, item) {
