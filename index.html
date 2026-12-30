@@ -601,6 +601,13 @@
     }).join("");
   }
 
+  function syncChrome() {
+    const isPlay = view === "play";
+    document.getElementById("backBtn").classList.toggle("hidden", !isPlay);
+    document.getElementById("topBrand").textContent = isPlay ? getCatObj(activeCat).label : "Russian GIF Quest";
+    renderHud();
+  }
+
   function clearAnimClasses(el) {
     el.classList.remove(
       "is-hidden", "is-leaving", "is-entering",
@@ -624,8 +631,7 @@
     }
 
     view = targetView;
-    document.getElementById("backBtn").classList.toggle("hidden", view !== "play");
-    document.getElementById("topBrand").textContent = view === "play" ? getCatObj(activeCat).label : "Russian GIF Quest";
+    syncChrome();
 
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
@@ -640,6 +646,7 @@
         incoming.removeEventListener("animationend", finishOut);
         activeFinish = null;
         clearAnimClasses(incoming);
+        syncChrome();
       };
       activeFinish = finishOut;
       incoming.addEventListener("animationend", finishOut, { once: true });
@@ -660,6 +667,7 @@
       outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
       stackEl.classList.remove("is-transitioning");
+      syncChrome();
     };
 
     activeFinish = finishIn;
@@ -674,6 +682,8 @@
     queue = buildQueue();
     if (!queue.length) { queue = QUESTS.map((_, i) => i); activeCat = "all"; }
     qPos = 0;
+    view = "play";
+    syncChrome();
     renderQ(true, false);
     switchViewZoom("play", "in");
   }
@@ -681,8 +691,9 @@
   function goHome() {
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
+    view = "home";
     renderHome();
-    renderHud();
+    syncChrome();
     switchViewZoom("home", "out");
   }
 
@@ -1031,7 +1042,7 @@
   }
   applyTheme();
   renderHome();
-  renderHud();
+  syncChrome();
 </script>
 </body>
 </html>
