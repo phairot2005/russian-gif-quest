@@ -127,8 +127,8 @@
 
     <div class="toolbar">
       <div class="toggles">
-        <label><input type="checkbox" id="optStress" checked onchange="renderQ()" /> โชว์ ударение</label>
-        <label><input type="checkbox" id="optTh" checked onchange="renderQ()" /> คำอ่านไทย</label>
+        <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
+        <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
       </div>
       <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
         <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
@@ -197,7 +197,7 @@
     },
     {
       id: "G2",
-      gif: "./1798369526430.gif",
+      gif: "./1798369623703.gif",
       word: "Как дела́? • Отли́чно!",
       read: "กัค เด-ลา • อัต-ลีช-นา",
       hint: "จับชิปถอดอารมณ์ของฉากถาม-ตอบบนม้านั่งในสวน (3 ชิป)",
@@ -240,6 +240,7 @@
   let qPos = 0;
   let picked = [];
   let bankOrder = [];
+  let nextTimer = null;
 
   function loadState() {
     try {
@@ -255,10 +256,16 @@
   function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
   function setVibe(v) {
     state.vibe = v; saveState(); renderVibeButtons();
-    if (v === "mute") document.getElementById("mascotBox").className = "mascot";
+    if (v === "mute") hideMascot();
   }
   function renderVibeButtons() {
     document.querySelectorAll(".vibe-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.vibe === state.vibe));
+  }
+  function hideMascot() {
+    const box = document.getElementById("mascotBox");
+    box.className = "mascot";
+    document.getElementById("mascotMsg").textContent = "";
+    document.getElementById("mascotAns").textContent = "";
   }
 
   function beep(ok) {
@@ -305,21 +312,24 @@
     document.getElementById("barFill").style.width = `${Math.round(((qPos % total) / total) * 100)}%`;
   }
 
-  function renderQ() {
+  function renderQ(resetSelection = true) {
     renderHud(); renderVibeButtons();
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
     const showStress = document.getElementById("optStress").checked;
     const showTh = document.getElementById("optTh").checked;
 
-    picked = [];
-    bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
+    if (resetSelection) {
+      picked = [];
+      bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
+      hideMascot();
+    }
 
     document.getElementById("stageCard").className = "card";
     const gifBox = document.getElementById("gifBox");
     const gifImg = document.getElementById("gifImg");
     gifBox.classList.remove("broken");
-    gifImg.src = item.gif;
+    if (gifImg.getAttribute("src") !== item.gif) gifImg.src = item.gif;
 
     document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
     document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
@@ -389,6 +399,7 @@
   }
 
   function checkSentence() {
+    clearTimeout(nextTimer);
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
     const chosen = picked.map(p => p.w).sort();
@@ -405,7 +416,7 @@
       state.xp += 25; state.streak += 1;
       state.misses = state.misses.filter(x => x !== qIdx);
       saveState(); speakTarget();
-      setTimeout(() => { qPos++; renderQ(); }, 1400);
+      nextTimer = setTimeout(() => { qPos++; renderQ(true); }, 1400);
     } else {
       state.streak = 0;
       if (!state.misses.includes(qIdx)) state.misses.push(qIdx);
@@ -416,7 +427,7 @@
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
-  renderQ();
+  renderQ(true);
 </script>
 </body>
 </html>
