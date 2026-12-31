@@ -58,7 +58,14 @@
       transition: transform var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .stat-box.bump { transform: scale(1.04); border-color: var(--accent-2); }
+    .stat-box.clickable {
+      cursor: pointer; border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.1), var(--card));
+    }
+    .stat-box.clickable:hover { border-color: var(--accent-2); }
+    .stat-box.clickable:active { transform: scale(0.97); }
     .stat-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .stat-box.clickable .stat-lbl::after { content: " ▾"; color: var(--accent-2); }
     .stat-val { font-size: 0.96rem; font-weight: 900; margin-top: 2px; }
     .hero-card {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -312,6 +319,67 @@
     }
     .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
     .mascot-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
+
+    /* Bottom sheet picker for jumping to any question in active category */
+    .picker-backdrop {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(2, 6, 23, 0.62);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+      transition: opacity var(--flow-ms) var(--steady-ease);
+    }
+    .picker-sheet {
+      width: 100%; max-width: 680px; max-height: 76dvh;
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+      animation: sheetUp var(--flow-ms) var(--duo-ease) both;
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .picker-head {
+      padding: 12px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .picker-title { font-weight: 900; font-size: 0.96rem; }
+    .picker-sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .picker-close {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 6px 11px; font-weight: 800; cursor: pointer; font-size: 0.82rem;
+    }
+    .picker-list {
+      padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .picker-item {
+      background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      border-radius: 14px; padding: 10px 12px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      transition: border-color var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
+    }
+    .picker-item:hover { border-color: var(--accent-2); }
+    .picker-item.active {
+      border-color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .picker-num {
+      min-width: 42px; height: 34px; border-radius: 10px;
+      background: var(--card-2); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.82rem; color: var(--accent-2); flex-shrink: 0;
+    }
+    .picker-meta { flex: 1; min-width: 0; }
+    .picker-word { font-weight: 900; font-size: 0.96rem; color: var(--text); }
+    .picker-read { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .picker-badge {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted); white-space: nowrap;
+    }
+    .picker-item.active .picker-badge {
+      border-color: var(--accent-2); color: var(--accent-2);
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -329,7 +397,10 @@
   </div>
 
   <div class="hud-grid">
-    <div class="stat-box" id="catBox"><div class="stat-lbl" id="catLbl">หมวด</div><div class="stat-val" id="catStat">16</div></div>
+    <div class="stat-box" id="catBox" role="button" tabindex="0" onclick="openQuestPicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuestPicker();}">
+      <div class="stat-lbl" id="catLbl">หมวด</div>
+      <div class="stat-val" id="catStat">16</div>
+    </div>
     <div class="stat-box" id="streakBox"><div class="stat-lbl">Streak</div><div class="stat-val" id="streakVal">0</div></div>
     <div class="stat-box" id="xpBox"><div class="stat-lbl">XP</div><div class="stat-val" id="xpVal">0</div></div>
     <div class="stat-box" id="missBox"><div class="stat-lbl">ซ่อม</div><div class="stat-val" id="missVal">0</div></div>
@@ -404,6 +475,19 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <div class="picker-backdrop hidden" id="questPicker" onclick="if(event.target===this)closeQuestPicker()">
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker-head">
+        <div>
+          <div class="picker-title" id="pickerTitle">เลือกข้อในหมวด</div>
+          <div class="picker-sub" id="pickerSub"></div>
+        </div>
+        <button class="picker-close" onclick="closeQuestPicker()">ปิด</button>
+      </div>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
   </div>
 </div>
 
@@ -654,7 +738,61 @@
     const isPlay = view === "play";
     document.getElementById("backBtn").classList.toggle("hidden", !isPlay);
     document.getElementById("topBrand").textContent = isPlay ? getCatObj(activeCat).label : "Russian GIF Quest";
+    const catBox = document.getElementById("catBox");
+    if (catBox) {
+      catBox.classList.toggle("clickable", isPlay && queue.length > 0);
+      catBox.setAttribute("aria-disabled", isPlay && queue.length > 0 ? "false" : "true");
+    }
     renderHud();
+  }
+
+  function openQuestPicker() {
+    if (view !== "play" || !queue.length) return;
+    const catObj = getCatObj(activeCat);
+    document.getElementById("pickerTitle").textContent = `${catObj.label}`;
+    document.getElementById("pickerSub").textContent = `มีทั้งหมด ${queue.length} ข้อ — จิ้มข้อที่ต้องการกระโดดไปได้เลย`;
+
+    const activePos = qPos % queue.length;
+    const list = document.getElementById("pickerList");
+    list.innerHTML = queue.map((qIdx, pos) => {
+      const q = QUESTS[qIdx];
+      const isCurrent = pos === activePos;
+      const isMiss = state.misses.includes(qIdx);
+      const badge = isCurrent ? "กำลังเล่น" : (isMiss ? "เคยพลาด" : q.id);
+      return `
+        <button class="picker-item ${isCurrent ? "active" : ""}" data-pos="${pos}" onclick="jumpToQuest(${pos})">
+          <div class="picker-num">${pos + 1}/${queue.length}</div>
+          <div class="picker-meta">
+            <div class="picker-word">${q.word}</div>
+            <div class="picker-read">${q.read} • ${getCatObj(q.cat).label}</div>
+          </div>
+          <span class="picker-badge">${badge}</span>
+        </button>
+      `;
+    }).join("");
+
+    const picker = document.getElementById("questPicker");
+    picker.classList.remove("hidden");
+
+    const activeEl = list.querySelector(".picker-item.active");
+    if (activeEl) activeEl.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+
+  function closeQuestPicker() {
+    const picker = document.getElementById("questPicker");
+    if (picker) picker.classList.add("hidden");
+  }
+
+  function jumpToQuest(pos) {
+    if (!queue.length) return;
+    closeQuestPicker();
+    clearTimeout(nextTimer);
+    clearTimeout(swapTimer);
+    if (listening && rec) rec.stop();
+    const nextPos = ((pos % queue.length) + queue.length) % queue.length;
+    if (nextPos === (qPos % queue.length)) return;
+    qPos = nextPos;
+    renderQ(true, true);
   }
 
   function clearAnimClasses(el) {
@@ -725,6 +863,7 @@
   }
 
   function openCategory(catId) {
+    closeQuestPicker();
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     homeScrollY = window.scrollY || window.pageYOffset || 0;
     activeCat = catId;
@@ -748,6 +887,7 @@
   }
 
   function goHome() {
+    closeQuestPicker();
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
     view = "home";
@@ -1223,6 +1363,10 @@
       saveState(); renderHud(); bumpBox("missBox");
     }
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeQuestPicker();
+  });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
