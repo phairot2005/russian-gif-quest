@@ -337,10 +337,10 @@
       touch-action: pan-y;
       overscroll-behavior: contain;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-      animation: sheetUp var(--flow-ms) var(--duo-ease) both;
+      animation: sheetUp 280ms var(--duo-ease) both;
     }
     @keyframes sheetUp {
-      from { opacity: 0; transform: translateY(18px); }
+      from { opacity: 0; transform: translateY(12px); }
       to   { opacity: 1; transform: translateY(0); }
     }
     .picker-head {
@@ -349,9 +349,15 @@
     }
     .picker-title { font-weight: 900; font-size: 0.96rem; }
     .picker-sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
-    .picker-close {
+    .picker-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .picker-btn {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 6px 11px; font-weight: 800; cursor: pointer; font-size: 0.82rem;
+      border-radius: 10px; padding: 6px 10px; font-weight: 800; cursor: pointer; font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .picker-btn.primary {
+      border-color: var(--accent-2); color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
     }
     .picker-list {
       padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
@@ -490,7 +496,10 @@
           <div class="picker-title" id="pickerTitle">เลือกข้อในหมวด</div>
           <div class="picker-sub" id="pickerSub"></div>
         </div>
-        <button class="picker-close" onclick="closeQuestPicker()">ปิด</button>
+        <div class="picker-actions">
+          <button class="picker-btn primary" onclick="scrollPickerToCurrent()">ไปข้อที่เล่น</button>
+          <button class="picker-btn" onclick="closeQuestPicker()">ปิด</button>
+        </div>
       </div>
       <div class="picker-list" id="pickerList"></div>
     </div>
@@ -780,6 +789,13 @@
     window.scrollTo({ top: savedY, behavior: "instant" });
   }
 
+  function scrollPickerToCurrent(behavior = "smooth") {
+    const list = document.getElementById("pickerList");
+    if (!list) return;
+    const activeEl = list.querySelector(".picker-item.active");
+    if (activeEl) activeEl.scrollIntoView({ block: "center", behavior });
+  }
+
   function openQuestPicker() {
     if (view !== "play" || !queue.length) return;
     const catObj = getCatObj(activeCat);
@@ -809,9 +825,7 @@
     const picker = document.getElementById("questPicker");
     picker.classList.remove("hidden");
     list.scrollTop = 0;
-
-    const activeEl = list.querySelector(".picker-item.active");
-    if (activeEl) activeEl.scrollIntoView({ block: "center", behavior: "instant" });
+    scrollPickerToCurrent("instant");
   }
 
   function closeQuestPicker() {
