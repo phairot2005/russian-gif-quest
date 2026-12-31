@@ -635,6 +635,7 @@
   const FLOW_MS = 220;
   const FLY_MS = 250;
   const SAVE_KEY = "russian_gif_quest_v2";
+  const SYNC_META_KEY = "rgq_last_sync_v1";
   let state = loadState();
   let view = "home";
   let activeCat = "all";
@@ -934,6 +935,7 @@
     view = "home";
     renderHome();
     syncChrome();
+    renderSavedSyncMeta();
     switchViewZoom("home", "out");
   }
 
@@ -1297,6 +1299,33 @@
     }
   }
 
+  function saveSyncMeta(done, total) {
+    try {
+      if (total <= 0) return;
+      const existingRaw = localStorage.getItem(SYNC_META_KEY);
+      if (done === 0 && existingRaw) {
+        const existing = JSON.parse(existingRaw);
+        if (existing && existing.done > 0) return;
+      }
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
+    } catch (_) {}
+  }
+
+  function renderSavedSyncMeta() {
+    try {
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (!raw) return;
+      const meta = JSON.parse(raw);
+      if (typeof meta.done === "number" && typeof meta.total === "number" && meta.total > 0) {
+        setSyncUi(
+          `พร้อมใช้ออฟไลน์ ${meta.done}/${meta.total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
+          "ซิงก์อีกครั้ง",
+          false
+        );
+      }
+    } catch (_) {}
+  }
+
   function setSyncUi(text, btnText, disabled) {
     const btn = document.getElementById("syncOfflineBtn");
     const statusEl = document.getElementById("syncStatus");
@@ -1339,6 +1368,17 @@
       const uniqueCandidates = Array.from(new Set(candidates));
       const existingUrls = await probeExistingUrls(uniqueCandidates);
 
+      if (!existingUrls.length) {
+        clearTimeout(syncTimeoutId);
+        const raw = localStorage.getItem(SYNC_META_KEY);
+        if (raw) {
+          renderSavedSyncMeta();
+        } else {
+          setSyncUi("ไม่มีเน็ตหรือยังตรวจไฟล์ไม่พบ", "ซิงก์อีกครั้ง", false);
+        }
+        return;
+      }
+
       setSyncUi(`กำลังแคช ${existingUrls.length} ไฟล์ที่มีจริง...`, "กำลังซิงก์...", true);
 
       syncTimeoutId = setTimeout(() => {
@@ -1359,11 +1399,18 @@
   navigator.serviceWorker?.addEventListener("message", (event) => {
     if (event.data?.type === "SYNC_DONE") {
       clearTimeout(syncTimeoutId);
-      setSyncUi(
-        `พร้อมใช้ออฟไลน์ ${event.data.done}/${event.data.total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
-        "ซิงก์อีกครั้ง",
-        false
-      );
+      const done = Number(event.data.done) || 0;
+      const total = Number(event.data.total) || 0;
+      if (done > 0) {
+        saveSyncMeta(done, total);
+        setSyncUi(
+          `พร้อมใช้ออฟไลน์ ${done}/${total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
+          "ซิงก์อีกครั้ง",
+          false
+        );
+      } else {
+        renderSavedSyncMeta();
+      }
     }
   });
 
@@ -1377,6 +1424,7 @@
   applyTheme();
   renderHome();
   syncChrome();
+  renderSavedSyncMeta();
 </script>
 </body>
 </html>
