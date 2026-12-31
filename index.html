@@ -1394,7 +1394,7 @@
       const meta = JSON.parse(raw);
       if (typeof meta.done === "number" && typeof meta.total === "number" && meta.total > 0) {
         setSyncUi(
-          `พร้อมใช้ออฟไลน์ ${meta.done}/${meta.total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
+          `พร้อมใช้ออฟไลน์ ${meta.done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
           "ซิงก์อีกครั้ง",
           false
         );
@@ -1465,7 +1465,7 @@
       if (done > 0) {
         saveSyncMeta(done, total);
         setSyncUi(
-          `พร้อมใช้ออฟไลน์ ${done}/${total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
+          `พร้อมใช้ออฟไลน์ ${done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
           "ซิงก์อีกครั้ง",
           false
         );
