@@ -360,8 +360,9 @@
     .picker-list {
       padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
+      overscroll-behavior: auto;
       touch-action: pan-y;
+      will-change: transform;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
@@ -655,6 +656,7 @@
   let homeScrollY = 0;
   let pickerScrollY = 0;
   let pickerCloseTimer = null;
+  let pickerElasticCleanup = null;
   let voicePlayer = null;
   let syncTimeoutId = null;
 
@@ -777,6 +779,75 @@
     if (activeEl) activeEl.scrollIntoView({ block: "center", behavior });
   }
 
+  function bindPickerElasticScroll() {
+    const list = document.getElementById("pickerList");
+    if (!list) return;
+    if (pickerElasticCleanup) pickerElasticCleanup();
+
+    let startY = 0;
+    let pullY = 0;
+    let dragging = false;
+    let edge = 0;
+
+    const setPull = (y, animate) => {
+      list.style.transition = animate ? "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+      list.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+    };
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      pullY = 0;
+      edge = 0;
+      dragging = false;
+      setPull(0, false);
+    };
+
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      const atTop = list.scrollTop <= 0;
+      const atBottom = Math.ceil(list.scrollTop + list.clientHeight) >= list.scrollHeight;
+
+      if (!dragging) {
+        if (atTop && dy > 4) { edge = -1; dragging = true; startY = e.touches[0].clientY; }
+        else if (atBottom && dy < -4) { edge = 1; dragging = true; startY = e.touches[0].clientY; }
+      }
+
+      if (!dragging) return;
+      const delta = e.touches[0].clientY - startY;
+      if ((edge === -1 && delta < 0) || (edge === 1 && delta > 0)) {
+        pullY = 0;
+        setPull(0, false);
+        return;
+      }
+      const sign = edge === -1 ? 1 : -1;
+      const mag = Math.min(48, Math.abs(delta) * 0.38);
+      pullY = sign * mag;
+      setPull(pullY, false);
+    };
+
+    const onTouchEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      pullY = 0;
+      setPull(0, true);
+    };
+
+    list.addEventListener("touchstart", onTouchStart, { passive: true });
+    list.addEventListener("touchmove", onTouchMove, { passive: true });
+    list.addEventListener("touchend", onTouchEnd, { passive: true });
+    list.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    pickerElasticCleanup = () => {
+      list.removeEventListener("touchstart", onTouchStart);
+      list.removeEventListener("touchmove", onTouchMove);
+      list.removeEventListener("touchend", onTouchEnd);
+      list.removeEventListener("touchcancel", onTouchEnd);
+      setPull(0, false);
+    };
+  }
+
   function openQuestPicker() {
     if (view !== "play" || !queue.length) return;
     clearTimeout(pickerCloseTimer);
@@ -808,6 +879,7 @@
     picker.classList.remove("hidden");
     list.scrollTop = 0;
     scrollPickerToCurrent("instant");
+    bindPickerElasticScroll();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => picker.classList.add("is-open"));
     });
@@ -819,6 +891,10 @@
     clearTimeout(pickerCloseTimer);
     picker.classList.remove("is-open");
     pickerCloseTimer = setTimeout(() => {
+      if (pickerElasticCleanup) {
+        pickerElasticCleanup();
+        pickerElasticCleanup = null;
+      }
       picker.classList.add("hidden");
       unlockBodyScroll();
     }, 240);
@@ -1336,34 +1412,20 @@
     }
   }
 
-  async function probeExistingUrls(urls, batchSize = 4) {
-    const existing = [];
-    for (let i = 0; i < urls.length; i += batchSize) {
-      const chunk = urls.slice(i, i + batchSize);
-      const results = await Promise.all(
-        chunk.map(async (url) => {
-          try {
-            const res = await fetch(url, { method: "HEAD", cache: "no-store" });
-            return res.ok ? url : null;
-          } catch (_) {
-            return null;
-          }
-        })
-      );
-      results.forEach((u) => {
-        if (u) existing.push(u);
-      });
-    }
-    return existing;
-  }
-
   async function syncOfflinePack() {
     if (!("serviceWorker" in navigator)) {
       setSyncUi("เครื่องนี้ไม่รองรับ Service Worker", "ซิงก์เลย", false);
       return;
     }
+    if (!navigator.onLine) {
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (raw) renderSavedSyncMeta();
+      else setSyncUi("ไม่มีเน็ต ลองเปิดเน็ตแล้วกดซิงก์ใหม่", "ซิงก์เลย", false);
+      return;
+    }
+
     clearTimeout(syncTimeoutId);
-    setSyncUi("กำลังตรวจไฟล์ที่มีบนเว็บ...", "กำลังซิงก์...", true);
+    setSyncUi("กำลังส่งชุดไฟล์ให้แคช...", "กำลังซิงก์...", true);
 
     try {
       const reg = await navigator.serviceWorker.ready;
@@ -1375,34 +1437,23 @@
         if (q.gif) candidates.push(q.gif);
         if (q.audio) candidates.push(q.audio);
       });
-      const uniqueCandidates = Array.from(new Set(candidates));
-      const existingUrls = await probeExistingUrls(uniqueCandidates);
-
-      if (!existingUrls.length) {
-        clearTimeout(syncTimeoutId);
-        const raw = localStorage.getItem(SYNC_META_KEY);
-        if (raw) {
-          renderSavedSyncMeta();
-        } else {
-          setSyncUi("ไม่มีเน็ตหรือยังตรวจไฟล์ไม่พบ", "ซิงก์อีกครั้ง", false);
-        }
-        return;
-      }
-
-      setSyncUi(`กำลังแคช ${existingUrls.length} ไฟล์ที่มีจริง...`, "กำลังซิงก์...", true);
+      const uniqueUrls = Array.from(new Set(candidates));
 
       syncTimeoutId = setTimeout(() => {
+        renderSavedSyncMeta();
         setSyncUi(
-          `ซิงก์เสร็จบางส่วน (SW เก่าไม่ตอบกลับ) • เช็กแล้ว ${existingUrls.length} ไฟล์`,
+          `ซิงก์เสร็จบางส่วน (SW เก่าไม่ตอบกลับ) • ส่งแล้ว ${uniqueUrls.length} ไฟล์`,
           "ซิงก์อีกครั้ง",
           false
         );
       }, 15000);
 
-      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: existingUrls });
+      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: uniqueUrls });
     } catch (_) {
       clearTimeout(syncTimeoutId);
-      setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เลย", false);
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (raw) renderSavedSyncMeta();
+      else setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เลย", false);
     }
   }
 
