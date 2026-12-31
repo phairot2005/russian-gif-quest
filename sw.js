@@ -1,4 +1,4 @@
-const CACHE_NAME = "rgq-cache-v10";
+const CACHE_NAME = "rgq-cache-v11";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -20,22 +20,29 @@ self.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || data.type !== "SYNC_OFFLINE_PACK") return;
 
-  const urls = Array.isArray(data.urls) && data.urls.length ? data.urls : CORE_ASSETS;
+  const urls = Array.isArray(data.urls) && data.urls.length
+    ? Array.from(new Set(data.urls))
+    : CORE_ASSETS;
+
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
 
     const cache = await caches.open(CACHE_NAME);
     let done = 0;
+    const batchSize = 6;
 
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { cache: "reload" });
-        if (res && res.ok) {
-          await cache.put(url, res);
-          done += 1;
-        }
-      } catch (_) {}
+    for (let i = 0; i < urls.length; i += batchSize) {
+      const chunk = urls.slice(i, i + batchSize);
+      await Promise.allSettled(
+        chunk.map(async (url) => {
+          const res = await fetch(url, { cache: "reload" });
+          if (res && res.ok) {
+            await cache.put(url, res);
+            done += 1;
+          }
+        })
+      );
     }
 
     const clients = await self.clients.matchAll({ includeUncontrolled: true });
