@@ -82,12 +82,20 @@
     .sync-info { flex: 1; min-width: 180px; }
     .sync-title { font-weight: 800; font-size: 0.88rem; }
     .sync-status { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .sync-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .sync-btn {
       background: var(--accent-2); color: #082f49; border: none;
       border-radius: 11px; padding: 8px 13px; font-weight: 900; font-size: 0.82rem;
       cursor: pointer; white-space: nowrap;
       transition: transform var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease);
     }
+    .sync-btn.secondary {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+    }
+    .sync-btn.danger {
+      background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    body.light .sync-btn.danger { color: #b91c1c; }
     .sync-btn:active { transform: scale(0.96); }
     .sync-btn:disabled { opacity: 0.6; pointer-events: none; }
     .cat-list { display: flex; flex-direction: column; gap: 9px; }
@@ -435,10 +443,15 @@
       </div>
       <div class="sync-card">
         <div class="sync-info">
-          <div class="sync-title">อัปเดตข้อมูล &amp; โหลดออฟไลน์</div>
-          <div class="sync-status" id="syncStatus">กดตอนมีเน็ตเพื่อล้างแคชเก่าและดึง GIF + เสียงครบชุด</div>
+          <div class="sync-title">อัปเดตข้อมูล &amp; ไฟล์ออฟไลน์</div>
+          <div class="sync-status" id="syncStatus">กดตอนมีเน็ตเพื่อดึงจากเว็บ หรือเลือกไฟล์ GIF/เสียงจากเครื่อง</div>
         </div>
-        <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เลย</button>
+        <div class="sync-actions">
+          <input type="file" id="localPackInput" multiple accept="image/gif,audio/*" hidden onchange="importLocalFiles(this.files)" />
+          <button class="sync-btn secondary" type="button" onclick="document.getElementById('localPackInput').click()">นำเข้าไฟล์</button>
+          <button class="sync-btn danger" id="clearLocalBtn" type="button" onclick="clearLocalPack()">ล้าง</button>
+          <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เว็บ</button>
+        </div>
       </div>
       <div class="cat-list" id="catList"></div>
     </section>
@@ -449,7 +462,7 @@
       <div class="card" id="stageCard">
         <div class="gif-box" id="gifBox">
           <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
-          <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html บน GitHub Pages แล้วจะขยับอัตโนมัติ)</div>
+          <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html หรือกด「นำเข้าไฟล์」ในหน้าหมวด)</div>
         </div>
 
         <div class="toolbar">
@@ -651,7 +664,7 @@
       target: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด"],
       bank: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด", "ห้ามเข้าห้องเด็ดขาด", "ใช้เฉพาะตอนสั่งอาหาร", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     }
-    ];
+  ];
 
   const FLOW_MS = 220;
   const FLY_MS = 250;
@@ -659,6 +672,10 @@
   const HINT_COST = 10;
   const SAVE_KEY = "russian_gif_quest_v2";
   const SYNC_META_KEY = "rgq_last_sync_v1";
+  const MEDIA_DB_NAME = "rgq_media_v1";
+  const MEDIA_STORE = "files";
+  const localUrlCache = new Map();
+
   let state = loadState();
   let view = "home";
   let activeCat = "all";
@@ -681,6 +698,107 @@
   let pickerElasticCleanup = null;
   let voicePlayer = null;
   let syncTimeoutId = null;
+
+  function baseFileName(path) {
+    if (!path) return "";
+    return path.split("/").pop().split("?")[0].toLowerCase();
+  }
+
+  function openMediaDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(MEDIA_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(MEDIA_STORE)) {
+          req.result.createObjectStore(MEDIA_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveLocalBlob(name, file) {
+    const db = await openMediaDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(MEDIA_STORE, "readwrite");
+      tx.objectStore(MEDIA_STORE).put(file, name);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  async function getLocalBlob(name) {
+    try {
+      const db = await openMediaDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_STORE, "readonly");
+        const req = tx.objectStore(MEDIA_STORE).get(name);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); resolve(null); };
+      });
+    } catch { return null; }
+  }
+
+  async function countLocalFiles() {
+    try {
+      const db = await openMediaDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_STORE, "readonly");
+        const req = tx.objectStore(MEDIA_STORE).count();
+        req.onsuccess = () => { db.close(); resolve(req.result || 0); };
+        req.onerror = () => { db.close(); resolve(0); };
+      });
+    } catch { return 0; }
+  }
+
+  async function resolveMediaUrl(path) {
+    if (!path) return "";
+    const key = baseFileName(path);
+    if (localUrlCache.has(key)) return localUrlCache.get(key);
+    const blob = await getLocalBlob(key);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      localUrlCache.set(key, url);
+      return url;
+    }
+    return path;
+  }
+
+  async function importLocalFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    setSyncUi(`กำลังบันทึก ${fileList.length} ไฟล์ลงเครื่อง...`, "ซิงก์เว็บ", true);
+    let saved = 0;
+    for (const file of Array.from(fileList)) {
+      const key = baseFileName(file.name);
+      if (!key) continue;
+      await saveLocalBlob(key, file);
+      if (localUrlCache.has(key)) {
+        URL.revokeObjectURL(localUrlCache.get(key));
+        localUrlCache.delete(key);
+      }
+      saved++;
+    }
+    const total = await countLocalFiles();
+    setSyncUi(`เก็บไฟล์ในเครื่องแล้ว ${total} ไฟล์ (เพิ่มใหม่ ${saved})`, "ซิงก์เว็บ", false);
+    const input = document.getElementById("localPackInput");
+    if (input) input.value = "";
+  }
+
+  async function clearLocalPack() {
+    try {
+      const db = await openMediaDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(MEDIA_STORE, "readwrite");
+        tx.objectStore(MEDIA_STORE).clear();
+        tx.oncomplete = () => { db.close(); resolve(); };
+      });
+      localUrlCache.forEach((url) => URL.revokeObjectURL(url));
+      localUrlCache.clear();
+      setSyncUi("ล้างไฟล์ในเครื่องแล้ว (กลับไปใช้ไฟล์จากเว็บ)", "ซิงก์เว็บ", false);
+    } catch {
+      setSyncUi("ล้างไฟล์ไม่สำเร็จ", "ซิงก์เว็บ", false);
+    }
+  }
 
   function stopVoice() {
     if (voicePlayer) {
@@ -1089,11 +1207,12 @@
     } catch {}
   }
 
-  function speakTarget() {
+  async function speakTarget() {
     const item = QUESTS[queue[qPos % queue.length]];
     if (!item || !item.audio) return;
     stopVoice();
-    const player = new Audio(item.audio);
+    const src = await resolveMediaUrl(item.audio);
+    const player = new Audio(src);
     player.preload = "auto";
     player.playbackRate = 1.0;
     voicePlayer = player;
@@ -1154,7 +1273,9 @@
     const gifBox = document.getElementById("gifBox");
     const gifImg = document.getElementById("gifImg");
     gifBox.classList.remove("broken");
-    if (gifImg.getAttribute("src") !== item.gif) gifImg.src = item.gif;
+    resolveMediaUrl(item.gif).then((url) => {
+      if (gifImg.getAttribute("src") !== url) gifImg.src = url;
+    });
 
     document.getElementById("catTag").textContent = getCatObj(item.cat).label;
     document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
@@ -1455,7 +1576,12 @@
     } catch (_) {}
   }
 
-  function renderSavedSyncMeta() {
+  async function renderSavedSyncMeta() {
+    const localCount = await countLocalFiles();
+    if (localCount > 0) {
+      setSyncUi(`เก็บไฟล์ในเครื่องแล้ว ${localCount} ไฟล์`, "ซิงก์เว็บ", false);
+      return;
+    }
     try {
       const raw = localStorage.getItem(SYNC_META_KEY);
       if (!raw) return;
@@ -1463,7 +1589,7 @@
       if (typeof meta.done === "number" && typeof meta.total === "number" && meta.total > 0) {
         setSyncUi(
           `พร้อมใช้ออฟไลน์ ${meta.done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
-          "ซิงก์อีกครั้ง",
+          "ซิงก์เว็บ",
           false
         );
       }
@@ -1482,13 +1608,13 @@
 
   async function syncOfflinePack() {
     if (!("serviceWorker" in navigator)) {
-      setSyncUi("เครื่องนี้ไม่รองรับ Service Worker", "ซิงก์เลย", false);
+      setSyncUi("เครื่องนี้ไม่รองรับ Service Worker", "ซิงก์เว็บ", false);
       return;
     }
     if (!navigator.onLine) {
       const raw = localStorage.getItem(SYNC_META_KEY);
       if (raw) renderSavedSyncMeta();
-      else setSyncUi("ไม่มีเน็ต ลองเปิดเน็ตแล้วกดซิงก์ใหม่", "ซิงก์เลย", false);
+      else setSyncUi("ไม่มีเน็ต ลองเปิดเน็ตแล้วกดซิงก์ใหม่", "ซิงก์เว็บ", false);
       return;
     }
 
@@ -1511,7 +1637,7 @@
         renderSavedSyncMeta();
         setSyncUi(
           `ซิงก์เสร็จบางส่วน (SW เก่าไม่ตอบกลับ) • ส่งแล้ว ${uniqueUrls.length} ไฟล์`,
-          "ซิงก์อีกครั้ง",
+          "ซิงก์เว็บ",
           false
         );
       }, 15000);
@@ -1521,7 +1647,7 @@
       clearTimeout(syncTimeoutId);
       const raw = localStorage.getItem(SYNC_META_KEY);
       if (raw) renderSavedSyncMeta();
-      else setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เลย", false);
+      else setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เว็บ", false);
     }
   }
 
@@ -1534,7 +1660,7 @@
         saveSyncMeta(done, total);
         setSyncUi(
           `พร้อมใช้ออฟไลน์ ${done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
-          "ซิงก์อีกครั้ง",
+          "ซิงก์เว็บ",
           false
         );
       } else {
