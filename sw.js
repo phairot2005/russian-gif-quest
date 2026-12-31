@@ -1,22 +1,17 @@
-const CACHE = "russian-gif-quest-v5";
+const CACHE = "russian-gif-quest-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./1798614156094.gif",
-  "./1798615979232.gif",
-  "./1798616462041.gif",
-  "./1798644986911.gif",
-  "./1798617323424.gif",
-  "./1798617615677.gif",
-  "./1798614097812.gif",
-  "./1798643975253.gif",
-  "./1798645914416.gif",
   "./1798601160024.png"
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE).then((c) =>
+      Promise.allSettled(ASSETS.map((url) => c.add(url)))
+    )
+  );
   self.skipWaiting();
 });
 
@@ -38,8 +33,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req, { cache: "no-store" })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
@@ -53,8 +50,10 @@ self.addEventListener("fetch", (e) => {
         cached ||
         fetch(req)
           .then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE).then((c) => c.put(req, copy));
+            }
             return res;
           })
           .catch(() => Response.error())
