@@ -92,10 +92,6 @@
     .sync-btn.secondary {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
     }
-    .sync-btn.danger {
-      background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-    body.light .sync-btn.danger { color: #b91c1c; }
     .sync-btn:active { transform: scale(0.96); }
     .sync-btn:disabled { opacity: 0.6; pointer-events: none; }
     .cat-list { display: flex; flex-direction: column; gap: 9px; }
@@ -449,7 +445,6 @@
         <div class="sync-actions">
           <input type="file" id="localPackInput" multiple accept="image/gif,audio/*" hidden onchange="importLocalFiles(this.files)" />
           <button class="sync-btn secondary" type="button" onclick="document.getElementById('localPackInput').click()">นำเข้าไฟล์</button>
-          <button class="sync-btn danger" id="clearLocalBtn" type="button" onclick="clearLocalPack()">ล้าง</button>
           <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เว็บ</button>
         </div>
       </div>
@@ -782,22 +777,6 @@
     setSyncUi(`เก็บไฟล์ในเครื่องแล้ว ${total} ไฟล์ (เพิ่มใหม่ ${saved})`, "ซิงก์เว็บ", false);
     const input = document.getElementById("localPackInput");
     if (input) input.value = "";
-  }
-
-  async function clearLocalPack() {
-    try {
-      const db = await openMediaDb();
-      await new Promise((resolve) => {
-        const tx = db.transaction(MEDIA_STORE, "readwrite");
-        tx.objectStore(MEDIA_STORE).clear();
-        tx.oncomplete = () => { db.close(); resolve(); };
-      });
-      localUrlCache.forEach((url) => URL.revokeObjectURL(url));
-      localUrlCache.clear();
-      setSyncUi("ล้างไฟล์ในเครื่องแล้ว (กลับไปใช้ไฟล์จากเว็บ)", "ซิงก์เว็บ", false);
-    } catch {
-      setSyncUi("ล้างไฟล์ไม่สำเร็จ", "ซิงก์เว็บ", false);
-    }
   }
 
   function stopVoice() {
