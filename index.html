@@ -363,14 +363,12 @@
       background: var(--card);
     }
     .picker-list {
-      height: 100%; max-height: 100%; padding: 10px;
+      height: 100%; max-height: 100%; padding: 18px 10px;
       background: var(--card);
       overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       touch-action: pan-y;
-      transform-origin: 50% 50%;
-      will-change: transform;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
@@ -797,38 +795,38 @@
     let startY = 0;
     let edge = 0;
     let active = false;
-    let pendingScale = 1;
-    let appliedScale = 1;
+    let pendingOffset = 0;
+    let appliedOffset = 0;
     let rafId = 0;
     let resetTimer = 0;
 
-    list.style.transformOrigin = "50% 50%";
+    list.style.transformOrigin = "";
 
-    const flushScale = () => {
+    const flushOffset = () => {
       rafId = 0;
-      if (appliedScale === pendingScale) return;
-      appliedScale = pendingScale;
-      list.style.transform = appliedScale === 1 ? "" : `scaleY(${appliedScale})`;
+      if (appliedOffset === pendingOffset) return;
+      appliedOffset = pendingOffset;
+      list.style.transform = appliedOffset === 0 ? "" : `translate3d(0, ${appliedOffset}px, 0)`;
     };
 
-    const scheduleScale = (scale, animate) => {
+    const scheduleOffset = (offset, animate) => {
       clearTimeout(resetTimer);
-      pendingScale = scale;
+      pendingOffset = offset;
       if (animate) {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
         list.style.transition = "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)";
-        appliedScale = scale;
-        list.style.transform = scale === 1 ? "" : `scaleY(${scale})`;
+        appliedOffset = offset;
+        list.style.transform = offset === 0 ? "" : `translate3d(0, ${offset}px, 0)`;
         resetTimer = setTimeout(() => {
-          if (appliedScale === 1) list.style.transition = "";
+          if (appliedOffset === 0) list.style.transition = "";
         }, 260);
         return;
       }
       list.style.transition = "none";
-      if (!rafId) rafId = requestAnimationFrame(flushScale);
+      if (!rafId) rafId = requestAnimationFrame(flushOffset);
     };
 
     const onTouchStart = (e) => {
@@ -836,7 +834,7 @@
       startY = e.touches[0].clientY;
       edge = 0;
       active = false;
-      scheduleScale(1, false);
+      scheduleOffset(0, false);
     };
 
     const onTouchMove = (e) => {
@@ -863,19 +861,20 @@
       if ((edge === 1 && delta <= 0) || (edge === -1 && delta >= 0)) {
         active = false;
         edge = 0;
-        scheduleScale(1, false);
+        scheduleOffset(0, false);
         return;
       }
 
-      const stretch = 1 + Math.min(0.025, Math.abs(delta) / 5200);
-      scheduleScale(stretch, false);
+      const sign = edge === 1 ? 1 : -1;
+      const pull = Math.min(18, Math.pow(Math.abs(delta), 0.72) * 0.65);
+      scheduleOffset(sign * pull, false);
     };
 
     const onTouchEnd = () => {
-      if (!active && appliedScale === 1 && pendingScale === 1) return;
+      if (!active && appliedOffset === 0 && pendingOffset === 0) return;
       active = false;
       edge = 0;
-      scheduleScale(1, true);
+      scheduleOffset(0, true);
     };
 
     list.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -892,8 +891,8 @@
       list.removeEventListener("touchcancel", onTouchEnd);
       list.style.transition = "";
       list.style.transform = "";
-      appliedScale = 1;
-      pendingScale = 1;
+      appliedOffset = 0;
+      pendingOffset = 0;
     };
   }
 
