@@ -1007,6 +1007,9 @@
     const lockW = fitsOneLine ? rawW : safeMaxW;
     const minH = Math.ceil(fromRect.height) || 34;
 
+    const curX = Math.max(16, Math.min(fromRect.left, window.innerWidth - lockW - 16));
+    const curY = fromRect.top;
+
     const flyer = document.createElement("div");
     flyer.className = "chip-flyer";
     flyer.textContent = label;
@@ -1017,10 +1020,9 @@
     flyer.style.width = `${lockW}px`;
     flyer.style.minHeight = `${minH}px`;
     flyer.style.opacity = "0.96";
+    flyer.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
     document.body.appendChild(flyer);
 
-    const curX = Math.max(16, Math.min(fromRect.left, window.innerWidth - lockW - 16));
-    const curY = fromRect.top;
     const startTime = performance.now();
     let rafId = 0;
     let cancelled = false;
