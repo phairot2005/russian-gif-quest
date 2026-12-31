@@ -6,57 +6,65 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "20"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 21
+          distribution: "temurin"
+          java-version: "17"
 
-      - name: Install Capacitor
-        run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-
-      - name: Stage Web Assets in www
+      - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js www/
-          cp -r *.gif *.png *.m4a www/ 2>/dev/null || true
+          cp index.html sw.js manifest.json www/ 2>/dev/null || true
+          cp *.gif *.m4a www/ 2>/dev/null || true
+          mkdir -p www/audio
+          cp audio/*.mp3 audio/*.m4a www/audio/ 2>/dev/null || true
 
-      - name: Add Android & Sync
+      - name: Init Capacitor & Add Android
         run: |
+          npm init -y >/dev/null 2>&1
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.phairot.russiangifquest",
+            "appName": "Russian GIF Quest",
+            "webDir": "www"
+          }
+          EOF
           npx cap add android
-          npx cap sync android
 
-      - name: Apply Custom App Icon
+      - name: Point Capacitor to GitHub Pages
         run: |
-          if [ -f 1798601160024.png ]; then
-            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
-                  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml \
-                  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.png
-            for dir in android/app/src/main/res/mipmap-*; do
-              case "$dir" in
-                *anydpi*) continue ;;
-              esac
-              cp 1798601160024.png "$dir/ic_launcher.png"
-              cp 1798601160024.png "$dir/ic_launcher_round.png"
-            done
-            ls -la android/app/src/main/res/mipmap-*
-          fi
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.phairot.russiangifquest",
+            "appName": "Russian GIF Quest",
+            "webDir": "www",
+            "server": {
+              "url": "https://phairot2005.github.io/russian-gif-quest/",
+              "cleartext": false
+            }
+          }
+          EOF
+          npx cap copy android
+
+      - name: Fix Duplicate Adaptive Icon Resources
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
       - name: Build Debug APK
         run: |
           cd android
-          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
