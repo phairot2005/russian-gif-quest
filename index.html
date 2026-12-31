@@ -320,18 +320,22 @@
     .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
     .mascot-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
 
-    /* Bottom sheet picker for jumping to any question in active category */
+    /* Bottom sheet picker isolated from background scroll chaining */
     .picker-backdrop {
       position: fixed; inset: 0; z-index: 10000;
       background: rgba(2, 6, 23, 0.62);
       display: flex; align-items: flex-end; justify-content: center;
       padding: 12px;
+      overscroll-behavior: none;
+      touch-action: none;
       transition: opacity var(--flow-ms) var(--steady-ease);
     }
     .picker-sheet {
       width: 100%; max-width: 680px; max-height: 76dvh;
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
       display: flex; flex-direction: column; overflow: hidden;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
       animation: sheetUp var(--flow-ms) var(--duo-ease) both;
     }
@@ -352,6 +356,8 @@
     .picker-list {
       padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
@@ -664,6 +670,7 @@
   let layoutTimer = null;
   let activeFinish = null;
   let homeScrollY = 0;
+  let pickerScrollY = 0;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -746,6 +753,33 @@
     renderHud();
   }
 
+  function lockBodyScroll() {
+    if (document.body.dataset.scrollLocked === "1") return;
+    pickerScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.dataset.scrollLocked = "1";
+    document.documentElement.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "none";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${pickerScrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+  }
+
+  function unlockBodyScroll() {
+    if (document.body.dataset.scrollLocked !== "1") return;
+    const savedY = pickerScrollY;
+    delete document.body.dataset.scrollLocked;
+    document.documentElement.style.overscrollBehavior = "";
+    document.body.style.overscrollBehavior = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    window.scrollTo({ top: savedY, behavior: "instant" });
+  }
+
   function openQuestPicker() {
     if (view !== "play" || !queue.length) return;
     const catObj = getCatObj(activeCat);
@@ -771,8 +805,10 @@
       `;
     }).join("");
 
+    lockBodyScroll();
     const picker = document.getElementById("questPicker");
     picker.classList.remove("hidden");
+    list.scrollTop = 0;
 
     const activeEl = list.querySelector(".picker-item.active");
     if (activeEl) activeEl.scrollIntoView({ block: "center", behavior: "instant" });
@@ -780,7 +816,9 @@
 
   function closeQuestPicker() {
     const picker = document.getElementById("questPicker");
-    if (picker) picker.classList.add("hidden");
+    if (!picker || picker.classList.contains("hidden")) return;
+    picker.classList.add("hidden");
+    unlockBodyScroll();
   }
 
   function jumpToQuest(pos) {
