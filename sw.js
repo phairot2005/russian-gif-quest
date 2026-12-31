@@ -1,32 +1,64 @@
-const CACHE_NAME = 'rgq-cache-v9';
-const ASSETS_TO_PREFETCH = [
-  './',
-  './index.html',
-  './manifest.json',
-  './20261231_124214.m4a'
-  // เติมรายชื่อไฟล์ *.gif ที่ใช้จริงต่อท้ายได้เลย
-];
+const CACHE_NAME = "rgq-cache-v10";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json"];
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SYNC_OFFLINE_PACK') {
-    event.waitUntil((async () => {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
-      const cache = await caches.open(CACHE_NAME);
-      let done = 0;
-      for (const url of ASSETS_TO_PREFETCH) {
-        try {
-          const res = await fetch(url, { cache: 'reload' });
-          if (res.ok) {
-            await cache.put(url, res);
-            done += 1;
-          }
-        } catch (_) {
-          // ข้ามไฟล์ที่หลุดเพื่อไม่ให้พังทั้งชุด
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "SYNC_OFFLINE_PACK") return;
+
+  const urls = Array.isArray(data.urls) && data.urls.length ? data.urls : CORE_ASSETS;
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+
+    const cache = await caches.open(CACHE_NAME);
+    let done = 0;
+
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { cache: "reload" });
+        if (res && res.ok) {
+          await cache.put(url, res);
+          done += 1;
         }
+      } catch (_) {}
+    }
+
+    const clients = await self.clients.matchAll({ includeUncontrolled: true });
+    clients.forEach((client) => {
+      client.postMessage({ type: "SYNC_DONE", done, total: urls.length });
+    });
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith((async () => {
+    const cached = await caches.match(event.request);
+    if (cached) return cached;
+    try {
+      const res = await fetch(event.request);
+      if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(event.request, res.clone()).catch(() => {});
       }
-      const clients = await self.clients.matchAll();
-      clients.forEach((c) => c.postMessage({ type: 'SYNC_DONE', done, total: ASSETS_TO_PREFETCH.length }));
-    })());
-  }
+      return res;
+    } catch (_) {
+      return cached || Response.error();
+    }
+  })());
 });
