@@ -138,6 +138,7 @@
       left: 0;
       right: 0;
       pointer-events: none;
+      visibility: hidden;
       z-index: 1;
     }
     .view-panel.is-entering {
@@ -962,6 +963,8 @@
 
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
+    outgoing.style.visibility = "";
+    incoming.style.visibility = "";
 
     if (!isIn) {
       outgoing.classList.add("is-hidden");
@@ -981,24 +984,20 @@
       return;
     }
 
-    stackEl.classList.add("is-transitioning");
-    outgoing.classList.add("is-leaving", "anim-out-push");
+    outgoing.classList.add("is-hidden");
+    stackEl.classList.remove("is-transitioning");
     incoming.classList.add("is-entering", "anim-in-zoom");
     window.scrollTo({ top: 0, behavior: "instant" });
 
     const finishIn = () => {
       clearTimeout(viewTimer);
-      outgoing.removeEventListener("animationend", finishIn);
+      incoming.removeEventListener("animationend", finishIn);
       activeFinish = null;
-      clearAnimClasses(outgoing);
-      outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
-      stackEl.classList.remove("is-transitioning");
       syncChrome();
     };
-
     activeFinish = finishIn;
-    outgoing.addEventListener("animationend", finishIn, { once: true });
+    incoming.addEventListener("animationend", finishIn, { once: true });
     viewTimer = setTimeout(finishIn, FLOW_MS + 50);
   }
 
