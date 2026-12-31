@@ -1002,7 +1002,9 @@
     }
 
     const safeMaxW = Math.max(120, Math.min(trayRect.width - 20, window.innerWidth - 32));
-    const lockW = Math.min(Math.ceil(fromRect.width) + 2, safeMaxW);
+    const rawW = Math.ceil(fromRect.width) + 4;
+    const fitsOneLine = rawW <= safeMaxW;
+    const lockW = fitsOneLine ? rawW : safeMaxW;
     const minH = Math.ceil(fromRect.height) || 34;
 
     const flyer = document.createElement("div");
@@ -1011,6 +1013,7 @@
     flyer.style.transition = "none";
     flyer.style.left = "0px";
     flyer.style.top = "0px";
+    flyer.style.whiteSpace = fitsOneLine ? "nowrap" : "normal";
     flyer.style.width = `${lockW}px`;
     flyer.style.minHeight = `${minH}px`;
     flyer.style.opacity = "0.96";
