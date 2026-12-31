@@ -285,11 +285,12 @@
       min-height: 46px; border: none; border-radius: 12px;
       font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      transition: transform var(--flow-ms) var(--steady-ease), filter var(--flow-ms) var(--steady-ease);
+      transition: transform var(--flow-ms) var(--steady-ease), filter var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease);
     }
     .btn-icon { font-size: 1.18rem; line-height: 1; }
     .btn-badge { font-size: 0.78rem; font-weight: 900; line-height: 1; }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.38; pointer-events: none; filter: grayscale(0.45); }
     .btn-check {
       grid-column: 1 / -1;
       background: var(--ok); color: #052e16; font-size: 0.98rem;
@@ -475,7 +476,7 @@
         <div class="bank" id="bank"></div>
         <div class="actions" id="actionsBar">
           <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียงตัวเอง" title="ฟังเสียงตัวเอง"><span class="btn-icon">🔊</span></button>
-          <button class="btn btn-hint" onclick="useHint()" aria-label="ใบ้ชิปแรก (-5 XP)" title="ใบ้ชิปแรก (-5 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-5</span></button>
+          <button class="btn btn-hint" id="hintBtn" onclick="useHint()" aria-label="ใบ้ชิปแรก (-10 XP)" title="ใบ้ชิปแรก (-10 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-10</span></button>
           <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon">↺</span></button>
           <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
         </div>
@@ -645,6 +646,8 @@
 
   const FLOW_MS = 220;
   const FLY_MS = 250;
+  const XP_PER_WIN = 1;
+  const HINT_COST = 10;
   const SAVE_KEY = "russian_gif_quest_v2";
   const SYNC_META_KEY = "rgq_last_sync_v1";
   let state = loadState();
@@ -1092,6 +1095,30 @@
     player.play().catch(() => { if (voicePlayer === player) voicePlayer = null; });
   }
 
+  function hasRemainingHintChip() {
+    if (!queue.length) return false;
+    const item = QUESTS[queue[qPos % queue.length]];
+    if (!item) return false;
+    const nextWord = item.target.find(t => !picked.some(p => p.w === t));
+    if (!nextWord) return false;
+    return !!bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
+  }
+
+  function syncHintButton() {
+    const btn = document.getElementById("hintBtn");
+    if (!btn) return;
+    const canAfford = state.xp >= HINT_COST;
+    const hasChip = hasRemainingHintChip();
+    btn.disabled = !(canAfford && hasChip);
+    if (!canAfford) {
+      btn.title = `XP ไม่พอ (ต้องใช้ ${HINT_COST} XP • ผ่านด่านได้ +${XP_PER_WIN} XP)`;
+    } else if (!hasChip) {
+      btn.title = "ใบ้ครบทุกชิปในข้อนี้แล้ว";
+    } else {
+      btn.title = `ใบ้ชิปแรก (-${HINT_COST} XP)`;
+    }
+  }
+
   function renderHud() {
     const total = Math.max(1, queue.length);
     const isPlay = view === "play";
@@ -1108,6 +1135,7 @@
     const singleItem = queue.length <= 1;
     if (prevBtn) prevBtn.disabled = singleItem;
     if (nextBtn) nextBtn.disabled = singleItem;
+    syncHintButton();
   }
 
   function paintQuestionContent() {
@@ -1129,6 +1157,7 @@
     const tray = document.getElementById("tray");
     if (tray) tray.style.height = "";
     drawTrayAndBank();
+    syncHintButton();
   }
 
   function renderQ(resetSelection = true, animateSwap = false) {
@@ -1228,6 +1257,7 @@
       const disabled = used || isFlying ? "disabled" : "";
       return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" ${disabled} onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
+    syncHintButton();
   }
 
   function flyChip(fromRect, targetEl, label, onDone) {
@@ -1353,12 +1383,23 @@
   }
 
   function useHint() {
+    if (state.xp < HINT_COST) {
+      beep(false);
+      bumpBox("xpBox");
+      syncHintButton();
+      showResult(
+        false,
+        `XP ไม่พอใช้ใบ้ (ต้องใช้ ${HINT_COST} XP)`,
+        `ตอนนี้มี ${state.xp} XP — ผ่านด่านให้ได้ +${XP_PER_WIN} XP ก่อนนะ`
+      );
+      return;
+    }
     const item = QUESTS[queue[qPos % queue.length]];
     const nextWord = item.target.find(t => !picked.some(p => p.w === t));
-    if (!nextWord) return;
+    if (!nextWord) { syncHintButton(); return; }
     const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
-    if (!match) return;
-    state.xp = Math.max(0, state.xp - 5);
+    if (!match) { syncHintButton(); return; }
+    state.xp = Math.max(0, state.xp - HINT_COST);
     saveState(); renderHud(); bumpBox("xpBox");
     addPick(match.i, match.w);
   }
@@ -1379,12 +1420,12 @@
     beep(ok);
     showResult(
       ok,
-      ok ? "ถูกต้อง (+25 XP)" : "ยังไม่ตรงบริบท ลองจัดใหม่อีกที",
+      ok ? `ถูกต้อง (+${XP_PER_WIN} XP)` : "ยังไม่ตรงบริบท ลองจัดใหม่อีกที",
       `ครบชุด: ${item.target.join(" • ")}`
     );
 
     if (ok) {
-      state.xp += 25; state.streak += 1;
+      state.xp += XP_PER_WIN; state.streak += 1;
       state.misses = state.misses.filter(x => x !== qIdx);
       saveState(); renderHud(); bumpBox("xpBox"); bumpBox("streakBox"); speakTarget();
       nextTimer = setTimeout(() => { qPos++; renderQ(true, true); }, 2100);
