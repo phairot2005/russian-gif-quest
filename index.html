@@ -253,7 +253,6 @@
       line-height: 1.3; text-align: left; box-sizing: border-box;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
       will-change: transform, width, height, opacity;
-      transition: transform 250ms var(--duo-ease), width 250ms var(--duo-ease), height 250ms var(--duo-ease), opacity 250ms var(--duo-ease);
     }
     .actions {
       display: grid;
@@ -568,6 +567,14 @@
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   let listening = false;
+
+  function stopClearTimers() {
+    clearTimers.forEach((entry) => {
+      if (typeof entry === "function") entry();
+      else clearTimeout(entry);
+    });
+    clearTimers = [];
+  }
 
   function loadState() {
     try {
@@ -888,8 +895,7 @@
     const card = document.getElementById("stageCard");
 
     if (resetSelection) {
-      clearTimers.forEach(t => clearTimeout(t));
-      clearTimers = [];
+      stopClearTimers();
       clearTimeout(layoutTimer);
       picked = [];
       flyingBankSet.clear();
@@ -979,68 +985,76 @@
     }
     const tray = document.getElementById("tray");
     const trayRect = tray ? tray.getBoundingClientRect() : null;
-    const toRect = targetEl ? targetEl.getBoundingClientRect() : trayRect;
-    if (!toRect) {
+    if (!trayRect) {
       if (onDone) onDone();
       return;
     }
 
-    const maxW = trayRect ? Math.max(120, trayRect.width - 20) : (window.innerWidth - 32);
+    const maxW = Math.max(120, trayRect.width - 20);
     const startW = Math.min(fromRect.width || maxW, maxW);
-    const endW = Math.min(toRect.width || startW, maxW);
 
     const flyer = document.createElement("div");
     flyer.className = "chip-flyer";
     flyer.textContent = label;
-    flyer.style.left = `${fromRect.left}px`;
-    flyer.style.top = `${fromRect.top}px`;
+    flyer.style.transition = "none";
+    flyer.style.left = "0px";
+    flyer.style.top = "0px";
     flyer.style.width = `${startW}px`;
     flyer.style.minHeight = `${fromRect.height}px`;
-    flyer.style.transform = "translate3d(0, 0, 0)";
+    flyer.style.opacity = "0.96";
     document.body.appendChild(flyer);
 
-    flyer.style.width = `${endW}px`;
-    const endH = flyer.getBoundingClientRect().height;
-    flyer.style.width = `${startW}px`;
+    const curX = fromRect.left;
+    const curY = fromRect.top;
+    const startTime = performance.now();
+    let rafId = 0;
+    let cancelled = false;
 
-    const getTargetDelta = () => {
-      const curTray = document.getElementById("tray");
-      const curTrayRect = curTray ? curTray.getBoundingClientRect() : trayRect;
-      const curToRect = (targetEl && targetEl.isConnected) ? targetEl.getBoundingClientRect() : curTrayRect;
-      if (!curToRect) return null;
-
-      const curMaxW = curTrayRect ? Math.max(120, curTrayRect.width - 20) : (window.innerWidth - 32);
-      const curEndW = Math.min(curToRect.width || startW, curMaxW);
-      const curLeft = Math.min(curToRect.left, (curTrayRect ? curTrayRect.right - curEndW - 10 : curToRect.left));
-      const curTop = curToRect.top + (curToRect.height - endH) / 2;
-
-      return {
-        endW: curEndW,
-        dx: curLeft - fromRect.left,
-        dy: curTop - fromRect.top
-      };
+    const cleanup = () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      flyer.remove();
     };
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const delta = getTargetDelta();
-        if (!delta) {
-          flyer.style.opacity = "0";
-          return;
-        }
-        const farScroll = Math.abs(delta.dx) > 420 || Math.abs(delta.dy) > 420;
-        flyer.style.width = `${delta.endW}px`;
-        flyer.style.height = `${endH}px`;
-        flyer.style.opacity = farScroll ? "0" : "0.92";
-        flyer.style.transform = `translate3d(${delta.dx}px, ${delta.dy}px, 0)`;
-      });
-    });
+    const step = (now) => {
+      if (cancelled) return;
+      const t = Math.min(1, (now - startTime) / FLY_MS);
+      const ease = 1 - Math.pow(1 - t, 3);
 
-    const t = setTimeout(() => {
-      flyer.remove();
-      if (onDone) onDone();
-    }, FLY_MS);
-    clearTimers.push(t);
+      const curTray = document.getElementById("tray");
+      const curTrayRect = curTray ? curTray.getBoundingClientRect() : trayRect;
+      const toEl = (targetEl && targetEl.isConnected) ? targetEl : curTray;
+      const toRect = toEl ? toEl.getBoundingClientRect() : curTrayRect;
+
+      const targetMaxW = curTrayRect ? Math.max(120, curTrayRect.width - 20) : maxW;
+      const targetW = Math.min((toRect && toRect.width) || startW, targetMaxW);
+      const targetX = toRect
+        ? Math.min(toRect.left, (curTrayRect ? curTrayRect.right - targetW - 10 : toRect.left))
+        : curX;
+      const targetY = toRect ? toRect.top : curY;
+
+      const outOfView = !toRect || toRect.bottom < 0 || toRect.top > window.innerHeight;
+      if (outOfView) {
+        flyer.style.opacity = String(Math.max(0, 1 - t * 2));
+      }
+
+      const wNow = startW + (targetW - startW) * ease;
+      const xNow = curX + (targetX - curX) * ease;
+      const yNow = curY + (targetY - curY) * ease;
+
+      flyer.style.width = `${wNow}px`;
+      flyer.style.transform = `translate3d(${xNow}px, ${yNow}px, 0)`;
+
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        flyer.remove();
+        if (onDone) onDone();
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    clearTimers.push(cleanup);
   }
 
   function addPick(i, w) {
@@ -1078,8 +1092,7 @@
 
   function clearTray() {
     if (!picked.length) return;
-    clearTimers.forEach(t => clearTimeout(t));
-    clearTimers = [];
+    stopClearTimers();
     picked = [];
     flyingBankSet.clear();
     flyingTrayPos = -1;
