@@ -574,6 +574,7 @@
       else clearTimeout(entry);
     });
     clearTimers = [];
+    document.querySelectorAll(".chip-flyer").forEach((el) => el.remove());
   }
 
   function loadState() {
@@ -959,22 +960,31 @@
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
 
-    const nextTrayHtml = picked.length
-      ? picked.map((p, i) => {
-          const hide = i === flyingTrayPos ? "flight-hide" : "";
-          return `<button class="chip ${hide}" data-tray-pos="${i}" data-chip-i="${p.i}" onclick="removePick(${i})">${p.w} ✕</button>`;
-        }).join("")
-      : `<span style="color:var(--muted);font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
+    const seen = new Set();
+    const dedupedPicked = picked.filter((p) => {
+      if (seen.has(p.i)) return false;
+      seen.add(p.i);
+      return true;
+    });
+    if (dedupedPicked.length !== picked.length) picked = dedupedPicked;
 
-    if (tray.dataset.sig !== nextTrayHtml) {
-      tray.innerHTML = nextTrayHtml;
-      tray.dataset.sig = nextTrayHtml;
+    const sig = picked.map((p, i) => `${p.i}:${i === flyingTrayPos ? 1 : 0}`).join("|");
+    if (tray.dataset.sig !== sig) {
+      tray.innerHTML = picked.length
+        ? picked.map((p, i) => {
+            const hide = i === flyingTrayPos ? "flight-hide" : "";
+            return `<button class="chip ${hide}" data-tray-pos="${i}" data-chip-i="${p.i}" onclick="removePick(${i})">${p.w} ✕</button>`;
+          }).join("")
+        : `<span style="color:var(--muted);font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
+      tray.dataset.sig = sig;
     }
 
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
-      const hide = flyingBankSet.has(i) ? "flight-hide" : "";
-      return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
+      const isFlying = flyingBankSet.has(i);
+      const hide = isFlying ? "flight-hide" : "";
+      const disabled = used || isFlying ? "disabled" : "";
+      return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" ${disabled} onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
   }
 
@@ -1060,9 +1070,11 @@
 
   function addPick(i, w) {
     if (picked.some(p => p.i === i) || flyingBankSet.has(i)) return;
+    stopClearTimers();
     const sourceEl = document.querySelector(`.bank .chip[data-bank-idx="${i}"]`);
     const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
 
+    flyingBankSet.clear();
     flyingBankSet.add(i);
     picked.push({ i, w });
     const trayPos = picked.length - 1;
@@ -1088,6 +1100,7 @@
 
   function removePick(pos) {
     if (pos < 0 || pos >= picked.length) return;
+    stopClearTimers();
     picked.splice(pos, 1);
     flyingBankSet.clear();
     flyingTrayPos = -1;
