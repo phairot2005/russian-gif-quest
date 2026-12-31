@@ -660,6 +660,7 @@
   let pickerScrollY = 0;
   let pickerCloseTimer = null;
   let voicePlayer = null;
+  let syncTimeoutId = null;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
@@ -1342,43 +1343,73 @@
     }
   }
 
-  async function syncOfflinePack() {
+  function setSyncUi(text, btnText, disabled) {
     const btn = document.getElementById("syncOfflineBtn");
     const statusEl = document.getElementById("syncStatus");
+    if (statusEl) statusEl.textContent = text;
+    if (btn) {
+      btn.disabled = !!disabled;
+      btn.textContent = btnText;
+    }
+  }
+
+  async function probeExistingUrls(urls) {
+    const existing = [];
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (res.ok) existing.push(url);
+      } catch (_) {}
+    }
+    return existing;
+  }
+
+  async function syncOfflinePack() {
     if (!("serviceWorker" in navigator)) {
-      statusEl.textContent = "เครื่องนี้ไม่รองรับ Service Worker";
+      setSyncUi("เครื่องนี้ไม่รองรับ Service Worker", "ซิงก์เลย", false);
       return;
     }
-    btn.disabled = true;
-    btn.textContent = "กำลังซิงก์...";
-    statusEl.textContent = "กำลังล้างแคชเก่าและดึงไฟล์ชุดใหม่...";
+    clearTimeout(syncTimeoutId);
+    setSyncUi("กำลังตรวจไฟล์ที่มีบนเว็บ...", "กำลังซิงก์...", true);
 
     try {
       const reg = await navigator.serviceWorker.ready;
-      if (!reg.active) throw new Error("SW not active");
-      const mediaUrls = [];
+      const worker = reg.active || reg.waiting || reg.installing;
+      if (!worker) throw new Error("no worker");
+
+      const candidates = ["./", "./index.html", "./manifest.json", "./sw.js"];
       QUESTS.forEach((q) => {
-        if (q.gif) mediaUrls.push(q.gif);
-        if (q.audio) mediaUrls.push(q.audio);
+        if (q.gif) candidates.push(q.gif);
+        if (q.audio) candidates.push(q.audio);
       });
-      reg.active.postMessage({
-        type: "SYNC_OFFLINE_PACK",
-        urls: Array.from(new Set(["./", "./index.html", "./manifest.json", ...mediaUrls]))
-      });
+      const uniqueCandidates = Array.from(new Set(candidates));
+      const existingUrls = await probeExistingUrls(uniqueCandidates);
+
+      setSyncUi(`กำลังแคช ${existingUrls.length} ไฟล์ที่มีจริง...`, "กำลังซิงก์...", true);
+
+      syncTimeoutId = setTimeout(() => {
+        setSyncUi(
+          `ซิงก์เสร็จบางส่วน (SW เก่าไม่ตอบกลับ) • เช็กแล้ว ${existingUrls.length} ไฟล์`,
+          "ซิงก์อีกครั้ง",
+          false
+        );
+      }, 15000);
+
+      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: existingUrls });
     } catch (_) {
-      statusEl.textContent = "ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชแอปอีกครั้ง";
-      btn.disabled = false;
-      btn.textContent = "ซิงก์เลย";
+      clearTimeout(syncTimeoutId);
+      setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เลย", false);
     }
   }
 
   navigator.serviceWorker?.addEventListener("message", (event) => {
     if (event.data?.type === "SYNC_DONE") {
-      const btn = document.getElementById("syncOfflineBtn");
-      const statusEl = document.getElementById("syncStatus");
-      statusEl.textContent = `พร้อมใช้ออฟไลน์ ${event.data.done}/${event.data.total} รายการ`;
-      btn.disabled = false;
-      btn.textContent = "ซิงก์อีกครั้ง";
+      clearTimeout(syncTimeoutId);
+      setSyncUi(
+        `พร้อมใช้ออฟไลน์ ${event.data.done}/${event.data.total} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
+        "ซิงก์อีกครั้ง",
+        false
+      );
     }
   });
 
