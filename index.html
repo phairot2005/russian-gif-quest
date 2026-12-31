@@ -277,7 +277,7 @@
     }
     .actions {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       overflow-anchor: none;
     }
@@ -298,10 +298,6 @@
     .btn-hint { background: rgba(245,158,11,0.2); color: #b45309; border: 1px solid rgba(245,158,11,0.45); }
     body:not(.light) .btn-hint { color: #fde68a; }
     .btn-tts { background: var(--accent); color: #fff; }
-    .btn-mic { background: rgba(56,189,248,0.18); color: #0369a1; border: 1px solid rgba(56,189,248,0.5); }
-    body:not(.light) .btn-mic { color: #bae6fd; }
-    .btn-mic.listening { background: rgba(239,68,68,0.22); color: #b91c1c; border-color: var(--bad); }
-    body:not(.light) .btn-mic.listening { color: #fecaca; }
     .result-box {
       display: none; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
@@ -470,7 +466,6 @@
         <div class="bank" id="bank"></div>
         <div class="actions" id="actionsBar">
           <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียงตัวเอง" title="ฟังเสียงตัวเอง"><span class="btn-icon">🔊</span></button>
-          <button class="btn btn-mic" id="micBtn" onclick="toggleMic()" aria-label="ไมค์พูดตาม" title="ไมค์พูดตาม"><span class="btn-icon">🎙</span></button>
           <button class="btn btn-hint" onclick="useHint()" aria-label="ใบ้ชิปแรก (-5 XP)" title="ใบ้ชิปแรก (-5 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-5</span></button>
           <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon">↺</span></button>
           <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
@@ -662,10 +657,6 @@
   let voicePlayer = null;
   let syncTimeoutId = null;
 
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null;
-  let listening = false;
-
   function stopVoice() {
     if (voicePlayer) {
       voicePlayer.pause();
@@ -838,7 +829,6 @@
     stopVoice();
     clearTimeout(nextTimer);
     clearTimeout(swapTimer);
-    if (listening && rec) rec.stop();
     const nextPos = ((pos % queue.length) + queue.length) % queue.length;
     if (nextPos === (qPos % queue.length)) return;
     qPos = nextPos;
@@ -932,7 +922,6 @@
     stopVoice();
     clearTimeout(nextTimer);
     clearTimeout(swapTimer);
-    if (listening && rec) rec.stop();
     const total = queue.length;
     qPos = (qPos + delta + total) % total;
     renderQ(true, true);
@@ -942,7 +931,6 @@
     closeQuestPicker();
     stopVoice();
     clearTimeout(nextTimer); clearTimeout(swapTimer);
-    if (listening && rec) rec.stop();
     view = "home";
     renderHome();
     syncChrome();
@@ -950,9 +938,6 @@
   }
 
   function stripStress(s) { return s.replace(/́/g, ""); }
-  function normRu(s) {
-    return (s || "").toLowerCase().replace(/ё/g, "е").replace(/[́.,!?…—•-]/g, " ").replace(/\s+/g, " ").trim();
-  }
   function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
 
   function hideResult(smooth = false) {
@@ -1007,37 +992,6 @@
     player.addEventListener("ended", () => { if (voicePlayer === player) voicePlayer = null; });
     player.addEventListener("error", () => { if (voicePlayer === player) voicePlayer = null; });
     player.play().catch(() => { if (voicePlayer === player) voicePlayer = null; });
-  }
-
-  function toggleMic() {
-    const item = QUESTS[queue[qPos % queue.length]];
-    const btn = document.getElementById("micBtn");
-    if (!SpeechRec) {
-      showResult(false, "เครื่องนี้ไม่รองรับไมค์ในเบราว์เซอร์", `เป้า: ${stripStress(item.word)}`);
-      return;
-    }
-    if (listening && rec) { rec.stop(); return; }
-
-    rec = new SpeechRec();
-    rec.lang = "ru-RU";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-
-    rec.onstart = () => { listening = true; btn.classList.add("listening"); btn.setAttribute("aria-label", "กำลังฟัง"); };
-    rec.onresult = (e) => {
-      const heard = e.results[0][0].transcript || "";
-      const targetParts = normRu(item.word).split(" ").filter(Boolean);
-      const heardClean = normRu(heard);
-      const ok = heardClean === normRu(item.word) || targetParts.some(p => p.length >= 4 && heardClean.includes(p));
-      beep(ok);
-      showResult(ok, ok ? `ไมค์ผ่าน: "${heard}"` : `ยังไม่อตรง: "${heard}"`, `เป้า: ${stripStress(item.word)}`);
-    };
-    rec.onerror = () => {
-      beep(false);
-      showResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
-    };
-    rec.onend = () => { listening = false; btn.classList.remove("listening"); btn.setAttribute("aria-label", "ไมค์พูดตาม"); };
-    rec.start();
   }
 
   function renderHud() {
