@@ -249,7 +249,9 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
       display: inline-flex; align-items: center; justify-content: flex-start;
-      white-space: nowrap; line-height: 1.3; text-align: left; box-sizing: border-box;
+      white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+      max-width: calc(100vw - 32px);
+      line-height: 1.3; text-align: left; box-sizing: border-box;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
       will-change: transform, opacity;
     }
@@ -999,8 +1001,9 @@
       return;
     }
 
-    const lockW = Math.ceil(fromRect.width) + 2;
-    const lockH = Math.ceil(fromRect.height);
+    const safeMaxW = Math.max(120, Math.min(trayRect.width - 20, window.innerWidth - 32));
+    const lockW = Math.min(Math.ceil(fromRect.width) + 2, safeMaxW);
+    const minH = Math.ceil(fromRect.height) || 34;
 
     const flyer = document.createElement("div");
     flyer.className = "chip-flyer";
@@ -1009,11 +1012,11 @@
     flyer.style.left = "0px";
     flyer.style.top = "0px";
     flyer.style.width = `${lockW}px`;
-    if (lockH) flyer.style.height = `${lockH}px`;
+    flyer.style.minHeight = `${minH}px`;
     flyer.style.opacity = "0.96";
     document.body.appendChild(flyer);
 
-    const curX = fromRect.left;
+    const curX = Math.max(16, Math.min(fromRect.left, window.innerWidth - lockW - 16));
     const curY = fromRect.top;
     const startTime = performance.now();
     let rafId = 0;
@@ -1035,8 +1038,12 @@
       const toEl = (targetEl && targetEl.isConnected) ? targetEl : curTray;
       const toRect = toEl ? toEl.getBoundingClientRect() : curTrayRect;
 
+      const minX = curTrayRect ? curTrayRect.left + 10 : 16;
+      const maxX = curTrayRect
+        ? Math.max(minX, curTrayRect.right - lockW - 10)
+        : Math.max(16, window.innerWidth - lockW - 16);
       const targetX = toRect
-        ? Math.min(toRect.left, (curTrayRect ? curTrayRect.right - lockW - 10 : toRect.left))
+        ? Math.max(minX, Math.min(toRect.left, maxX))
         : curX;
       const targetY = toRect ? toRect.top : curY;
 
