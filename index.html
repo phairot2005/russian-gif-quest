@@ -1003,14 +1003,36 @@
     const endH = flyer.getBoundingClientRect().height;
     flyer.style.width = `${startW}px`;
 
-    const dx = Math.min(toRect.left, (trayRect ? trayRect.right - endW - 10 : toRect.left)) - fromRect.left;
-    const dy = (toRect.top + (toRect.height - endH) / 2) - fromRect.top;
+    const getTargetDelta = () => {
+      const curTray = document.getElementById("tray");
+      const curTrayRect = curTray ? curTray.getBoundingClientRect() : trayRect;
+      const curToRect = (targetEl && targetEl.isConnected) ? targetEl.getBoundingClientRect() : curTrayRect;
+      if (!curToRect) return null;
+
+      const curMaxW = curTrayRect ? Math.max(120, curTrayRect.width - 20) : (window.innerWidth - 32);
+      const curEndW = Math.min(curToRect.width || startW, curMaxW);
+      const curLeft = Math.min(curToRect.left, (curTrayRect ? curTrayRect.right - curEndW - 10 : curToRect.left));
+      const curTop = curToRect.top + (curToRect.height - endH) / 2;
+
+      return {
+        endW: curEndW,
+        dx: curLeft - fromRect.left,
+        dy: curTop - fromRect.top
+      };
+    };
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        flyer.style.width = `${endW}px`;
+        const delta = getTargetDelta();
+        if (!delta) {
+          flyer.style.opacity = "0";
+          return;
+        }
+        const farScroll = Math.abs(delta.dx) > 420 || Math.abs(delta.dy) > 420;
+        flyer.style.width = `${delta.endW}px`;
         flyer.style.height = `${endH}px`;
-        flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        flyer.style.opacity = farScroll ? "0" : "0.92";
+        flyer.style.transform = `translate3d(${delta.dx}px, ${delta.dy}px, 0)`;
       });
     });
 
