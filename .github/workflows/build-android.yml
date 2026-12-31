@@ -40,10 +40,13 @@ jobs:
       - name: Apply Custom App Icon
         run: |
           if [ -f 1798601160024.png ]; then
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.png
             for dir in android/app/src/main/res/mipmap-*; do
+              case "$dir" in
+                *anydpi*) continue ;;
+              esac
               cp 1798601160024.png "$dir/ic_launcher.png"
               cp 1798601160024.png "$dir/ic_launcher_round.png"
-              cp 1798601160024.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
             done
           fi
 
