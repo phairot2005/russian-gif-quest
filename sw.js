@@ -1,62 +1,32 @@
-const CACHE = "russian-gif-quest-v8";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./1798601160024.png"
+const CACHE_NAME = 'rgq-cache-v9';
+const ASSETS_TO_PREFETCH = [
+  './',
+  './index.html',
+  './manifest.json',
+  './20261231_124214.m4a'
+  // เติมรายชื่อไฟล์ *.gif ที่ใช้จริงต่อท้ายได้เลย
 ];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) =>
-      Promise.allSettled(ASSETS.map((url) => c.add(url)))
-    )
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((ks) =>
-      Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET" || req.headers.has("range")) return;
-  const isHtml = req.mode === "navigate" || req.destination === "document";
-
-  if (isHtml) {
-    e.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SYNC_OFFLINE_PACK') {
+    event.waitUntil((async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      const cache = await caches.open(CACHE_NAME);
+      let done = 0;
+      for (const url of ASSETS_TO_PREFETCH) {
+        try {
+          const res = await fetch(url, { cache: 'reload' });
+          if (res.ok) {
+            await cache.put(url, res);
+            done += 1;
           }
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
-    );
-    return;
+        } catch (_) {
+          // ข้ามไฟล์ที่หลุดเพื่อไม่ให้พังทั้งชุด
+        }
+      }
+      const clients = await self.clients.matchAll();
+      clients.forEach((c) => c.postMessage({ type: 'SYNC_DONE', done, total: ASSETS_TO_PREFETCH.length }));
+    })());
   }
-
-  e.respondWith(
-    caches.match(req).then(
-      (cached) =>
-        cached ||
-        fetch(req)
-          .then((res) => {
-            if (res && res.ok && res.status === 200) {
-              const copy = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, copy));
-            }
-            return res;
-          })
-          .catch(() => Response.error())
-    )
-  );
 });
