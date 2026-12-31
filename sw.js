@@ -1,4 +1,4 @@
-const CACHE = "russian-gif-quest-v7";
+const CACHE = "russian-gif-quest-v8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,7 +26,7 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("range")) return;
   const isHtml = req.mode === "navigate" || req.destination === "document";
 
   if (isHtml) {
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
         cached ||
         fetch(req)
           .then((res) => {
-            if (res && res.ok) {
+            if (res && res.ok && res.status === 200) {
               const copy = res.clone();
               caches.open(CACHE).then((c) => c.put(req, copy));
             }
