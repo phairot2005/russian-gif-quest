@@ -1336,13 +1336,23 @@
     }
   }
 
-  async function probeExistingUrls(urls) {
+  async function probeExistingUrls(urls, batchSize = 4) {
     const existing = [];
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { method: "HEAD", cache: "no-store" });
-        if (res.ok) existing.push(url);
-      } catch (_) {}
+    for (let i = 0; i < urls.length; i += batchSize) {
+      const chunk = urls.slice(i, i + batchSize);
+      const results = await Promise.all(
+        chunk.map(async (url) => {
+          try {
+            const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+            return res.ok ? url : null;
+          } catch (_) {
+            return null;
+          }
+        })
+      );
+      results.forEach((u) => {
+        if (u) existing.push(u);
+      });
     }
     return existing;
   }
