@@ -249,10 +249,10 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
       white-space: normal; overflow-wrap: anywhere; word-break: break-word;
-      line-height: 1.3; text-align: left;
+      line-height: 1.3; text-align: left; box-sizing: border-box;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
-      will-change: transform;
-      transition: transform 250ms var(--duo-ease);
+      will-change: transform, width, height, opacity;
+      transition: transform 250ms var(--duo-ease), width 250ms var(--duo-ease), height 250ms var(--duo-ease), opacity 250ms var(--duo-ease);
     }
     .actions {
       display: grid;
@@ -971,35 +971,54 @@
     }).join("");
   }
 
-  function flyChip(fromRect, toRect, label, onDone) {
+  function flyChip(fromRect, targetEl, label, onDone) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       if (onDone) onDone();
       return;
     }
+    const tray = document.getElementById("tray");
+    const trayRect = tray ? tray.getBoundingClientRect() : null;
+    const toRect = targetEl ? targetEl.getBoundingClientRect() : trayRect;
+    if (!toRect) {
+      if (onDone) onDone();
+      return;
+    }
+
+    const maxW = trayRect ? Math.max(120, trayRect.width - 20) : (window.innerWidth - 32);
+    const startW = Math.min(fromRect.width || maxW, maxW);
+    const endW = Math.min(toRect.width || startW, maxW);
+
     const flyer = document.createElement("div");
     flyer.className = "chip-flyer";
     flyer.textContent = label;
     flyer.style.left = `${fromRect.left}px`;
     flyer.style.top = `${fromRect.top}px`;
-    flyer.style.width = `${fromRect.width}px`;
-    flyer.style.height = `${fromRect.height}px`;
+    flyer.style.width = `${startW}px`;
+    flyer.style.minHeight = `${fromRect.height}px`;
     flyer.style.transform = "translate3d(0, 0, 0)";
     document.body.appendChild(flyer);
 
-    const flyerRect = flyer.getBoundingClientRect();
-    const dx = toRect.left - flyerRect.left;
-    const dy = toRect.top + (toRect.height - flyerRect.height) / 2 - flyerRect.top;
+    // วัดความสูงจริงของ flyer หลังล็อกความกว้างปลายทาง เพื่อให้ไม่ค้างหรือเกยขอบถาด
+    flyer.style.width = `${endW}px`;
+    const endH = flyer.getBoundingClientRect().height;
+    flyer.style.width = `${startW}px`;
+
+    const dx = Math.min(toRect.left, (trayRect ? trayRect.right - endW - 10 : toRect.left)) - fromRect.left;
+    const dy = (toRect.top + (toRect.height - endH) / 2) - fromRect.top;
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
+        flyer.style.width = `${endW}px`;
+        flyer.style.height = `${endH}px`;
         flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
       });
     });
 
-    setTimeout(() => {
+    const t = setTimeout(() => {
       flyer.remove();
       if (onDone) onDone();
     }, FLY_MS);
+    clearTimers.push(t);
   }
 
   function addPick(i, w) {
@@ -1013,12 +1032,13 @@
     smoothLayoutUpdate(drawTrayAndBank);
 
     const targetEl = document.querySelector(`.tray .chip[data-tray-pos="${trayPos}"]`);
-    const toRect = targetEl ? targetEl.getBoundingClientRect() : null;
 
-    if (fromRect && toRect) {
-      flyChip(fromRect, toRect, w, () => {
-        flyingTrayPos = -1;
-        drawTrayAndBank();
+    if (fromRect && targetEl) {
+      requestAnimationFrame(() => {
+        flyChip(fromRect, targetEl, `${w} ✕`, () => {
+          flyingTrayPos = -1;
+          drawTrayAndBank();
+        });
       });
     } else {
       flyingTrayPos = -1;
