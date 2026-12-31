@@ -367,6 +367,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       touch-action: pan-y;
+      will-change: transform;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
@@ -662,6 +663,7 @@
   let homeScrollY = 0;
   let pickerScrollY = 0;
   let pickerCloseTimer = null;
+  let pickerElasticCleanup = null;
   let voicePlayer = null;
   let syncTimeoutId = null;
 
@@ -784,6 +786,71 @@
     if (activeEl) activeEl.scrollIntoView({ block: "center", behavior });
   }
 
+  function bindPickerElasticScroll() {
+    const list = document.getElementById("pickerList");
+    if (!list) return;
+    if (pickerElasticCleanup) pickerElasticCleanup();
+
+    let startY = 0;
+    let edge = 0;
+    let active = false;
+
+    const setPull = (y, animate) => {
+      list.style.transition = animate ? "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+      list.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
+    };
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      edge = 0;
+      active = false;
+      setPull(0, false);
+    };
+
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1) return;
+      const y = e.touches[0].clientY;
+      const dy = y - startY;
+      const atTop = list.scrollTop <= 0;
+      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+
+      if (!active) {
+        if (atTop && dy > 8) { edge = 1; active = true; startY = y; }
+        else if (atBottom && dy < -8) { edge = -1; active = true; startY = y; }
+        return;
+      }
+
+      const delta = y - startY;
+      if ((edge === 1 && delta <= 0) || (edge === -1 && delta >= 0)) {
+        setPull(0, false);
+        return;
+      }
+      const mag = Math.min(32, Math.abs(delta) * 0.32);
+      setPull(edge * mag, false);
+    };
+
+    const onTouchEnd = () => {
+      if (!active) return;
+      active = false;
+      edge = 0;
+      setPull(0, true);
+    };
+
+    list.addEventListener("touchstart", onTouchStart, { passive: true });
+    list.addEventListener("touchmove", onTouchMove, { passive: true });
+    list.addEventListener("touchend", onTouchEnd, { passive: true });
+    list.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    pickerElasticCleanup = () => {
+      list.removeEventListener("touchstart", onTouchStart);
+      list.removeEventListener("touchmove", onTouchMove);
+      list.removeEventListener("touchend", onTouchEnd);
+      list.removeEventListener("touchcancel", onTouchEnd);
+      setPull(0, false);
+    };
+  }
+
   function openQuestPicker() {
     if (view !== "play" || !queue.length) return;
     clearTimeout(pickerCloseTimer);
@@ -815,6 +882,7 @@
     picker.classList.remove("hidden");
     list.scrollTop = 0;
     scrollPickerToCurrent("instant");
+    bindPickerElasticScroll();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => picker.classList.add("is-open"));
     });
@@ -826,6 +894,10 @@
     clearTimeout(pickerCloseTimer);
     picker.classList.remove("is-open");
     pickerCloseTimer = setTimeout(() => {
+      if (pickerElasticCleanup) {
+        pickerElasticCleanup();
+        pickerElasticCleanup = null;
+      }
       picker.classList.add("hidden");
       unlockBodyScroll();
     }, 240);
