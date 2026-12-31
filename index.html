@@ -369,7 +369,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       touch-action: pan-y;
-      transform-origin: 50% 0%;
+      transform-origin: 50% 50%;
       will-change: transform;
     }
     .picker-item {
@@ -797,14 +797,38 @@
     let startY = 0;
     let edge = 0;
     let active = false;
-    let currentScale = 1;
+    let pendingScale = 1;
+    let appliedScale = 1;
+    let rafId = 0;
+    let resetTimer = 0;
 
-    const setStretch = (scale, origin, animate) => {
-      if (currentScale === scale && !animate) return;
-      currentScale = scale;
-      if (origin) list.style.transformOrigin = origin;
-      list.style.transition = animate ? "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-      list.style.transform = scale === 1 ? "" : `scaleY(${scale})`;
+    list.style.transformOrigin = "50% 50%";
+
+    const flushScale = () => {
+      rafId = 0;
+      if (appliedScale === pendingScale) return;
+      appliedScale = pendingScale;
+      list.style.transform = appliedScale === 1 ? "" : `scaleY(${appliedScale})`;
+    };
+
+    const scheduleScale = (scale, animate) => {
+      clearTimeout(resetTimer);
+      pendingScale = scale;
+      if (animate) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        list.style.transition = "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)";
+        appliedScale = scale;
+        list.style.transform = scale === 1 ? "" : `scaleY(${scale})`;
+        resetTimer = setTimeout(() => {
+          if (appliedScale === 1) list.style.transition = "";
+        }, 260);
+        return;
+      }
+      list.style.transition = "none";
+      if (!rafId) rafId = requestAnimationFrame(flushScale);
     };
 
     const onTouchStart = (e) => {
@@ -812,7 +836,7 @@
       startY = e.touches[0].clientY;
       edge = 0;
       active = false;
-      setStretch(1, null, false);
+      scheduleScale(1, false);
     };
 
     const onTouchMove = (e) => {
@@ -823,11 +847,11 @@
       const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
 
       if (!active) {
-        if (atTop && dy > 6) {
+        if (atTop && dy > 8) {
           edge = 1;
           active = true;
           startY = y;
-        } else if (atBottom && dy < -6) {
+        } else if (atBottom && dy < -8) {
           edge = -1;
           active = true;
           startY = y;
@@ -839,19 +863,19 @@
       if ((edge === 1 && delta <= 0) || (edge === -1 && delta >= 0)) {
         active = false;
         edge = 0;
-        setStretch(1, null, false);
+        scheduleScale(1, false);
         return;
       }
 
-      const stretch = 1 + Math.min(0.045, Math.abs(delta) / 2600);
-      setStretch(stretch, edge === 1 ? "50% 0%" : "50% 100%", false);
+      const stretch = 1 + Math.min(0.025, Math.abs(delta) / 5200);
+      scheduleScale(stretch, false);
     };
 
     const onTouchEnd = () => {
-      if (!active && currentScale === 1) return;
+      if (!active && appliedScale === 1 && pendingScale === 1) return;
       active = false;
       edge = 0;
-      setStretch(1, null, true);
+      scheduleScale(1, true);
     };
 
     list.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -860,11 +884,16 @@
     list.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     pickerElasticCleanup = () => {
+      clearTimeout(resetTimer);
+      if (rafId) cancelAnimationFrame(rafId);
       list.removeEventListener("touchstart", onTouchStart);
       list.removeEventListener("touchmove", onTouchMove);
       list.removeEventListener("touchend", onTouchEnd);
       list.removeEventListener("touchcancel", onTouchEnd);
-      setStretch(1, null, false);
+      list.style.transition = "";
+      list.style.transform = "";
+      appliedScale = 1;
+      pendingScale = 1;
     };
   }
 
