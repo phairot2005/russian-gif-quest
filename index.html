@@ -342,6 +342,7 @@
       opacity: 1;
     }
     .picker-head {
+      position: relative; z-index: 2; background: var(--card);
       padding: 12px 14px; border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
@@ -357,8 +358,11 @@
       border-color: var(--accent-2); color: var(--accent-2);
       background: rgba(56, 189, 248, 0.12);
     }
+    .picker-list-viewport {
+      flex: 1; min-height: 0; overflow: hidden; position: relative;
+    }
     .picker-list {
-      padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      height: 100%; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: auto;
       touch-action: pan-y;
@@ -492,7 +496,9 @@
           <button class="picker-btn" onclick="closeQuestPicker()">ปิด</button>
         </div>
       </div>
-      <div class="picker-list" id="pickerList"></div>
+      <div class="picker-list-viewport">
+        <div class="picker-list" id="pickerList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -822,7 +828,7 @@
         return;
       }
       const sign = edge === -1 ? 1 : -1;
-      const mag = Math.min(48, Math.abs(delta) * 0.38);
+      const mag = Math.min(32, Math.abs(delta) * 0.32);
       pullY = sign * mag;
       setPull(pullY, false);
     };
