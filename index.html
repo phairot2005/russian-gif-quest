@@ -208,13 +208,25 @@
       margin-bottom: 8px; min-width: 0; max-width: 100%;
     }
     .ru-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+    .ru-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .nav-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      width: 34px; height: 34px; border-radius: 10px;
+      font-weight: 900; font-size: 1rem; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease);
+    }
+    .nav-btn:hover { border-color: var(--accent-2); }
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn:disabled { opacity: 0.35; pointer-events: none; }
     .cat-tag {
       font-size: 0.72rem; font-weight: 800; color: var(--accent);
       background: rgba(124,92,255,0.16); border: 1px solid rgba(124,92,255,0.42);
       padding: 3px 8px; border-radius: 99px;
     }
     .ru-word { font-size: 1.2rem; font-weight: 900; color: var(--accent-2); overflow-wrap: anywhere; }
-    .ru-read { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .ru-read { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; width: 100%; }
     .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; overflow-wrap: anywhere; word-break: break-word; }
     .sub-hint { color: #d97706; font-size: 0.82rem; margin-bottom: 10px; min-height: 18px; overflow-wrap: anywhere; word-break: break-word; }
     body:not(.light) .sub-hint { color: #fde68a; }
@@ -357,6 +369,10 @@
           <div class="ru-meta">
             <span class="cat-tag" id="catTag">1. ทักทาย &amp; ร่ำลา</span>
             <div class="ru-word" id="ruWord">Приве́т!</div>
+          </div>
+          <div class="ru-nav">
+            <button class="nav-btn" id="prevBtn" onclick="stepQuest(-1)" aria-label="ด่านก่อนหน้า" title="ด่านก่อนหน้า">←</button>
+            <button class="nav-btn" id="nextBtn" onclick="stepQuest(1)" aria-label="ด่านถัดไป" title="ด่านถัดไป">→</button>
           </div>
           <div class="ru-read" id="ruRead">ปรี-เวียต</div>
         </div>
@@ -721,6 +737,16 @@
     switchViewZoom("play", "in");
   }
 
+  function stepQuest(delta) {
+    if (!queue.length) return;
+    clearTimeout(nextTimer);
+    clearTimeout(swapTimer);
+    if (listening && rec) rec.stop();
+    const total = queue.length;
+    qPos = (qPos + delta + total) % total;
+    renderQ(true, true);
+  }
+
   function goHome() {
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
@@ -867,6 +893,12 @@
     document.getElementById("missVal").textContent = `${state.misses.length}`;
     document.getElementById("sfxBtn").textContent = state.sfx ? "SFX ON" : "SFX OFF";
     document.getElementById("barFill").style.width = `${Math.round(((qPos % total) / total) * 100)}%`;
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const singleItem = queue.length <= 1;
+    if (prevBtn) prevBtn.disabled = singleItem;
+    if (nextBtn) nextBtn.disabled = singleItem;
   }
 
   function paintQuestionContent() {
