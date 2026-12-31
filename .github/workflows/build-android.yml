@@ -26,6 +26,12 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
 
+      - name: Stage Web Assets in www
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          cp -r *.gif *.png *.m4a www/ 2>/dev/null || true
+
       - name: Add Android & Sync
         run: |
           npx cap add android
