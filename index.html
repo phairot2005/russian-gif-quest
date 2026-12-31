@@ -327,10 +327,10 @@
       pointer-events: auto;
     }
     .picker-sheet {
-      width: 100%; max-width: 680px; max-height: 76dvh;
+      width: 100%; max-width: 680px; height: 76dvh; max-height: 76dvh;
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
       display: flex; flex-direction: column; overflow: hidden;
-      touch-action: pan-y;
+      touch-action: none;
       overscroll-behavior: contain;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
       transform: translateY(20px);
@@ -362,11 +362,11 @@
       flex: 1; min-height: 0; overflow: hidden; position: relative;
     }
     .picker-list {
-      height: 100%; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      height: 100%; max-height: 100%; padding: 10px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior: auto;
+      overscroll-behavior-y: contain;
       touch-action: pan-y;
-      will-change: transform;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
@@ -662,7 +662,6 @@
   let homeScrollY = 0;
   let pickerScrollY = 0;
   let pickerCloseTimer = null;
-  let pickerElasticCleanup = null;
   let voicePlayer = null;
   let syncTimeoutId = null;
 
@@ -785,75 +784,6 @@
     if (activeEl) activeEl.scrollIntoView({ block: "center", behavior });
   }
 
-  function bindPickerElasticScroll() {
-    const list = document.getElementById("pickerList");
-    if (!list) return;
-    if (pickerElasticCleanup) pickerElasticCleanup();
-
-    let startY = 0;
-    let pullY = 0;
-    let dragging = false;
-    let edge = 0;
-
-    const setPull = (y, animate) => {
-      list.style.transition = animate ? "transform 340ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-      list.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
-    };
-
-    const onTouchStart = (e) => {
-      if (e.touches.length !== 1) return;
-      startY = e.touches[0].clientY;
-      pullY = 0;
-      edge = 0;
-      dragging = false;
-      setPull(0, false);
-    };
-
-    const onTouchMove = (e) => {
-      if (e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - startY;
-      const atTop = list.scrollTop <= 0;
-      const atBottom = Math.ceil(list.scrollTop + list.clientHeight) >= list.scrollHeight;
-
-      if (!dragging) {
-        if (atTop && dy > 4) { edge = -1; dragging = true; startY = e.touches[0].clientY; }
-        else if (atBottom && dy < -4) { edge = 1; dragging = true; startY = e.touches[0].clientY; }
-      }
-
-      if (!dragging) return;
-      const delta = e.touches[0].clientY - startY;
-      if ((edge === -1 && delta < 0) || (edge === 1 && delta > 0)) {
-        pullY = 0;
-        setPull(0, false);
-        return;
-      }
-      const sign = edge === -1 ? 1 : -1;
-      const mag = Math.min(32, Math.abs(delta) * 0.32);
-      pullY = sign * mag;
-      setPull(pullY, false);
-    };
-
-    const onTouchEnd = () => {
-      if (!dragging) return;
-      dragging = false;
-      pullY = 0;
-      setPull(0, true);
-    };
-
-    list.addEventListener("touchstart", onTouchStart, { passive: true });
-    list.addEventListener("touchmove", onTouchMove, { passive: true });
-    list.addEventListener("touchend", onTouchEnd, { passive: true });
-    list.addEventListener("touchcancel", onTouchEnd, { passive: true });
-
-    pickerElasticCleanup = () => {
-      list.removeEventListener("touchstart", onTouchStart);
-      list.removeEventListener("touchmove", onTouchMove);
-      list.removeEventListener("touchend", onTouchEnd);
-      list.removeEventListener("touchcancel", onTouchEnd);
-      setPull(0, false);
-    };
-  }
-
   function openQuestPicker() {
     if (view !== "play" || !queue.length) return;
     clearTimeout(pickerCloseTimer);
@@ -885,7 +815,6 @@
     picker.classList.remove("hidden");
     list.scrollTop = 0;
     scrollPickerToCurrent("instant");
-    bindPickerElasticScroll();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => picker.classList.add("is-open"));
     });
@@ -897,10 +826,6 @@
     clearTimeout(pickerCloseTimer);
     picker.classList.remove("is-open");
     pickerCloseTimer = setTimeout(() => {
-      if (pickerElasticCleanup) {
-        pickerElasticCleanup();
-        pickerElasticCleanup = null;
-      }
       picker.classList.add("hidden");
       unlockBodyScroll();
     }, 240);
