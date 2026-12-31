@@ -73,6 +73,23 @@
     }
     .hero-title { font-weight: 900; font-size: 1.05rem; margin-bottom: 4px; }
     .hero-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+    .sync-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 11px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sync-info { flex: 1; min-width: 180px; }
+    .sync-title { font-weight: 800; font-size: 0.88rem; }
+    .sync-status { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .sync-btn {
+      background: var(--accent-2); color: #082f49; border: none;
+      border-radius: 11px; padding: 8px 13px; font-weight: 900; font-size: 0.82rem;
+      cursor: pointer; white-space: nowrap;
+      transition: transform var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease);
+    }
+    .sync-btn:active { transform: scale(0.96); }
+    .sync-btn:disabled { opacity: 0.6; pointer-events: none; }
     .cat-list { display: flex; flex-direction: column; gap: 9px; }
     .cat-card {
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
@@ -408,6 +425,13 @@
       <div class="hero-card">
         <div class="hero-title">เลือกหมวดฝึกบริบท &amp; GIF</div>
         <div class="hero-sub">เลือกหมวดเพื่อฝึกแยกบริบทและอารมณ์จากภาพ GIF — เล่นทีละหมวดหรือกดรวมทั้งหมดได้ตามจังหวะ</div>
+      </div>
+      <div class="sync-card">
+        <div class="sync-info">
+          <div class="sync-title">อัปเดตข้อมูล &amp; โหลดออฟไลน์</div>
+          <div class="sync-status" id="syncStatus">กดตอนมีเน็ตเพื่อล้างแคชเก่าและดึง GIF + เสียงครบชุด</div>
+        </div>
+        <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เลย</button>
       </div>
       <div class="cat-list" id="catList"></div>
     </section>
@@ -1317,6 +1341,46 @@
       saveState(); renderHud(); bumpBox("missBox");
     }
   }
+
+  async function syncOfflinePack() {
+    const btn = document.getElementById("syncOfflineBtn");
+    const statusEl = document.getElementById("syncStatus");
+    if (!("serviceWorker" in navigator)) {
+      statusEl.textContent = "เครื่องนี้ไม่รองรับ Service Worker";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "กำลังซิงก์...";
+    statusEl.textContent = "กำลังล้างแคชเก่าและดึงไฟล์ชุดใหม่...";
+
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (!reg.active) throw new Error("SW not active");
+      const mediaUrls = [];
+      QUESTS.forEach((q) => {
+        if (q.gif) mediaUrls.push(q.gif);
+        if (q.audio) mediaUrls.push(q.audio);
+      });
+      reg.active.postMessage({
+        type: "SYNC_OFFLINE_PACK",
+        urls: Array.from(new Set(["./", "./index.html", "./manifest.json", ...mediaUrls]))
+      });
+    } catch (_) {
+      statusEl.textContent = "ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชแอปอีกครั้ง";
+      btn.disabled = false;
+      btn.textContent = "ซิงก์เลย";
+    }
+  }
+
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data?.type === "SYNC_DONE") {
+      const btn = document.getElementById("syncOfflineBtn");
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = `พร้อมใช้ออฟไลน์ ${event.data.done}/${event.data.total} รายการ`;
+      btn.disabled = false;
+      btn.textContent = "ซิงก์อีกครั้ง";
+    }
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeQuestPicker();
