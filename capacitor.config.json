@@ -1,0 +1,8 @@
+{
+  "appId": "com.phairot2005.russiangifquest",
+  "appName": "Russian GIF Quest",
+  "webDir": ".",
+  "android": {
+    "allowMixedContent": false
+  }
+}
