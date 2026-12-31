@@ -1027,7 +1027,8 @@
       const toRect = toEl ? toEl.getBoundingClientRect() : curTrayRect;
 
       const targetMaxW = curTrayRect ? Math.max(120, curTrayRect.width - 20) : maxW;
-      const targetW = Math.min((toRect && toRect.width) || startW, targetMaxW);
+      const baseW = Math.min(fromRect.width || targetMaxW, targetMaxW);
+      const targetW = Math.min((toRect && toRect.width) || baseW, baseW, targetMaxW);
       const targetX = toRect
         ? Math.min(toRect.left, (curTrayRect ? curTrayRect.right - targetW - 10 : toRect.left))
         : curX;
@@ -1058,10 +1059,11 @@
   }
 
   function addPick(i, w) {
-    if (picked.some(p => p.i === i)) return;
+    if (picked.some(p => p.i === i) || flyingBankSet.has(i)) return;
     const sourceEl = document.querySelector(`.bank .chip[data-bank-idx="${i}"]`);
     const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
 
+    flyingBankSet.add(i);
     picked.push({ i, w });
     const trayPos = picked.length - 1;
     flyingTrayPos = trayPos;
@@ -1072,11 +1074,13 @@
     if (fromRect && targetEl) {
       requestAnimationFrame(() => {
         flyChip(fromRect, targetEl, w, () => {
+          flyingBankSet.delete(i);
           flyingTrayPos = -1;
           drawTrayAndBank();
         });
       });
     } else {
+      flyingBankSet.delete(i);
       flyingTrayPos = -1;
       drawTrayAndBank();
     }
