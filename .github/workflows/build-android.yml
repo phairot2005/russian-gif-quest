@@ -56,7 +56,9 @@ jobs:
             }
           }
           EOF
-          npx cap copy android
+          npx cap sync android
+          mkdir -p android/app/src/main/assets
+          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
 
       - name: Fix Duplicate Adaptive Icon Resources
         run: |
