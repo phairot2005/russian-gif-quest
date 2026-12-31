@@ -26,7 +26,7 @@
       -webkit-user-select: none;
       user-select: none;
     }
-    .ru-word, .mascot-ans {
+    .ru-word, .result-ans {
       -webkit-user-select: text;
       user-select: text;
     }
@@ -143,11 +143,6 @@
       animation: pullIn var(--flow-ms) var(--duo-ease) both;
       z-index: 2;
     }
-    .view-panel.anim-out-zoom {
-      animation: zoomOut 120ms var(--duo-ease) both;
-      pointer-events: none;
-      z-index: 1;
-    }
     @keyframes zoomIn {
       from { opacity: 0; transform: scale(0.97); }
       to   { opacity: 1; transform: scale(1); }
@@ -159,10 +154,6 @@
     @keyframes pullIn {
       from { opacity: 0; transform: scale(1.015); }
       to   { opacity: 1; transform: scale(1); }
-    }
-    @keyframes zoomOut {
-      from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(0.97); }
     }
     .hidden { display: none !important; }
     .bar-wrap {
@@ -195,20 +186,13 @@
       display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
     }
     .gif-box.broken .gif-fallback { display: block; }
-    .toolbar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
-    .toggles, .vibe-switch { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .toolbar { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
+    .toggles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .toggles label {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
       transition: border-color var(--flow-ms) var(--steady-ease);
     }
-    .vibe-btn {
-      background: var(--bg); color: var(--muted); border: 1px solid var(--line);
-      padding: 6px 10px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.78rem;
-      transition: background var(--flow-ms) var(--steady-ease), color var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
-    }
-    .vibe-btn:active { transform: scale(0.96); }
-    .vibe-btn.active { background: var(--card-2); color: var(--text); border-color: var(--accent-2); }
     .ru-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
@@ -301,26 +285,19 @@
     body:not(.light) .btn-mic { color: #bae6fd; }
     .btn-mic.listening { background: rgba(239,68,68,0.22); color: #b91c1c; border-color: var(--bad); }
     body:not(.light) .btn-mic.listening { color: #fecaca; }
-    .mascot {
-      display: none; align-items: center; gap: 12px; background: var(--card);
+    .result-box {
+      display: none; background: var(--card);
       border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
       opacity: 0; transform: scale(0.97); overflow-anchor: none;
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
-    .mascot.show { display: flex; opacity: 1; transform: scale(1); }
-    .mascot.is-hiding { opacity: 0; transform: scale(0.97); pointer-events: none; }
-    .mascot.roast { border-color: var(--bad); }
-    .mascot.smug { border-color: var(--ok); }
-    .mascot.chill { border-color: var(--accent-2); }
-    .mascot-tag {
-      display: inline-block; font-size: 0.7rem; font-weight: 800;
-      padding: 2px 8px; border-radius: 99px; margin-bottom: 4px;
-      background: var(--bg); color: var(--accent-2); border: 1px solid var(--line);
-    }
-    .mascot-msg { font-weight: 700; font-size: 0.92rem; line-height: 1.38; }
-    .mascot-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
+    .result-box.show { display: block; opacity: 1; transform: scale(1); }
+    .result-box.is-hiding { opacity: 0; transform: scale(0.97); pointer-events: none; }
+    .result-box.ok { border-color: var(--ok); }
+    .result-box.bad { border-color: var(--bad); }
+    .result-msg { font-weight: 800; font-size: 0.94rem; line-height: 1.38; }
+    .result-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
 
-    /* Bottom sheet picker with soft backdrop fade and delayed sheet rise */
     .picker-backdrop {
       position: fixed; inset: 0; z-index: 10000;
       background: rgba(2, 6, 23, 0.62);
@@ -449,11 +426,6 @@
             <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
             <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
           </div>
-          <div class="vibe-switch" role="group" aria-label="โหมดมาสคอต">
-            <button class="vibe-btn" data-vibe="roast" onclick="setVibe('roast')">กวนตีน</button>
-            <button class="vibe-btn" data-vibe="chill" onclick="setVibe('chill')">โค้ช</button>
-            <button class="vibe-btn" data-vibe="mute" onclick="setVibe('mute')">เงียบ</button>
-          </div>
         </div>
 
         <div class="ru-head">
@@ -473,7 +445,7 @@
         <div class="tray" id="tray"></div>
         <div class="bank" id="bank"></div>
         <div class="actions" id="actionsBar">
-          <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียง" title="ฟังเสียง"><span class="btn-icon">🔊</span></button>
+          <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียงตัวเอง" title="ฟังเสียงตัวเอง"><span class="btn-icon">🔊</span></button>
           <button class="btn btn-mic" id="micBtn" onclick="toggleMic()" aria-label="ไมค์พูดตาม" title="ไมค์พูดตาม"><span class="btn-icon">🎙</span></button>
           <button class="btn btn-hint" onclick="useHint()" aria-label="ใบ้ชิปแรก (-5 XP)" title="ใบ้ชิปแรก (-5 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-5</span></button>
           <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon">↺</span></button>
@@ -481,18 +453,9 @@
         </div>
       </div>
 
-      <div class="mascot" id="mascotBox">
-        <svg id="mascotSvg" width="54" height="54" viewBox="0 0 80 80">
-          <circle id="ring" cx="40" cy="40" r="35" fill="#1b2542" stroke="#38bdf8" stroke-width="3"/>
-          <circle cx="28" cy="35" r="4.5" fill="#f8fafc"/><circle cx="52" cy="35" r="4.5" fill="#f8fafc"/>
-          <path id="brow" d="M20 25 L35 29 M60 25 L45 29" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/>
-          <path id="mouth" d="M27 54 Q40 49 53 54" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <div class="mascot-tag" id="mascotTag">โหมดโค้ช</div>
-          <div class="mascot-msg" id="mascotMsg"></div>
-          <div class="mascot-ans" id="mascotAns"></div>
-        </div>
+      <div class="result-box" id="resultBox">
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-ans" id="resultAns"></div>
       </div>
     </section>
   </div>
@@ -537,7 +500,7 @@
 
   const QUESTS = [
     {
-      id: "G1", cat: "greeting", gif: "./1798614156094.gif",
+      id: "G1", cat: "greeting", gif: "./1798614156094.gif", audio: "./audio/G1.mp3",
       word: "Приве́т!", read: "ปรี-เวียต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "ดูท่าโบกมือในสวนแล้วเลือกให้ตรงบริบท ระวังตัวหลอกสายทางการ",
@@ -545,7 +508,7 @@
       bank: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์", "สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / คนแปลกหน้า", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G2", cat: "reaction", gif: "./1798615979232.gif",
+      id: "G2", cat: "reaction", gif: "./1798615979232.gif", audio: "./audio/G2.mp3",
       word: "Как дела́?", read: "กัค เด-ลา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "จังหวะถามไถ่ว่าสบายดีไหมบนม้านั่งในสวน — ใช้กับเพื่อนหรือคนคุ้นเคย",
@@ -553,7 +516,7 @@
       bank: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ", "คุณชื่ออะไร / ฉันชื่อ...", "ใช้กับคนแปลกหน้า / ตำรวจ", "ขอโทษนะ / ไม่เป็นไร", "ราคาเท่าไหร่ / แพงมาก", "ช่วยด้วย / รีบมา", "ราตรีสวัสดิ์ / ฝันดี"]
     },
     {
-      id: "G3", cat: "reaction", gif: "./1798616462041.gif",
+      id: "G3", cat: "reaction", gif: "./1798616462041.gif", audio: "./audio/G3.mp3",
       word: "Отли́чно!", read: "อัต-ลีช-นา",
       hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คำตอบรับแบบสดใสว่าเยี่ยมมาก — ใช้ตอบเพื่อนหรือคนคุ้นเคยได้ลื่น แต่ถ้าเป็นรายงานทางการมักใช้คำเต็มรูปกว่า",
@@ -561,7 +524,7 @@
       bank: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G4", cat: "reaction", gif: "./1798617615677.gif",
+      id: "G4", cat: "reaction", gif: "./1798617615677.gif", audio: "./audio/G4.mp3",
       word: "Хорошо́!", read: "คะ-รอ-โช",
       hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คำตอบรับว่าโอเค/ดีนะ — นุ่มและกลางกว่า Отли́чно! ใช้ได้ทั้งตอบเพื่อนและบทสนทนาทั่วไป",
@@ -569,7 +532,7 @@
       bank: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G5", cat: "greeting", gif: "./1798644986911.gif",
+      id: "G5", cat: "greeting", gif: "./1798644986911.gif", audio: "./audio/G5.mp3",
       word: "Здра́вствуйте!", read: "ซดราฟ-สต์วุย-เตีย",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ทักทายอาจารย์หรือผู้ใหญ่หน้าห้องเรียน — สุภาพและเป็นทางการมาก",
@@ -577,7 +540,7 @@
       bank: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)", "สวัสดี (กันเองมาก)", "ใช้กับเพื่อนรุ่นเดียวกัน", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G6", cat: "greeting", gif: "./1798617323424.gif",
+      id: "G6", cat: "greeting", gif: "./1798617323424.gif", audio: "./audio/G6.mp3",
       word: "Пока́!", read: "ปา-กา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
       note: "โบกมือลาเพื่อนในสวนช่วงเย็น — กันเองมาก ไม่เหมาะกับผู้ใหญ่หรืออาจารย์",
@@ -585,7 +548,7 @@
       bank: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย", "ลาก่อน (สุภาพมาก)", "ใช้ในที่ประชุมทางการ", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G7", cat: "greeting", gif: "./1798643975253.gif",
+      id: "G7", cat: "greeting", gif: "./1798643975253.gif", audio: "./audio/G7.mp3",
       word: "До свида́ния!", read: "ดอ สวี-ดา-นียา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ร่ำลาอาจารย์ ผู้ใหญ่ หรือเจ้าหน้าที่หลังจบธุระ — สุภาพและเป็นทางการกว่า Пока́!",
@@ -593,7 +556,7 @@
       bank: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท", "บ๊ายบาย (กันเองมาก)", "ใช้กับเพื่อนสนิทในกลุ่มแชท", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G8", cat: "polite", gif: "./1798645914416.gif",
+      id: "G8", cat: "polite", gif: "./1798645914416.gif", audio: "./audio/G8.mp3",
       word: "Извини́те!", read: "อิซ-วี-นี-เตีย",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
       note: "ใช้ขอโทษหรือขอทางคนแปลกหน้า ผู้ใหญ่ และเรียกพนักงาน — สุภาพและปลอดภัยสุดในชีวิตจริง",
@@ -601,7 +564,7 @@
       bank: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้", "ขอโทษนะ (กันเองมาก)", "ใช้ด่าหรือไล่คนออกจากทาง", "ขอบคุณมาก (ทางการ)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G9", cat: "polite", gif: "./1798608769550.gif",
+      id: "G9", cat: "polite", gif: "./1798608769550.gif", audio: "./audio/G9.mp3",
       word: "Спаси́бо!", read: "สปา-ซี-บา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ขอบคุณแบบมาตรฐานในชีวิตประจำวัน — ใช้ได้ทั้งกับเพื่อน คนรู้จัก และผู้ใหญ่ทั่วไป",
@@ -609,7 +572,7 @@
       bank: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G10", cat: "polite", gif: "./1798609487702.gif",
+      id: "G10", cat: "polite", gif: "./1798609487702.gif", audio: "./audio/G10.mp3",
       word: "Пожа́луйста!", read: "ปา-จาล-สต้า",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "คู่หูของ Спаси́бо! — ใช้ได้ทั้งตอบรับคำขอบคุณ และใช้ตอนขอร้องอย่างสุภาพ",
@@ -617,7 +580,7 @@
       bank: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)", "ขอโทษนะ (กันเอง)", "สวัสดี (ทางการมาก)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ขอบคุณมาก", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G11", cat: "reply", gif: "./1798610160062.gif",
+      id: "G11", cat: "reply", gif: "./1798610160062.gif", audio: "./audio/G11.mp3",
       word: "Да / Нет", read: "ดา / เนียต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ตอบรับหรือปฏิเสธแบบสั้นกระชับ — ชัดเจนแต่ถ้าตอบกับผู้ใหญ่หรือเจ้านาย มักต่อด้วยคำสุภาพเพิ่ม",
@@ -625,7 +588,7 @@
       bank: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม", "ขอบคุณมาก", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G12", cat: "intro", gif: "./1798614097812.gif",
+      id: "G12", cat: "intro", gif: "./1798614097812.gif", audio: "./audio/G12.mp3",
       word: "Меня́ зову́т...", read: "มี-เนีย ซา-วูต",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "แพตเทิร์นแนะนำชื่อตัวเองมาตรฐาน — ใช้ได้ทั้งกับอาจารย์ เพื่อนร่วมชั้น และทำเอกสาร",
@@ -633,7 +596,7 @@
       bank: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง", "คุณชื่ออะไร (คำถาม)", "ห้ามใช้กับอาจารย์", "ลาก่อน / บ๊ายบาย", "ขอบคุณมาก", "ขอโทษนะ", "สบายดีไหม"]
     },
     {
-      id: "G13", cat: "survival", gif: "./1798618100000.gif",
+      id: "G13", cat: "survival", gif: "./1798618100000.gif", audio: "./audio/G13.mp3",
       word: "Я не понима́ю", read: "ยา เนีย ปา-นี-มา-ยู",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "ประโยครอดชีวิตตอนฟังไม่ทัน — พูดคู่กับ Повтори́те, пожа́луйста จะยิ่งลื่น",
@@ -641,7 +604,7 @@
       bank: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง", "ฉันเข้าใจหมดแล้ว", "ใช้เฉพาะกับเพื่อนสนิท", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G14", cat: "direction", gif: "./1798618200000.gif",
+      id: "G14", cat: "direction", gif: "./1798618200000.gif", audio: "./audio/G14.mp3",
       word: "Нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี",
@@ -649,23 +612,6 @@
       bank: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด", "ข้างบน / ข้างล่าง", "ใช้เฉพาะในห้องเรียน", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"]
     }
   ];
-
-  const LINES = {
-    roast: {
-      label: "โหมดกวนตีน",
-      ok: ["เออ ถูกก็ได้... รอดตัวหลอกไปได้รอบนี้", "ไม่โดนชิปหลอกลากลงเหว ถือว่ามีพัฒนาการ"],
-      bad: ["โดนชิปหลอกเต็ม ๆ เลยดิ แยกไม่ออกเหรอว่าอันไหนเพื่อน อันไหนผู้ใหญ่?", "จับมั่วจนคนในสวนแอบซุบซิบกันแล้วเนี่ย"],
-      micOk: ["ลิ้นไม่พันกันรอบนี้ ถือว่าพอรอดในมอสโก", "ออกเสียงชัดใช้ได้ ไม่โดนเจ้าของภาษาขมวดคิ้ว"],
-      micBad: ["เสียงหลุดไปไกลเลย ลองกดฟังเสียงก่อนแล้วค่อยพูดใหม่ดิ", "ฟังไมค์จับสิ รัสเซียแท้ ๆ หรือคำพากย์นรกเนี่ย"]
-    },
-    chill: {
-      label: "โหมดโค้ช",
-      ok: ["จับคู่บริบทได้แม่นมาก! จำระดับความสุภาพแบบนี้ไว้ใช้จริงได้เลย", "ยอดเยี่ยม แยกความหมายกับคนใช้ได้ครบทั้ง 3 ชิป"],
-      bad: ["เกือบแล้ว ลองแยกก่อนว่าคำนี้ 'กันเอง' หรือ 'ทางการ' แล้วค่อยจิ้มใหม่", "ยังไม่ครบ 3 ชิปที่ตรงกันนะ ดูคำเฉลยด้านล่างแล้วลองซ่อมอีกรอบ"],
-      micOk: ["ออกเสียงตรงเป้ามาก! ลองพูดย้ำอีกทีให้ชินกล้ามเนื้อปาก", "สำเนียงโอเคเลย ฟังออกชัดเจน"],
-      micBad: ["ใกล้เคียงนะ ลองกด 'ฟังเสียง' 0.9x–1x แล้วออกเสียงตามช้า ๆ อีกที", "ไมค์ยังจับไม่ตรงคำเป้า ลองเน้นพยางค์ที่ลงเสียงหนักดู"]
-    }
-  };
 
   const FLOW_MS = 220;
   const FLY_MS = 250;
@@ -681,7 +627,7 @@
   let bankOrder = [];
   let nextTimer = null;
   let swapTimer = null;
-  let mascotHideTimer = null;
+  let resultHideTimer = null;
   let viewTimer = null;
   let clearTimers = [];
   let layoutTimer = null;
@@ -689,10 +635,19 @@
   let homeScrollY = 0;
   let pickerScrollY = 0;
   let pickerCloseTimer = null;
+  let voicePlayer = null;
 
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   let listening = false;
+
+  function stopVoice() {
+    if (voicePlayer) {
+      voicePlayer.pause();
+      voicePlayer.currentTime = 0;
+      voicePlayer = null;
+    }
+  }
 
   function stopClearTimers() {
     clearTimers.forEach((entry) => {
@@ -705,8 +660,8 @@
 
   function loadState() {
     try {
-      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill", theme: "dark" }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
-    } catch { return { xp: 0, streak: 0, sfx: true, misses: [], vibe: "chill", theme: "dark" }; }
+      return Object.assign({ xp: 0, streak: 0, sfx: true, misses: [], theme: "dark" }, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
+    } catch { return { xp: 0, streak: 0, sfx: true, misses: [], theme: "dark" }; }
   }
   function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
   function applyTheme() {
@@ -855,6 +810,7 @@
   function jumpToQuest(pos) {
     if (!queue.length) return;
     closeQuestPicker();
+    stopVoice();
     clearTimeout(nextTimer);
     clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
@@ -867,7 +823,7 @@
   function clearAnimClasses(el) {
     el.classList.remove(
       "is-hidden", "is-leaving", "is-entering",
-      "anim-in-zoom", "anim-out-push", "anim-in-pull", "anim-out-zoom"
+      "anim-in-zoom", "anim-out-push", "anim-in-pull"
     );
   }
 
@@ -933,6 +889,7 @@
 
   function openCategory(catId) {
     closeQuestPicker();
+    stopVoice();
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     homeScrollY = window.scrollY || window.pageYOffset || 0;
     activeCat = catId;
@@ -947,6 +904,7 @@
 
   function stepQuest(delta) {
     if (!queue.length) return;
+    stopVoice();
     clearTimeout(nextTimer);
     clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
@@ -957,6 +915,7 @@
 
   function goHome() {
     closeQuestPicker();
+    stopVoice();
     clearTimeout(nextTimer); clearTimeout(swapTimer);
     if (listening && rec) rec.stop();
     view = "home";
@@ -970,31 +929,33 @@
     return (s || "").toLowerCase().replace(/ё/g, "е").replace(/[́.,!?…—•-]/g, " ").replace(/\s+/g, " ").trim();
   }
   function toggleSfx() { state.sfx = !state.sfx; saveState(); renderHud(); }
-  function setVibe(v) {
-    state.vibe = v; saveState(); renderVibeButtons();
-    if (v === "mute") hideMascot();
-  }
-  function renderVibeButtons() {
-    document.querySelectorAll(".vibe-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.vibe === state.vibe));
-  }
-  function hideMascot(smooth = false) {
-    clearTimeout(mascotHideTimer);
-    const box = document.getElementById("mascotBox");
+
+  function hideResult(smooth = false) {
+    clearTimeout(resultHideTimer);
+    const box = document.getElementById("resultBox");
     if (!box) return;
     if (!smooth || !box.classList.contains("show")) {
-      box.className = "mascot";
-      document.getElementById("mascotMsg").textContent = "";
-      document.getElementById("mascotAns").textContent = "";
+      box.className = "result-box";
+      document.getElementById("resultMsg").textContent = "";
+      document.getElementById("resultAns").textContent = "";
       return;
     }
     box.classList.add("is-hiding");
-    mascotHideTimer = setTimeout(() => {
+    resultHideTimer = setTimeout(() => {
       if (box.classList.contains("is-hiding")) {
-        box.className = "mascot";
-        document.getElementById("mascotMsg").textContent = "";
-        document.getElementById("mascotAns").textContent = "";
+        box.className = "result-box";
+        document.getElementById("resultMsg").textContent = "";
+        document.getElementById("resultAns").textContent = "";
       }
     }, FLOW_MS);
+  }
+
+  function showResult(ok, msgText, ansText) {
+    clearTimeout(resultHideTimer);
+    const box = document.getElementById("resultBox");
+    box.className = "result-box show " + (ok ? "ok" : "bad");
+    document.getElementById("resultMsg").textContent = msgText;
+    document.getElementById("resultAns").textContent = ansText;
   }
 
   function beep(ok) {
@@ -1011,31 +972,23 @@
   }
 
   function speakTarget() {
-    if (!("speechSynthesis" in window)) return;
     const item = QUESTS[queue[qPos % queue.length]];
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(stripStress(item.word.replace(/•/g, " ")));
-    u.lang = "ru-RU"; u.rate = 0.9;
-    speechSynthesis.speak(u);
-  }
-
-  function sayMascot(text) {
-    if (!state.sfx || state.vibe === "mute" || !("speechSynthesis" in window)) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const th = (speechSynthesis.getVoices() || []).find(v => /th/i.test(v.lang));
-      if (th) u.voice = th;
-      u.lang = "th-TH"; u.rate = 1.08; u.pitch = state.vibe === "roast" ? 1.25 : 1.05;
-      speechSynthesis.speak(u);
-    } catch {}
+    if (!item || !item.audio) return;
+    stopVoice();
+    const player = new Audio(item.audio);
+    player.preload = "auto";
+    player.playbackRate = 1.0;
+    voicePlayer = player;
+    player.addEventListener("ended", () => { if (voicePlayer === player) voicePlayer = null; });
+    player.addEventListener("error", () => { if (voicePlayer === player) voicePlayer = null; });
+    player.play().catch(() => { if (voicePlayer === player) voicePlayer = null; });
   }
 
   function toggleMic() {
     const item = QUESTS[queue[qPos % queue.length]];
     const btn = document.getElementById("micBtn");
     if (!SpeechRec) {
-      showMicResult(false, "เครื่องนี้ไม่รองรับไมค์ในเบราว์เซอร์", `เป้า: ${stripStress(item.word)}`);
+      showResult(false, "เครื่องนี้ไม่รองรับไมค์ในเบราว์เซอร์", `เป้า: ${stripStress(item.word)}`);
       return;
     }
     if (listening && rec) { rec.stop(); return; }
@@ -1052,44 +1005,14 @@
       const heardClean = normRu(heard);
       const ok = heardClean === normRu(item.word) || targetParts.some(p => p.length >= 4 && heardClean.includes(p));
       beep(ok);
-      showMicResult(ok, `ได้ยินว่า: "${heard}"`, `เป้า: ${stripStress(item.word)}`);
+      showResult(ok, ok ? `ไมค์ผ่าน: "${heard}"` : `ยังไม่อตรง: "${heard}"`, `เป้า: ${stripStress(item.word)}`);
     };
     rec.onerror = () => {
       beep(false);
-      showMicResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
+      showResult(false, "จับเสียงไม่ได้ (เช็กสิทธิ์ไมค์หรือลองพูดชัด ๆ)", `เป้า: ${stripStress(item.word)}`);
     };
     rec.onend = () => { listening = false; btn.classList.remove("listening"); btn.setAttribute("aria-label", "ไมค์พูดตาม"); };
     rec.start();
-  }
-
-  function showMicResult(ok, heardText, targetText) {
-    const box = document.getElementById("mascotBox");
-    const ring = document.getElementById("ring");
-    const brow = document.getElementById("brow");
-    const mouth = document.getElementById("mouth");
-    const tag = document.getElementById("mascotTag");
-    const msg = document.getElementById("mascotMsg");
-    const ans = document.getElementById("mascotAns");
-
-    if (state.vibe === "mute") {
-      box.className = "mascot show " + (ok ? "smug" : "roast");
-      tag.textContent = ok ? "ไมค์: ผ่าน" : "ไมค์: ลองอีกที";
-      msg.textContent = heardText; ans.textContent = targetText;
-      return;
-    }
-
-    const pack = LINES[state.vibe] || LINES.chill;
-    const pool = ok ? pack.micOk : pack.micBad;
-    const line = pool[Math.floor(Math.random() * pool.length)];
-
-    box.className = "mascot show " + (state.vibe === "chill" ? "chill" : (ok ? "smug" : "roast"));
-    ring.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
-    brow.setAttribute("d", ok ? "M18 29 L36 24 M62 28 L44 26" : "M18 22 L36 32 M62 32 L44 22");
-    mouth.setAttribute("d", ok ? "M28 52 Q42 60 56 47" : "M26 58 Q40 48 54 58");
-    tag.textContent = ok ? "ไมค์: ผ่าน" : "ไมค์: ลองอีกที";
-    msg.textContent = `${heardText} — ${line}`;
-    ans.textContent = targetText;
-    sayMascot(line);
   }
 
   function renderHud() {
@@ -1132,19 +1055,20 @@
   }
 
   function renderQ(resetSelection = true, animateSwap = false) {
-    renderHud(); renderVibeButtons();
+    renderHud();
     const qIdx = queue[qPos % queue.length];
     const item = QUESTS[qIdx];
     const card = document.getElementById("stageCard");
 
     if (resetSelection) {
+      stopVoice();
       stopClearTimers();
       clearTimeout(layoutTimer);
       picked = [];
       flyingBankSet.clear();
       flyingTrayPos = -1;
       bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
-      hideMascot(animateSwap);
+      hideResult(animateSwap);
     }
 
     card.classList.remove("ok-glow", "bad-glow");
@@ -1172,7 +1096,6 @@
 
     clearTimeout(layoutTimer);
     const oldH = tray.getBoundingClientRect().height;
-
     updateFn();
 
     tray.style.transition = "none";
@@ -1288,27 +1211,17 @@
       const maxX = curTrayRect
         ? Math.max(minX, curTrayRect.right - lockW - 10)
         : Math.max(16, window.innerWidth - lockW - 16);
-      const targetX = toRect
-        ? Math.max(minX, Math.min(toRect.left, maxX))
-        : curX;
+      const targetX = toRect ? Math.max(minX, Math.min(toRect.left, maxX)) : curX;
       const targetY = toRect ? toRect.top : curY;
 
-      const outOfView = !toRect || toRect.bottom < 0 || toRect.top > window.innerHeight;
-      if (outOfView) {
+      if (!toRect || toRect.bottom < 0 || toRect.top > window.innerHeight) {
         flyer.style.opacity = String(Math.max(0, 1 - t * 2));
       }
 
-      const xNow = curX + (targetX - curX) * ease;
-      const yNow = curY + (targetY - curY) * ease;
+      flyer.style.transform = `translate3d(${curX + (targetX - curX) * ease}px, ${curY + (targetY - curY) * ease}px, 0)`;
 
-      flyer.style.transform = `translate3d(${xNow}px, ${yNow}px, 0)`;
-
-      if (t < 1) {
-        rafId = requestAnimationFrame(step);
-      } else {
-        flyer.remove();
-        if (onDone) onDone();
-      }
+      if (t < 1) rafId = requestAnimationFrame(step);
+      else { flyer.remove(); if (onDone) onDone(); }
     };
 
     rafId = requestAnimationFrame(step);
@@ -1329,7 +1242,6 @@
     smoothLayoutUpdate(drawTrayAndBank);
 
     const targetEl = document.querySelector(`.tray .chip[data-tray-pos="${trayPos}"]`);
-
     if (fromRect && targetEl) {
       requestAnimationFrame(() => {
         flyChip(fromRect, targetEl, w, () => {
@@ -1374,39 +1286,6 @@
     addPick(match.i, match.w);
   }
 
-  function showMascot(ok, item) {
-    const box = document.getElementById("mascotBox");
-    const ring = document.getElementById("ring");
-    const brow = document.getElementById("brow");
-    const mouth = document.getElementById("mouth");
-    const tag = document.getElementById("mascotTag");
-    const msg = document.getElementById("mascotMsg");
-    const ans = document.getElementById("mascotAns");
-    const summary = item.target.join(" • ");
-
-    beep(ok);
-    if (state.vibe === "mute") {
-      box.className = "mascot show " + (ok ? "smug" : "roast");
-      tag.textContent = "โหมดเงียบ";
-      msg.textContent = ok ? "ถูกต้อง!" : "ยังไม่ตรงบริบท";
-      ans.textContent = `ครบชุด: ${summary}`;
-      return;
-    }
-
-    const pack = LINES[state.vibe] || LINES.chill;
-    const pool = ok ? pack.ok : pack.bad;
-    const text = pool[Math.floor(Math.random() * pool.length)];
-
-    box.className = "mascot show " + (state.vibe === "chill" ? "chill" : (ok ? "smug" : "roast"));
-    ring.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
-    brow.setAttribute("d", ok ? "M18 29 L36 24 M62 28 L44 26" : "M18 22 L36 32 M62 32 L44 22");
-    mouth.setAttribute("d", ok ? "M28 52 Q42 60 56 47" : "M26 58 Q40 48 54 58");
-    tag.textContent = pack.label;
-    msg.textContent = text;
-    ans.textContent = `ครบชุด: ${summary}`;
-    sayMascot(text);
-  }
-
   function checkSentence() {
     clearTimeout(nextTimer);
     const qIdx = queue[qPos % queue.length];
@@ -1420,7 +1299,13 @@
     void card.offsetWidth;
     card.classList.add(ok ? "ok-glow" : "bad-glow");
 
-    showMascot(ok, item);
+    beep(ok);
+    showResult(
+      ok,
+      ok ? "ถูกต้อง (+25 XP)" : "ยังไม่ตรงบริบท ลองจัดใหม่อีกที",
+      `ครบชุด: ${item.target.join(" • ")}`
+    );
+
     if (ok) {
       state.xp += 25; state.streak += 1;
       state.misses = state.misses.filter(x => x !== qIdx);
