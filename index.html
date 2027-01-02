@@ -198,11 +198,15 @@
     .card.bad-glow { border-color: var(--bad); box-shadow: 0 0 0 1px rgba(239,68,68,0.3); animation: cardShake var(--flow-ms) var(--steady-ease); }
     @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
     .gif-box {
-      position: relative; min-height: 190px; border-radius: 14px; overflow: hidden;
+      position: relative; border-radius: 14px; overflow: hidden;
       border: 1px solid var(--line); background: var(--bg); margin-bottom: 12px;
       display: flex; align-items: center; justify-content: center;
     }
-    .gif-box img { display: block; width: 100%; height: auto; }
+    .gif-box img {
+      display: block; width: 100%; height: auto;
+      object-fit: cover; transform: scale(1.03);
+    }
+    .gif-box.broken { min-height: 190px; }
     .gif-box.broken img { display: none; }
     .gif-fallback {
       display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
