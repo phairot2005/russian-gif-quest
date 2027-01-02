@@ -1,5 +1,5 @@
 const CACHE_NAME = "rgq-cache-v12";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./1798856725871.png"];
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./sw.js", "./1798856725871.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,7 +36,7 @@ self.addEventListener("message", (event) => {
       const chunk = urls.slice(i, i + batchSize);
       await Promise.allSettled(
         chunk.map(async (url) => {
-          const res = await fetch(url, { cache: "reload" });
+          const res = await fetch(url, { cache: "no-store" });
           if (res && res.ok) {
             await cache.put(url, res);
             done += 1;
