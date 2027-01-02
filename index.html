@@ -271,6 +271,15 @@
     body.light .top .theme-btn {
       padding-right: 2px;
     }
+    .glyph {
+      display: inline-block;
+      line-height: 1;
+      transform: translateY(-0.08em);
+      font-synthesis-weight: none;
+    }
+    .btn .btn-icon .glyph {
+      transform: translateY(-0.1em);
+    }
     .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
@@ -420,7 +429,7 @@
   <div class="top">
     <div class="brand" id="topBrand">Russian GIF Quest</div>
     <div class="top-actions">
-      <button class="chip hidden" id="backBtn" onclick="goHome()">← หมวด</button>
+      <button class="chip hidden" id="backBtn" onclick="goHome()"><span class="glyph">←</span> หมวด</button>
       <button class="chip theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">☀</button>
       <button class="chip" onclick="toggleSfx()" id="sfxBtn">SFX ON</button>
     </div>
@@ -487,7 +496,7 @@
         <div class="actions" id="actionsBar">
           <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียงตัวเอง" title="ฟังเสียงตัวเอง"><span class="btn-icon">🔊</span></button>
           <button class="btn btn-hint" id="hintBtn" onclick="useHint()" aria-label="ใบ้ชิปแรก (-10 XP)" title="ใบ้ชิปแรก (-10 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-10</span></button>
-          <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon">↺</span></button>
+          <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon"><span class="glyph">↺</span></span></button>
           <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
         </div>
       </div>
@@ -1140,7 +1149,7 @@
       target: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก"],
       bank: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าอยู่ชั้นใต้ดินลึกสุด", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
     }
-    ];
+  ];
 
   const FLOW_MS = 220;
   const FLY_MS = 250;
@@ -1243,7 +1252,6 @@
   async function importLocalFiles(fileList) {
     if (!fileList || !fileList.length) return;
     setSyncUi(`กำลังบันทึก ${fileList.length} ไฟล์ลงเครื่อง...`, "ซิงก์เว็บ", true);
-    let saved = 0;
     for (const file of Array.from(fileList)) {
       const key = baseFileName(file.name);
       if (!key) continue;
@@ -1252,7 +1260,6 @@
         URL.revokeObjectURL(localUrlCache.get(key));
         localUrlCache.delete(key);
       }
-      saved++;
     }
     await renderSavedSyncMeta();
     const input = document.getElementById("localPackInput");
