@@ -273,7 +273,11 @@
       line-height: 1.3;
     }
     .top .chip { padding: 6px 11px; font-size: 0.78rem; border-radius: 99px; white-space: nowrap; }
-    .top .theme-btn { padding: 6px 9px; font-size: 0.92rem; line-height: 1; }
+    .top .theme-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; padding: 0;
+      font-size: 0.96rem; line-height: 1; text-align: center;
+    }
     .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
@@ -1573,14 +1577,13 @@
 
   async function renderSavedSyncMeta() {
     const localCount = await countLocalFiles();
-    const meta = readSyncMeta();
-    const parts = [];
-    if (localCount > 0) parts.push(`ในเครื่อง ${localCount} ไฟล์`);
-    if (meta && meta.done > 0) {
-      parts.push(`แคชเว็บ ${meta.done}/${meta.total || "?"} ไฟล์`);
+    if (localCount > 0) {
+      setSyncUi(`ในเครื่อง ${localCount} ไฟล์`, "ซิงก์เว็บ", false);
+      return;
     }
-    if (parts.length) {
-      setSyncUi(parts.join(" • "), "ซิงก์เว็บ", false);
+    const meta = readSyncMeta();
+    if (meta && meta.done > 0) {
+      setSyncUi(`ในเครื่อง ${meta.done} ไฟล์`, "ซิงก์เว็บ", false);
     }
   }
 
@@ -1622,12 +1625,7 @@
       const uniqueUrls = Array.from(new Set(candidates));
 
       syncTimeoutId = setTimeout(async () => {
-        const localCount = await countLocalFiles();
-        setSyncUi(
-          `ในเครื่อง ${localCount} ไฟล์ • SW เก่าไม่ตอบกลับ (ส่งแล้ว ${uniqueUrls.length})`,
-          "ซิงก์เว็บ",
-          false
-        );
+        await renderSavedSyncMeta();
       }, 15000);
 
       worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: uniqueUrls });
