@@ -212,11 +212,15 @@
       display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
     }
     .gif-box.broken .gif-fallback { display: block; }
-    .toolbar { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 0.82rem; }
-    .toggles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; flex-wrap: nowrap; margin-bottom: 10px; font-size: 0.82rem;
+    }
+    .toggles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
     .toggles label {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
+      white-space: nowrap;
       transition: border-color var(--flow-ms) var(--steady-ease);
     }
     .ru-head {
@@ -469,16 +473,16 @@
             <label><input type="checkbox" id="optStress" checked onchange="renderQ(false)" /> โชว์ ударение</label>
             <label><input type="checkbox" id="optTh" checked onchange="renderQ(false)" /> คำอ่านไทย</label>
           </div>
+          <div class="ru-nav">
+            <button class="nav-btn" id="prevBtn" onclick="stepQuest(-1)" aria-label="ด่านก่อนหน้า" title="ด่านก่อนหน้า">←</button>
+            <button class="nav-btn" id="nextBtn" onclick="stepQuest(1)" aria-label="ด่านถัดไป" title="ด่านถัดไป">→</button>
+          </div>
         </div>
 
         <div class="ru-head">
           <div class="ru-meta">
             <span class="cat-tag" id="catTag">1. ทักทาย &amp; ร่ำลา</span>
             <div class="ru-word" id="ruWord">Приве́т!</div>
-          </div>
-          <div class="ru-nav">
-            <button class="nav-btn" id="prevBtn" onclick="stepQuest(-1)" aria-label="ด่านก่อนหน้า" title="ด่านก่อนหน้า">←</button>
-            <button class="nav-btn" id="nextBtn" onclick="stepQuest(1)" aria-label="ด่านถัดไป" title="ด่านถัดไป">→</button>
           </div>
           <div class="ru-read" id="ruRead">ปรี-เวียต</div>
         </div>
@@ -648,7 +652,7 @@
       bank: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง", "ฉันเข้าใจหมดแล้ว", "ใช้เฉพาะกับเพื่อนสนิท", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "ราตรีสวัสดิ์"]
     },
     {
-      id: "G14", cat: "direction", gif: "./1798855060077.gif", audio: "./audio/G14.mp3",
+      id: "G14", cat: "direction", gif: "./1798618200000.gif", audio: "./audio/G14.mp3",
       word: "Нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
       hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
       note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี",
@@ -777,8 +781,7 @@
       }
       saved++;
     }
-    const total = await countLocalFiles();
-    setSyncUi(`เก็บไฟล์ในเครื่องแล้ว ${total} ไฟล์ (เพิ่มใหม่ ${saved})`, "ซิงก์เว็บ", false);
+    await renderSavedSyncMeta();
     const input = document.getElementById("localPackInput");
     if (input) input.value = "";
   }
@@ -1559,24 +1562,26 @@
     } catch (_) {}
   }
 
-  async function renderSavedSyncMeta() {
-    const localCount = await countLocalFiles();
-    if (localCount > 0) {
-      setSyncUi(`เก็บไฟล์ในเครื่องแล้ว ${localCount} ไฟล์`, "ซิงก์เว็บ", false);
-      return;
-    }
+  function readSyncMeta() {
     try {
       const raw = localStorage.getItem(SYNC_META_KEY);
-      if (!raw) return;
+      if (!raw) return null;
       const meta = JSON.parse(raw);
-      if (typeof meta.done === "number" && typeof meta.total === "number" && meta.total > 0) {
-        setSyncUi(
-          `พร้อมใช้ออฟไลน์ ${meta.done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
-          "ซิงก์เว็บ",
-          false
-        );
-      }
-    } catch (_) {}
+      return (meta && typeof meta.done === "number") ? meta : null;
+    } catch (_) { return null; }
+  }
+
+  async function renderSavedSyncMeta() {
+    const localCount = await countLocalFiles();
+    const meta = readSyncMeta();
+    const parts = [];
+    if (localCount > 0) parts.push(`ในเครื่อง ${localCount} ไฟล์`);
+    if (meta && meta.done > 0) {
+      parts.push(`แคชเว็บ ${meta.done}/${meta.total || "?"} ไฟล์`);
+    }
+    if (parts.length) {
+      setSyncUi(parts.join(" • "), "ซิงก์เว็บ", false);
+    }
   }
 
   function setSyncUi(text, btnText, disabled) {
@@ -1616,10 +1621,10 @@
       });
       const uniqueUrls = Array.from(new Set(candidates));
 
-      syncTimeoutId = setTimeout(() => {
-        renderSavedSyncMeta();
+      syncTimeoutId = setTimeout(async () => {
+        const localCount = await countLocalFiles();
         setSyncUi(
-          `ซิงก์เสร็จบางส่วน (SW เก่าไม่ตอบกลับ) • ส่งแล้ว ${uniqueUrls.length} ไฟล์`,
+          `ในเครื่อง ${localCount} ไฟล์ • SW เก่าไม่ตอบกลับ (ส่งแล้ว ${uniqueUrls.length})`,
           "ซิงก์เว็บ",
           false
         );
@@ -1634,21 +1639,13 @@
     }
   }
 
-  navigator.serviceWorker?.addEventListener("message", (event) => {
+  navigator.serviceWorker?.addEventListener("message", async (event) => {
     if (event.data?.type === "SYNC_DONE") {
       clearTimeout(syncTimeoutId);
       const done = Number(event.data.done) || 0;
       const total = Number(event.data.total) || 0;
-      if (done > 0) {
-        saveSyncMeta(done, total);
-        setSyncUi(
-          `พร้อมใช้ออฟไลน์ ${done} ไฟล์ (ข้ามไฟล์ที่ไม่มี)`,
-          "ซิงก์เว็บ",
-          false
-        );
-      } else {
-        renderSavedSyncMeta();
-      }
+      if (done > 0) saveSyncMeta(done, total);
+      await renderSavedSyncMeta();
     }
   });
 
