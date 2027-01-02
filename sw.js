@@ -1,5 +1,5 @@
-const CACHE_NAME = "rgq-cache-v11";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "rgq-cache-v12";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./1798856725871.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
