@@ -124,9 +124,6 @@
       overflow-anchor: none;
       min-width: 0;
     }
-    .stage-stack.is-transitioning {
-      overflow: clip;
-    }
     .view-panel {
       grid-area: 1 / 1;
       width: 100%;
@@ -136,42 +133,13 @@
       -webkit-backface-visibility: hidden;
       will-change: opacity, transform;
     }
-    .view-panel.is-leaving {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      pointer-events: none;
-      visibility: hidden;
-      z-index: 1;
-    }
-    .view-panel.is-entering {
-      position: relative;
-      z-index: 2;
-    }
-    .view-panel.is-hidden {
-      display: none;
-    }
-    .view-panel.anim-in-zoom {
-      animation: zoomIn var(--flow-ms) var(--duo-ease) both;
-      z-index: 2;
-    }
-    .view-panel.anim-out-push {
-      animation: pushBack var(--flow-ms) var(--duo-ease) both;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .view-panel.anim-in-pull {
-      animation: pullIn var(--flow-ms) var(--duo-ease) both;
-      z-index: 2;
-    }
+    .view-panel.is-entering { position: relative; z-index: 2; }
+    .view-panel.is-hidden { display: none; }
+    .view-panel.anim-in-zoom { animation: zoomIn var(--flow-ms) var(--duo-ease) both; z-index: 2; }
+    .view-panel.anim-in-pull { animation: pullIn var(--flow-ms) var(--duo-ease) both; z-index: 2; }
     @keyframes zoomIn {
       from { opacity: 0; transform: scale(0.97); }
       to   { opacity: 1; transform: scale(1); }
-    }
-    @keyframes pushBack {
-      from { opacity: 1; transform: scale(1); }
-      to   { opacity: 0; transform: scale(1.02); }
     }
     @keyframes pullIn {
       from { opacity: 0; transform: scale(1.015); }
@@ -199,19 +167,31 @@
     @keyframes cardShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
     .gif-box {
       position: relative; border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--line); background: var(--bg); margin-bottom: 12px;
+      border: 1px solid var(--line); background: var(--bg); margin-bottom: 10px;
+      min-height: 180px;
       display: flex; align-items: center; justify-content: center;
     }
     .gif-box img {
       display: block; width: 100%; height: auto;
       object-fit: cover; transform: scale(1.03);
     }
-    .gif-box.broken { min-height: 190px; }
-    .gif-box.broken img { display: none; }
+    .gif-box.empty img { display: none; }
     .gif-fallback {
-      display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem;
+      display: none; text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.86rem; line-height: 1.45;
     }
-    .gif-box.broken .gif-fallback { display: block; }
+    .gif-box.empty .gif-fallback { display: block; }
+    .media-upload-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .upload-btn {
+      background: var(--bg); color: var(--text); border: 1px dashed var(--line);
+      border-radius: 12px; padding: 9px 10px; font-weight: 800; font-size: 0.82rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: border-color var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
+    }
+    .upload-btn:hover { border-color: var(--accent-2); }
+    .upload-btn:active { transform: scale(0.97); }
+    .upload-btn.has-file { border-style: solid; border-color: rgba(56, 189, 248, 0.55); color: var(--accent-2); }
     .toolbar {
       display: flex; justify-content: space-between; align-items: center;
       gap: 8px; flex-wrap: nowrap; margin-bottom: 10px; font-size: 0.82rem;
@@ -221,7 +201,6 @@
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--bg); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; cursor: pointer;
       white-space: nowrap;
-      transition: border-color var(--flow-ms) var(--steady-ease);
     }
     .ru-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -253,33 +232,21 @@
       transition: opacity 0.12s var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .bank .chip, .tray .chip {
-      white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-      max-width: 100%;
-      text-align: left;
-      line-height: 1.3;
+      white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+      max-width: 100%; text-align: left; line-height: 1.3;
     }
     .top .chip {
       display: inline-flex; align-items: center; justify-content: center;
       height: 32px; padding: 0 11px; font-size: 0.78rem; line-height: 1;
       border-radius: 99px; white-space: nowrap;
     }
-    .top .theme-btn {
-      width: 32px; padding: 0; font-size: 0.96rem;
-    }
-    body.light .top .theme-btn {
-      padding-right: 2px;
-    }
+    .top .theme-btn { width: 32px; padding: 0; font-size: 0.96rem; }
+    body.light .top .theme-btn { padding-right: 2px; }
     .glyph {
-      display: inline-block;
-      line-height: 1;
-      transform: translateY(-0.08em);
-      font-synthesis-weight: none;
+      display: inline-block; line-height: 1;
+      transform: translateY(-0.08em); font-synthesis-weight: none;
     }
-    .btn .btn-icon .glyph {
-      transform: translateY(-0.1em);
-    }
+    .btn .btn-icon .glyph { transform: translateY(-0.1em); }
     .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
@@ -289,16 +256,11 @@
       padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 0.86rem;
       display: inline-flex; align-items: center; justify-content: flex-start;
       white-space: normal; overflow-wrap: anywhere; word-break: break-word;
-      max-width: calc(100vw - 32px);
-      line-height: 1.3; text-align: left; box-sizing: border-box;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
-      will-change: transform, opacity;
+      max-width: calc(100vw - 32px); line-height: 1.3; text-align: left; box-sizing: border-box;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); will-change: transform, opacity;
     }
     .actions {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      overflow-anchor: none;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-anchor: none;
     }
     .btn {
       min-height: 46px; border: none; border-radius: 12px;
@@ -310,17 +272,13 @@
     .btn-badge { font-size: 0.78rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.38; pointer-events: none; filter: grayscale(0.45); }
-    .btn-check {
-      grid-column: 1 / -1;
-      background: var(--ok); color: #052e16; font-size: 0.98rem;
-    }
+    .btn-check { grid-column: 1 / -1; background: var(--ok); color: #052e16; font-size: 0.98rem; }
     .btn-clear { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-hint { background: rgba(245,158,11,0.2); color: #b45309; border: 1px solid rgba(245,158,11,0.45); }
     body:not(.light) .btn-hint { color: #fde68a; }
     .btn-tts { background: var(--accent); color: #fff; }
     .result-box {
-      display: none; background: var(--card);
-      border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+      display: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
       opacity: 0; transform: scale(0.97); overflow-anchor: none;
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease);
     }
@@ -332,82 +290,49 @@
     .result-ans { color: var(--muted); font-size: 0.82rem; margin-top: 4px; line-height: 1.4; }
 
     .picker-backdrop {
-      position: fixed; inset: 0; z-index: 10000;
-      background: rgba(2, 6, 23, 0.62);
-      display: flex; align-items: flex-end; justify-content: center;
-      padding: 12px;
-      overscroll-behavior: none;
-      touch-action: none;
-      opacity: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 10000; background: rgba(2, 6, 23, 0.62);
+      display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+      overscroll-behavior: none; touch-action: none; opacity: 0; pointer-events: none;
       transition: opacity 260ms var(--steady-ease);
     }
-    .picker-backdrop.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .picker-backdrop.is-open { opacity: 1; pointer-events: auto; }
     .picker-sheet {
       width: 100%; max-width: 680px; height: 76dvh; max-height: 76dvh;
       background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-      display: flex; flex-direction: column; overflow: hidden;
-      touch-action: none;
-      overscroll-behavior: contain;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-      transform: translateY(20px);
-      opacity: 0;
+      display: flex; flex-direction: column; overflow: hidden; touch-action: none;
+      overscroll-behavior: contain; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+      transform: translateY(20px); opacity: 0;
       transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1) 60ms, opacity 300ms var(--steady-ease) 60ms;
     }
-    .picker-backdrop.is-open .picker-sheet {
-      transform: translateY(0);
-      opacity: 1;
-    }
+    .picker-backdrop.is-open .picker-sheet { transform: translateY(0); opacity: 1; }
     .picker-head {
-      position: relative; z-index: 2; background: var(--card);
-      padding: 12px 14px; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      position: relative; z-index: 2; background: var(--card); padding: 12px 14px;
+      border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .picker-title { font-weight: 900; font-size: 0.96rem; }
     .picker-sub { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
     .picker-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .picker-btn {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 6px 10px; font-weight: 800; cursor: pointer; font-size: 0.8rem;
-      white-space: nowrap;
+      border-radius: 10px; padding: 6px 10px; font-weight: 800; cursor: pointer; font-size: 0.8rem; white-space: nowrap;
     }
-    .picker-btn.primary {
-      border-color: var(--accent-2); color: var(--accent-2);
-      background: rgba(56, 189, 248, 0.12);
-    }
-    .picker-list-viewport {
-      flex: 1; min-height: 0; overflow: hidden; position: relative;
-      background: var(--card);
-    }
+    .picker-btn.primary { border-color: var(--accent-2); color: var(--accent-2); background: rgba(56, 189, 248, 0.12); }
+    .picker-list-viewport { flex: 1; min-height: 0; overflow: hidden; position: relative; background: var(--card); }
     .picker-list {
-      height: 100%; max-height: 100%; padding: 10px;
-      background: var(--card);
+      height: 100%; max-height: 100%; padding: 10px; background: var(--card);
       overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      touch-action: pan-y;
-      transform-origin: 50% 0%;
-      will-change: transform;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y;
+      transform-origin: 50% 0%; will-change: transform;
     }
     .picker-item {
       background: var(--bg); color: var(--text); border: 1px solid var(--line);
       border-radius: 14px; padding: 10px 12px; text-align: left; cursor: pointer;
       display: flex; align-items: center; gap: 10px; width: 100%;
-      transition: border-color var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
-    .picker-item:hover { border-color: var(--accent-2); }
-    .picker-item.active {
-      border-color: var(--accent-2);
-      background: rgba(56, 189, 248, 0.14);
-    }
+    .picker-item.active { border-color: var(--accent-2); background: rgba(56, 189, 248, 0.14); }
     .picker-num {
-      min-width: 42px; height: 34px; border-radius: 10px;
-      background: var(--card-2); border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.82rem; color: var(--accent-2); flex-shrink: 0;
+      min-width: 42px; height: 34px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.82rem; color: var(--accent-2); flex-shrink: 0;
     }
     .picker-meta { flex: 1; min-width: 0; }
     .picker-word { font-weight: 900; font-size: 0.96rem; color: var(--text); }
@@ -416,9 +341,7 @@
       font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
       border: 1px solid var(--line); background: var(--card); color: var(--muted); white-space: nowrap;
     }
-    .picker-item.active .picker-badge {
-      border-color: var(--accent-2); color: var(--accent-2);
-    }
+    .picker-item.active .picker-badge { border-color: var(--accent-2); color: var(--accent-2); }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
@@ -449,16 +372,14 @@
     <section id="homeView" class="view-panel">
       <div class="hero-card">
         <div class="hero-title">เลือกหมวดฝึกบริบท &amp; GIF</div>
-        <div class="hero-sub">เลือกหมวดเพื่อฝึกแยกบริบทและอารมณ์จากภาพ GIF — เล่นทีละหมวดหรือกดรวมทั้งหมดได้ตามจังหวะ</div>
+        <div class="hero-sub">เลือกหมวดเพื่อฝึกแยกบริบทและอารมณ์ — ไฟล์ภาพ/GIF และเสียงของแต่ละข้ออัปโหลดทับในเครื่องได้เอง</div>
       </div>
       <div class="sync-card">
         <div class="sync-info">
-          <div class="sync-title">อัปเดตข้อมูล &amp; ไฟล์ออฟไลน์</div>
+          <div class="sync-title">พื้นที่สื่อในเครื่อง (IndexedDB)</div>
           <div class="sync-status" id="syncStatus">ไม่มีไฟล์</div>
         </div>
         <div class="sync-actions">
-          <input type="file" id="localPackInput" multiple accept="image/gif,audio/*" hidden onchange="importLocalFiles(this.files)" />
-          <button class="sync-btn secondary" type="button" onclick="document.getElementById('localPackInput').click()">นำเข้าไฟล์</button>
           <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เว็บ</button>
         </div>
       </div>
@@ -469,9 +390,16 @@
       <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
 
       <div class="card" id="stageCard">
-        <div class="gif-box" id="gifBox">
-          <img id="gifImg" src="./1798614156094.gif" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('broken')" onerror="this.parentElement.classList.add('broken')" />
-          <div class="gif-fallback">รอไฟล์ GIF (อัปขึ้นโฟลเดอร์เดียวกับ index.html หรือกด「นำเข้าไฟล์」ในหน้าหมวด)</div>
+        <div class="gif-box empty" id="gifBox">
+          <img id="gifImg" alt="ภาพ GIF ข้อสอบ" onload="this.parentElement.classList.remove('empty')" onerror="this.parentElement.classList.add('empty')" />
+          <div class="gif-fallback">ยังไม่มีไฟล์ภาพ/GIF ของข้อนี้ในเครื่อง — กด「อัปโหลด GIF/ภาพ」ด้านล่างเพื่อใส่เอง (อัปซ้ำได้ ไม่ลบต้องล้างข้อมูลเว็บ)</div>
+        </div>
+
+        <input type="file" id="gifUploadInput" accept="image/gif,image/*" hidden onchange="handleQuestMediaUpload('gif', this)" />
+        <input type="file" id="audioUploadInput" accept="audio/*" hidden onchange="handleQuestMediaUpload('audio', this)" />
+        <div class="media-upload-row">
+          <button class="upload-btn" id="uploadGifBtn" type="button" onclick="document.getElementById('gifUploadInput').click()">🖼 อัปโหลด GIF/ภาพ</button>
+          <button class="upload-btn" id="uploadAudioBtn" type="button" onclick="document.getElementById('audioUploadInput').click()">🎵 อัปโหลดเสียง</button>
         </div>
 
         <div class="toolbar">
@@ -494,7 +422,7 @@
         <div class="tray" id="tray"></div>
         <div class="bank" id="bank"></div>
         <div class="actions" id="actionsBar">
-          <button class="btn btn-tts" onclick="speakTarget()" aria-label="ฟังเสียงตัวเอง" title="ฟังเสียงตัวเอง"><span class="btn-icon">🔊</span></button>
+          <button class="btn btn-tts" id="ttsBtn" onclick="speakTarget()" aria-label="ฟังเสียงของข้อนี้" title="ฟังเสียงของข้อนี้"><span class="btn-icon">🔊</span></button>
           <button class="btn btn-hint" id="hintBtn" onclick="useHint()" aria-label="ใบ้ชิปแรก (-10 XP)" title="ใบ้ชิปแรก (-10 XP)"><span class="btn-icon">💡</span><span class="btn-badge">-10</span></button>
           <button class="btn btn-clear" onclick="clearTray()" aria-label="ล้างคำ" title="ล้างคำ"><span class="btn-icon"><span class="glyph">↺</span></span></button>
           <button class="btn btn-check" onclick="checkSentence()">ตรวจคำตอบ</button>
@@ -549,767 +477,82 @@
   ];
 
   const QUESTS = [
-    {
-      id: "G1", cat: "greeting", gif: "./1798865478634.gif", audio: "./20261231_124214.m4a",
-      word: "Приве́т!", read: "ปรี-เวียต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
-      note: "ดูท่าโบกมือในสวนแล้วเลือกให้ตรงบริบท ระวังตัวหลอกสายทางการ",
-      target: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์"],
-      bank: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์", "สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / คนแปลกหน้า", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G2", cat: "reaction", gif: "./1798861840735.gif", audio: "./audio/G2.mp3",
-      word: "Как дела́?", read: "กัค เด-ลา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
-      note: "จังหวะถามไถ่ว่าสบายดีไหมบนม้านั่งในสวน — ใช้กับเพื่อนหรือคนคุ้นเคย",
-      target: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ"],
-      bank: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ", "คุณชื่ออะไร / ฉันชื่อ...", "ใช้กับคนแปลกหน้า / ตำรวจ", "ขอโทษนะ / ไม่เป็นไร", "ราคาเท่าไหร่ / แพงมาก", "ช่วยด้วย / รีบมา", "ราตรีสวัสดิ์ / ฝันดี"]
-    },
-    {
-      id: "G3", cat: "reaction", gif: "./1798862086863.gif", audio: "./audio/G3.mp3",
-      word: "Отли́чно!", read: "อัต-ลีช-นา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "คำตอบรับแบบสดใสว่าเยี่ยมมาก — ใช้ตอบเพื่อนหรือคนคุ้นเคยได้ลื่น แต่ถ้าเป็นรายงานทางการมักใช้คำเต็มรูปกว่า",
-      target: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ"],
-      bank: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G4", cat: "reaction", gif: "./1798862322602.gif", audio: "./audio/G4.mp3",
-      word: "Хорошо́!", read: "คะ-รอ-โช",
-      hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "คำตอบรับว่าโอเค/ดีนะ — นุ่มและกลางกว่า Отли́чно! ใช้ได้ทั้งตอบเพื่อนและบทสนทนาทั่วไป",
-      target: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)"],
-      bank: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G5", cat: "greeting", gif: "./1798864538575.gif", audio: "./audio/G5.mp3",
-      word: "Здра́вствуйте!", read: "ซดราฟ-สต์วุย-เตีย",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ทักทายอาจารย์หรือผู้ใหญ่หน้าห้องเรียน — สุภาพและเป็นทางการมาก",
-      target: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)"],
-      bank: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)", "สวัสดี (กันเองมาก)", "ใช้กับเพื่อนรุ่นเดียวกัน", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G6", cat: "greeting", gif: "./1798863341154.gif", audio: "./audio/G6.mp3",
-      word: "Пока́!", read: "ปา-กา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)",
-      note: "โบกมือลาเพื่อนในสวนช่วงเย็น — กันเองมาก ไม่เหมาะกับผู้ใหญ่หรืออาจารย์",
-      target: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย"],
-      bank: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย", "ลาก่อน (สุภาพมาก)", "ใช้ในที่ประชุมทางการ", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G7", cat: "greeting", gif: "./1798863715201.gif", audio: "./audio/G7.mp3",
-      word: "До свида́ния!", read: "ดอ สวี-ดา-นียา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ร่ำลาอาจารย์ ผู้ใหญ่ หรือเจ้าหน้าที่หลังจบธุระ — สุภาพและเป็นทางการกว่า Пока́!",
-      target: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท"],
-      bank: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท", "บ๊ายบาย (กันเองมาก)", "ใช้กับเพื่อนสนิทในกลุ่มแชท", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G8", cat: "polite", gif: "./1798866244896.gif", audio: "./audio/G8.mp3",
-      word: "Извини́те!", read: "อิซ-วี-นี-เตีย",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ใช้ขอโทษหรือขอทางคนแปลกหน้า ผู้ใหญ่ และเรียกพนักงาน — สุภาพและปลอดภัยสุดในชีวิตจริง",
-      target: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้"],
-      bank: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้", "ขอโทษนะ (กันเองมาก)", "ใช้ด่าหรือไล่คนออกจากทาง", "ขอบคุณมาก (ทางการ)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G9", cat: "polite", gif: "./1798734402538.gif", audio: "./audio/G9.mp3",
-      word: "Спаси́бо!", read: "สปา-ซี-บา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอบคุณแบบมาตรฐานในชีวิตประจำวัน — ใช้ได้ทั้งกับเพื่อน คนรู้จัก และผู้ใหญ่ทั่วไป",
-      target: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное"],
-      bank: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G10", cat: "polite", gif: "./1798734643572.gif", audio: "./audio/G10.mp3",
-      word: "Пожа́луйста!", read: "ปา-จาล-สต้า",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "คู่หูของ Спаси́бо! — ใช้ได้ทั้งตอบรับคำขอบคุณ และใช้ตอนขอร้องอย่างสุภาพ",
-      target: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)"],
-      bank: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)", "ขอโทษนะ (กันเอง)", "สวัสดี (ทางการมาก)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ขอบคุณมาก", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G11", cat: "reply", gif: "./1798735541984.gif", audio: "./audio/G11.mp3",
-      word: "Да / Нет", read: "ดา / เนียต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ตอบรับหรือปฏิเสธแบบสั้นกระชับ — ชัดเจนแต่ถ้าตอบกับผู้ใหญ่หรือเจ้านาย มักต่อด้วยคำสุภาพเพิ่ม",
-      target: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม"],
-      bank: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม", "ขอบคุณมาก", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G12", cat: "intro", gif: "./1798614097812.gif", audio: "./audio/G12.mp3",
-      word: "Меня́ зову́т...", read: "มี-เนีย ซา-วูต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "แพตเทิร์นแนะนำชื่อตัวเองมาตรฐาน — ใช้ได้ทั้งกับอาจารย์ เพื่อนร่วมชั้น และทำเอกสาร",
-      target: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง"],
-      bank: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง", "คุณชื่ออะไร (คำถาม)", "ห้ามใช้กับอาจารย์", "ลาก่อน / บ๊ายบาย", "ขอบคุณมาก", "ขอโทษนะ", "สบายดีไหม"]
-    },
-    {
-      id: "G13", cat: "survival", gif: "./1798743368326.gif", audio: "./audio/G13.mp3",
-      word: "Я не понима́ю", read: "ยา เนีย ปา-นี-มา-ยู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ประโยครอดชีวิตตอนฟังไม่ทัน — พูดคู่กับ Повтори́те, пожа́луйста จะยิ่งลื่น",
-      target: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง"],
-      bank: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง", "ฉันเข้าใจหมดแล้ว", "ใช้เฉพาะกับเพื่อนสนิท", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G14", cat: "direction", gif: "./1798859259749.gif", audio: "./audio/G14.mp3",
-      word: "Нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี",
-      target: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด"],
-      bank: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด", "ข้างบน / ข้างล่าง", "ใช้เฉพาะในห้องเรียน", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G15", cat: "lab_class", gif: "./1798733795296.gif", audio: "./audio/G15.mp3",
-      word: "Мо́жно войти́?", read: "มอช-นา วอย-ตี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "เคาะประตูแล้วขออนุญาตเข้าห้องเรียนหรือห้องแล็บ — สุภาพ ปลอดภัย และใช้ได้จริงในมหาวิทยาลัย",
-      target: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด"],
-      bank: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด", "ห้ามเข้าห้องเด็ดขาด", "ใช้เฉพาะตอนสั่งอาหาร", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"]
-    },
-    {
-      id: "G16", cat: "pharmacy", gif: "./1798856725871_g16.gif", audio: "./audio/G16.mp3",
-      word: "У меня́ боли́т голова́", read: "อู มี-เนีย บอ-ลีต กอ-ลา-วา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกอาการปวดหัวกับเพื่อนหรือเภสัชกร — ถ้าอาการรุนแรงให้เล่ารายละเอียดเพิ่ม",
-      target: ["ปวดหัว / ไม่ค่อยสบาย", "ใช้บอกอาการกับเพื่อนหรือเภสัชกร", "ถ้าอาการหนักควรบอกรายละเอียดเพิ่ม"],
-      bank: ["ปวดหัว / ไม่ค่อยสบาย", "ใช้บอกอาการกับเพื่อนหรือเภสัชกร", "ถ้าอาการหนักควรบอกรายละเอียดเพิ่ม", "ปวดท้องหลังกินข้าว", "ใช้เฉพาะตอนสั่งเมนูของหวาน", "ขอใบเสร็จค่าที่พัก", "ห้ามใช้กับเภสัชกร", "ถามทางไปชานชาลา", "ยาลดน้ำมูกแบบพ่น"]
-    },
-    {
-      id: "G17", cat: "pharmacy", gif: "./1798856725871_g17.gif", audio: "./audio/G17.mp3",
-      word: "Мне ну́жен врач", read: "มเนีย นู-เจน วรัช",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอพบหมอหรือความช่วยเหลือทางการแพทย์ — ระบุสถานที่หรืออาการเพิ่มได้ถ้าฉุกเฉิน",
-      target: ["ขอพบหมอ / ต้องการความช่วยเหลือทางการแพทย์", "ใช้ได้ทุกสถานการณ์ฉุกเฉินหรือป่วยหนัก", "ควรบอกอาการหรือสถานที่เพิ่มถ้าทำได้"],
-      bank: ["ขอพบหมอ / ต้องการความช่วยเหลือทางการแพทย์", "ใช้ได้ทุกสถานการณ์ฉุกเฉินหรือป่วยหนัก", "ควรบอกอาการหรือสถานที่เพิ่มถ้าทำได้", "ขอเปลี่ยนโต๊ะริมหน้าต่าง", "ใช้เฉพาะตอนซ้อมบทละคร", "ขอซื้อยาอมแก้ไอ", "ใช้ได้แค่ตอนตรวจสุขภาพประจำปี", "ถามเวลาที่รถเมล์ออก", "ไม่ต้องบอกอาการใด ๆ ทั้งสิ้น"]
-    },
-    {
-      id: "G18", cat: "pharmacy", gif: "./1798856725871_g18.gif", audio: "./audio/G18.mp3",
-      word: "Где апте́ка?", read: "กเดีย อัป-เตีย-กา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาร้านขายยาใกล้ตัว — ตั้งใจฟังทิศทางหรือดูแผนที่ตามหลัง",
-      target: ["ถามหาร้านขายยา", "ใช้กับคนในพื้นที่หรือเจ้าหน้าที่", "ฟังคำตอบทิศทางให้ชัดหลังถาม"],
-      bank: ["ถามหาร้านขายยา", "ใช้กับคนในพื้นที่หรือเจ้าหน้าที่", "ฟังคำตอบทิศทางให้ชัดหลังถาม", "ขอเติมน้ำร้อนใส่แก้ว", "ใช้เฉพาะตอนจ่ายค่าหอพัก", "ถามราคาซิมโทรศัพท์", "ห้ามถามเจ้าหน้าที่ในเมือง", "ขอเข้าห้องน้ำในสถานี", "เช็กตารางสอบปลายภาค"]
-    },
-    {
-      id: "G19", cat: "pharmacy", gif: "./1798856725871_g19.gif", audio: "./audio/G19.mp3",
-      word: "От температу́ры", read: "อัต เทม-เป-รา-ตู-รี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกจุดประสงค์ว่าเอายาลดไข้ — อย่าลืมเช็กขนาดยาและข้อห้ามกับเภสัชกร",
-      target: ["ระบุอาการ/จุดประสงค์ตอนซื้อยา", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรเช็กขนาดยาและข้อห้ามกับเภสัชกร"],
-      bank: ["ระบุอาการ/จุดประสงค์ตอนซื้อยา", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรเช็กขนาดยาและข้อห้ามกับเภสัชกร", "ขอแลกธนบัตรย่อย", "ใช้เฉพาะตอนรับพัสดุ", "ถามว่ามีที่นั่งว่างไหม", "ไม่ต้องสนใจข้อห้ามใช้ยา", "ขอต่ออายุบัตรนักศึกษา", "สั่งกาแฟไม่ใส่น้ำตาล"]
-    },
-    {
-      id: "G20", cat: "pharmacy", gif: "./1798856725871_g20.gif", audio: "./audio/G20.mp3",
-      word: "Мне лу́чше", read: "มเนีย ลูช-เช",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่ารู้สึกดีขึ้นแล้วหลังพักหรือกินยา — ไม่ได้แปลว่าหายขาดร้อยเปอร์เซ็นต์",
-      target: ["บอกว่ารู้สึกดีขึ้น", "ใช้ตอบเพื่อนหรือหมอหลังพัก/กินยา", "ยังไม่ถือว่าหายขาดร้อยเปอร์เซ็นต์"],
-      bank: ["บอกว่ารู้สึกดีขึ้น", "ใช้ตอบเพื่อนหรือหมอหลังพัก/กินยา", "ยังไม่ถือว่าหายขาดร้อยเปอร์เซ็นต์", "อาการแย่ลงจนเดินไม่ไหว", "ใช้เฉพาะตอนเปิดบัญชีธนาคาร", "ขอเช็กบิลค่าอาหาร", "แปลว่าหายขาด 100% ทันที", "ถามทางไปห้องสมุด", "ขอยืมปากกาสีน้ำเงิน"]
-    },
-    {
-      id: "G21", cat: "food", gif: "./1798856725871_g21.gif", audio: "./audio/G21.mp3",
-      word: "Я хочу́ есть", read: "ยา คา-ชู เยสต์",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่ารู้สึกหิวข้าว — ใช้กับเพื่อนหรือคนคุ้นเคยได้สบาย ส่วนทางการค่อยปรับรูป",
-      target: ["หิวข้าว / อยากกินอาหาร", "ใช้กับเพื่อนหรือคนในหอพักได้เป็นธรรมชาติ", "ถ้าพูดกับคนแปลกหน้าหรือทางการควรเกริ่นเพิ่ม"],
-      bank: ["หิวข้าว / อยากกินอาหาร", "ใช้กับเพื่อนหรือคนในหอพักได้เป็นธรรมชาติ", "ถ้าพูดกับคนแปลกหน้าหรือทางการควรเกริ่นเพิ่ม", "อิ่มจนจุกแล้ว", "ใช้เฉพาะตอนยื่นวีซ่า", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามพูดกับเพื่อนร่วมห้อง", "ขอซื้อตั๋วรถไฟด่วน", "ยาลดไข้สำหรับเด็ก"]
-    },
-    {
-      id: "G22", cat: "food", gif: "./1798856725871_g22.gif", audio: "./audio/G22.mp3",
-      word: "Ско́лько э́то сто́ит?", read: "สกอล-กา เอ-ตา สโต-อิต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามราคาของหรืออาหาร — ชี้ไปที่ป้ายหรือสินค้าให้ชัดเพื่อกันเข้าใจผิด",
-      target: ["ถามราคาสิ่งของหรืออาหาร", "ใช้ได้ทั้งร้านค้า โรงอาหาร และตลาด", "ควรชี้หรือระบุชิ้นที่ถามให้ชัดเจน"],
-      bank: ["ถามราคาสิ่งของหรืออาหาร", "ใช้ได้ทั้งร้านค้า โรงอาหาร และตลาด", "ควรชี้หรือระบุชิ้นที่ถามให้ชัดเจน", "ขอส่วนลดครึ่งราคาเสมอ", "ใช้เฉพาะในห้องผ่าตัด", "บอกอาการเจ็บคอ", "ไม่จำเป็นต้องชี้ของที่ถาม", "ขอรหัสเข้าหอพัก", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G23", cat: "food", gif: "./1798856725871_g23.gif", audio: "./audio/G23.mp3",
-      word: "Мне, пожа́луйста, ко́фе", read: "มเนีย ปา-จาลุส-ตา โค-เฟ",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "สั่งกาแฟแบบสุภาพ — เปลี่ยนคำท้ายเป็นชื่อเครื่องดื่มหรืออาหารที่ต้องการได้",
-      target: ["สั่งกาแฟอย่างสุภาพ", "ใช้ได้ตามคาเฟ่ ร้านอาหาร และเคาน์เตอร์", "เปลี่ยนคำท้ายเป็นรายการอื่นตามบริบทได้"],
-      bank: ["สั่งกาแฟอย่างสุภาพ", "ใช้ได้ตามคาเฟ่ ร้านอาหาร และเคาน์เตอร์", "เปลี่ยนคำท้ายเป็นรายการอื่นตามบริบทได้", "ขอคืนเงินค่ากาแฟทั้งหมด", "ใช้เฉพาะตอนลงรถเมล์", "ห้ามเปลี่ยนคำท้ายเด็ดขาด", "ถามหาร้านขายยา", "ขอต่อสายโทรศัพท์", "บอกเวลาที่รถมาถึง"]
-    },
-    {
-      id: "G24", cat: "food", gif: "./1798856725871_g24.gif", audio: "./audio/G24.mp3",
-      word: "С собо́й, пожа́луйста", read: "ส ซา-บอย ปา-จาลุส-ตา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกพนักงานว่าเอากลับบ้าน — พูดย้ำตอนสั่งเพื่อไม่ให้จัดลงจานกินที่ร้าน",
-      target: ["สั่งกลับบ้าน / ห่อกลับ", "ใช้กับร้านอาหาร คาเฟ่ หรือเบเกอรี", "ควรบอกตั้งแต่ตอนสั่งหรือก่อนคิดเงิน"],
-      bank: ["สั่งกลับบ้าน / ห่อกลับ", "ใช้กับร้านอาหาร คาเฟ่ หรือเบเกอรี", "ควรบอกตั้งแต่ตอนสั่งหรือก่อนคิดเงิน", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "บอกว่ารอตอนจ่ายเงินทีหลัง", "ถามอาการแพ้ยา", "ขอเปลี่ยนสายรถไฟ", "สวัสดีตอนบ่าย"]
-    },
-    {
-      id: "G25", cat: "food", gif: "./1798856725871_g25.gif", audio: "./audio/G25.mp3",
-      word: "Счёт, пожа́луйста", read: "สชอต ปา-จาลุส-ตา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "เรียกเก็บเงินหลังกินเสร็จ — เตรียมเงินสดหรือบัตรให้พร้อมหลังเรียก",
-      target: ["ขอเช็กบิล / เรียกเก็บเงิน", "ใช้ในร้านอาหารหรือคาเฟ่หลังทานเสร็จ", "เตรียมวิธีชำระเงินให้พร้อมหลังเรียก"],
-      bank: ["ขอเช็กบิล / เรียกเก็บเงิน", "ใช้ในร้านอาหารหรือคาเฟ่หลังทานเสร็จ", "เตรียมวิธีชำระเงินให้พร้อมหลังเรียก", "ขอเติมเมนูเพิ่มอีกสามอย่าง", "ใช้เฉพาะตอนขึ้นลิฟต์", "ไม่ต้องเตรียมเงินหรือบัตร", "ถามหาป้ายรถเมล์", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"]
-    },
-    {
-      id: "G26", cat: "transit", gif: "./1798856725871_g26.gif", audio: "./audio/G26.mp3",
-      word: "Кото́рый час?", read: "กา-โต-รี ชัส",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามเวลาแบบเป็นกันเอง — ใช้กับเพื่อนหรือคนเดินผ่านได้ แต่ถ้าเป็นทางการค่อยปรับรูป",
-      target: ["ถามว่าตอนนี้กี่โมงแล้ว", "ใช้กับเพื่อนหรือคนทั่วไปในชีวิตประจำวัน", "ฟังคำตอบตัวเลขและคำบอกช่วงเวลาให้ชัด"],
-      bank: ["ถามว่าตอนนี้กี่โมงแล้ว", "ใช้กับเพื่อนหรือคนทั่วไปในชีวิตประจำวัน", "ฟังคำตอบตัวเลขและคำบอกช่วงเวลาให้ชัด", "ขอเพิ่มน้ำแข็งในแก้ว", "ใช้เฉพาะตอนยื่นใบลาออก", "ถามราคาซุปประจำวัน", "ไม่ต้องฟังตัวเลขคำตอบ", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอห่ออาหารกลับบ้าน"]
-    },
-    {
-      id: "G27", cat: "transit", gif: "./1798856725871_g27.gif", audio: "./audio/G27.mp3",
-      word: "Где остано́вка?", read: "กเดีย อัส-ตา-นอฟ-กา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาป้ายรถเมล์หรือจุดจอด — ระบุสายรถเพิ่มได้ถ้ากำลังตามหาสายเฉพาะ",
-      target: ["ถามหาป้ายรถเมล์หรือจุดจอด", "ใช้ในเมืองหรือรอบแคมปัสตอนเดินทาง", "ควรดูทิศทางที่คนชี้ประกอบกัน"],
-      bank: ["ถามหาป้ายรถเมล์หรือจุดจอด", "ใช้ในเมืองหรือรอบแคมปัสตอนเดินทาง", "ควรดูทิศทางที่คนชี้ประกอบกัน", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์", "ห้ามดูทิศทางที่คนชี้", "ถามอาการปวดหัว", "ขอเปลี่ยนขนาดเสื้อ", "นัดเวลาเข้าแล็บ"]
-    },
-    {
-      id: "G28", cat: "transit", gif: "./1798856725871_g28.gif", audio: "./audio/G28.mp3",
-      word: "Э́тот авто́бус идёт до...?", read: "เอ-ตัต อัฟ-โต-บุส อี-ดยอต ดา...",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "เช็กว่าสายนี้ไปถึงปลายทางที่ต้องการไหม — ตรงจุด `...` ให้เติมชื่อสถานที่หรือป้าย",
-      target: ["ถามว่ารถเมล์คันนี้ไปถึงปลายทางที่ระบุหรือไม่", "ใช้ก่อนขึ้นรถหรือหน้าป้ายจอด", "ต้องเติมชื่อสถานที่หรือจุดหมายต่อท้าย"],
-      bank: ["ถามว่ารถเมล์คันนี้ไปถึงปลายทางที่ระบุหรือไม่", "ใช้ก่อนขึ้นรถหรือหน้าป้ายจอด", "ต้องเติมชื่อสถานที่หรือจุดหมายต่อท้าย", "ห้ามเติมชื่อปลายทางเด็ดขาด", "ใช้เฉพาะตอนสั่งขนมปัง", "บอกว่ารู้สึกหิวข้าว", "ถามหาร้านขายยา", "ขอต่ออายุวีซ่า", "ขอบคุณที่ช่วยถือของ"]
-    },
-    {
-      id: "G29", cat: "transit", gif: "./1798856725871_g29.gif", audio: "./audio/G29.mp3",
-      word: "Вы выхо́дите?", read: "วี วี-โค-ดี-เต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามคนข้างหน้าบนรถหรือทางเดินว่าจะลงไหม — ใช้บ่อยมากบนรถเมล์กับรถไฟใต้ดิน",
-      target: ["ถามผู้โดยสารข้างหน้าว่าจะลงป้ายนี้ไหม", "ใช้บนรถเมล์ รถราง หรือรถไฟใต้ดิน", "พูดพร้อมขยับตัวให้สุภาพไม่เบียดเกินไป"],
-      bank: ["ถามผู้โดยสารข้างหน้าว่าจะลงป้ายนี้ไหม", "ใช้บนรถเมล์ รถราง หรือรถไฟใต้ดิน", "พูดพร้อมขยับตัวให้สุภาพไม่เบียดเกินไป", "ขอสั่งกลับบ้าน", "ใช้เฉพาะตอนตรวจเอกสาร", "เบียดแทรกโดยไม่ต้องพูด", "ถามราคาอาหารจานหลัก", "ขอพบแพทย์ฉุกเฉิน", "บอกเวลาที่ตื่นนอน"]
-    },
-    {
-      id: "G30", cat: "transit", gif: "./1798856725871_g30.gif", audio: "./audio/G30.mp3",
-      word: "Я опозда́ю", read: "ยา อา-ปัส-ดา-ยู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่ากำลังจะไปสาย — ใช้แจ้งเพื่อนหรือนัดหมายได้ทันที ส่วนผู้ชายใช้รูปนี้ได้เลย",
-      target: ["บอกว่าจะไปสาย / มาไม่ทันเวลา", "ใช้แจ้งเพื่อน กลุ่มเรียน หรือนัดหมาย", "ถ้าแจ้งอาจารย์ควรเพิ่มคำขอโทษให้สุภาพขึ้น"],
-      bank: ["บอกว่าจะไปสาย / มาไม่ทันเวลา", "ใช้แจ้งเพื่อน กลุ่มเรียน หรือนัดหมาย", "ถ้าแจ้งอาจารย์ควรเพิ่มคำขอโทษให้สุภาพขึ้น", "ขอเช็กบิลโต๊ะนี้", "ใช้เฉพาะตอนเปิดประตูห้อง", "แปลว่าถึงก่อนเวลานานมาก", "ถามหาร้านขายยา", "ขอรหัสผ่านอินเทอร์เน็ต", "บอกอาการไข้ขึ้น"]
-    },
-    {
-      id: "G31", cat: "money_help", gif: "./1798856725871_g31.gif", audio: "./audio/G31.mp3",
-      word: "Помоги́те, пожа́луйста", read: "ปา-มา-กี-เตีย ปา-จาล-สต้า",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอความช่วยเหลือแบบสุภาพ — ใช้ได้ทั้งกับเจ้าหน้าที่ คนผ่านทาง หรือเพื่อนร่วมชั้น",
-      target: ["ขอความช่วยเหลืออย่างสุภาพ", "ใช้ได้กับเจ้าหน้าที่หรือคนทั่วไป", "ควรบอกต่อว่าให้ช่วยเรื่องอะไร"],
-      bank: ["ขอความช่วยเหลืออย่างสุภาพ", "ใช้ได้กับเจ้าหน้าที่หรือคนทั่วไป", "ควรบอกต่อว่าให้ช่วยเรื่องอะไร", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งของหวาน", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามพูดกับเจ้าหน้าที่เด็ดขาด", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G32", cat: "money_help", gif: "./1798856725871_g32.gif", audio: "./audio/G32.mp3",
-      word: "Мо́жно ка́ртой?", read: "มอช-นา การ์-ตาย",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามว่าจ่ายด้วยบัตรได้ไหม — เผื่อเงินสดไม่พอหรือเครื่องรูดขัดข้อง",
-      target: ["ถามว่ารับชำระด้วยบัตรไหม", "ใช้หน้าเคาน์เตอร์ร้านค้า คาเฟ่ หรือรถ", "ควรพกเงินสดสำรองไว้ด้วยเสมอ"],
-      bank: ["ถามว่ารับชำระด้วยบัตรไหม", "ใช้หน้าเคาน์เตอร์ร้านค้า คาเฟ่ หรือรถ", "ควรพกเงินสดสำรองไว้ด้วยเสมอ", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ไม่ต้องพกเงินสดสำรองเลย", "ถามอาการแพ้ยา", "ขอจองโต๊ะริมหน้าต่าง", "บอกชื่อสายรถไฟใต้ดิน"]
-    },
-    {
-      id: "G33", cat: "money_help", gif: "./1798856725871_g33.gif", audio: "./audio/G33.mp3",
-      word: "У меня́ нет ме́лочи", read: "อู มี-เนีย เนียต เมีย-ลา-ชี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าไม่มีเหรียญหรือแบงก์ย่อย — เจอบ่อยตอนจ่ายค่ารถเมล์หรือซื้อของชิ้นเล็ก",
-      target: ["ไม่มีเหรียญหรือเงินย่อย", "ใช้ตอนจ่ายเงินหน้าเคาน์เตอร์หรือบนรถ", "ควรลองถามขอแลกหรือเตรียมบัตรแทน"],
-      bank: ["ไม่มีเหรียญหรือเงินย่อย", "ใช้ตอนจ่ายเงินหน้าเคาน์เตอร์หรือบนรถ", "ควรลองถามขอแลกหรือเตรียมบัตรแทน", "มีเงินสดเหลือเฟือทุกสกุล", "ใช้เฉพาะตอนเปิดบัญชีธนาคาร", "ห้ามถามขอแลกเงินเด็ดขาด", "ถามหาร้านขายยา", "ขอห่ออาหารกลับบ้าน", "นัดเวลาเข้าแล็บวิศวะ"]
-    },
-    {
-      id: "G34", cat: "money_help", gif: "./1798856725871_g34.gif", audio: "./audio/G34.mp3",
-      word: "Когда́ это закро́ется?", read: "กัก-ดา เอ-ตา ซัก-รอย-เอียต-ซา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามเวลาร้าน อาคาร หรือห้องสมุดปิด — วางแผนเวลาเดินทางกลับหอได้ง่ายขึ้น",
-      target: ["ถามว่าสถานที่นี้ปิดกี่โมง", "ใช้กับร้านค้า ห้องสมุด หรือสำนักงาน", "ฟังตัวเลขเวลาและวันทำการให้ครบ"],
-      bank: ["ถามว่าสถานที่นี้ปิดกี่โมง", "ใช้กับร้านค้า ห้องสมุด หรือสำนักงาน", "ฟังตัวเลขเวลาและวันทำการให้ครบ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนทักทายเพื่อนสนิท", "ไม่ต้องสนใจวันทำการ", "บอกอาการปวดหัว", "ขอซื้อตั๋วไปกลับ", "ถามว่ามีที่นั่งว่างไหม"]
-    },
-    {
-      id: "G35", cat: "money_help", gif: "./1798856725871_g35.gif", audio: "./audio/G35.mp3",
-      word: "Сда́чи не на́до", read: "ซดา-ชี เนีย นา-ดา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกไม่ต้องทอนเงิน — ใช้ระวังนิดนึงเพราะบางร้านหรือบริบทอาจตีความต่างกัน",
-      target: ["ไม่ต้องทอนเงิน", "ใช้ตอนจ่ายเงินในร้านหรือบริการ", "เช็กยอดเงินให้ตรงก่อนพูดเสมอ"],
-      bank: ["ไม่ต้องทอนเงิน", "ใช้ตอนจ่ายเงินในร้านหรือบริการ", "เช็กยอดเงินให้ตรงก่อนพูดเสมอ", "ขอทอนเป็นเหรียญทั้งหมด", "ใช้เฉพาะตอนลงรถเมล์", "ไม่ต้องเช็กยอดเงินก่อน", "ถามทางไปชานชาลา", "บอกว่ารู้สึกหิวข้าว", "ขอยืมปากกาสีดำ"]
-    },
-    {
-      id: "G36", cat: "items", gif: "./1798856725871_g36.gif", audio: "./audio/G36.mp3",
-      word: "Где мои́ ключи́?", read: "กเดีย มา-อี กลู-ชี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหากุญแจห้องหรือกุญแจหอ — เจอบ่อยมากตอนกำลังจะออกจากห้องหรือลงไปข้างล่าง",
-      target: ["ถามหากุญแจของตัวเอง", "ใช้ในหอพัก ห้องเรียน หรือก่อนออกจากบ้าน", "ควรนึกย้อนจุดวางล่าสุดหรือเช็กในกระเป๋า"],
-      bank: ["ถามหากุญแจของตัวเอง", "ใช้ในหอพัก ห้องเรียน หรือก่อนออกจากบ้าน", "ควรนึกย้อนจุดวางล่าสุดหรือเช็กในกระเป๋า", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องเช็กในกระเป๋าเลย", "ถามอาการแพ้ยา", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G37", cat: "items", gif: "./1798856725871_g37.gif", audio: "./audio/G37.mp3",
-      word: "Вот э́то вот", read: "วอต เอ-ตา วอต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ชี้เป้าของที่ต้องการแบบกันเอง — ใช้ได้ทั้งตอนหาของเจอในห้องและตอนชี้สินค้าหน้าเคาน์เตอร์",
-      target: ["ชี้เป้าของชิ้นนี้ / เจอแล้ว", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบกันเอง", "ควรชี้หรือแตะให้ชัดถ้าของอยู่รวมกันเยอะ"],
-      bank: ["ชี้เป้าของชิ้นนี้ / เจอแล้ว", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบกันเอง", "ควรชี้หรือแตะให้ชัดถ้าของอยู่รวมกันเยอะ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนยื่นเอกสารราชการ", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามชี้ของหน้าเคาน์เตอร์", "บอกเวลาที่รถเมล์มาถึง", "ขอซ้ำคำเมื่อฟังไม่ทัน"]
-    },
-    {
-      id: "G38", cat: "items", gif: "./1798856725871_g38.gif", audio: "./audio/G38.mp3",
-      word: "Мо́жно заря́дку?", read: "มอช-นา ซา-เรียด-กู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอยืมสายชาร์จมือถือหรือโน้ตบุ๊ก — เช็กหัวปลั๊กและกำลังไฟก่อนเสียบด้วยเสมอ",
-      target: ["ขอยืมที่ชาร์จ", "ใช้กับเพื่อนร่วมชั้น เพื่อนหอ หรือโต๊ะทำงาน", "ควรเช็กหัวชาร์จให้ตรงกับเครื่องก่อน"],
-      bank: ["ขอยืมที่ชาร์จ", "ใช้กับเพื่อนร่วมชั้น เพื่อนหอ หรือโต๊ะทำงาน", "ควรเช็กหัวชาร์จให้ตรงกับเครื่องก่อน", "ขอคืนเงินค่ามัดจำห้อง", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "เสียบได้ทันทีไม่ต้องเช็กหัว", "บอกอาการปวดหัว", "ถามหาร้านขายยา", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G39", cat: "items", gif: "./1798856725871_g39.gif", audio: "./audio/G39.mp3",
-      word: "Дай, пожа́луйста, ру́чку", read: "ได ปา-จาล-สต้า รูช-กู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอยืมปากกาแบบกันเองแต่สุภาพ — ถ้าคุยกับอาจารย์หรือคนไม่สนิทให้เปลี่ยนเป็น Да́йте",
-      target: ["ขอยืมปากกา", "ใช้กับเพื่อนหรือคนคุ้นเคยในคลาส", "ถ้าคุยกับผู้ใหญ่หรือทางการให้เปลี่ยนเป็น Да́йте"],
-      bank: ["ขอยืมปากกา", "ใช้กับเพื่อนหรือคนคุ้นเคยในคลาส", "ถ้าคุยกับผู้ใหญ่หรือทางการให้เปลี่ยนเป็น Да́йте", "ขอเปลี่ยนสายรถไฟใต้ดิน", "ใช้เฉพาะตอนรับพัสดุ", "ถามว่ามีที่นั่งว่างไหม", "ใช้กับอาจารย์ได้เหมือนเดิมเป๊ะ", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G40", cat: "items", gif: "./1798856725871_g40.gif", audio: "./audio/G40.mp3",
-      word: "Куда́ я положи́л...?", read: "กู-ดา ยา ปา-ลา-จิล",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บ่นกับตัวเองตอนลืมว่าวางของไว้ไหน — รูปนี้ใช้สำหรับผู้ชาย (ถ้าผู้หญิงจะลงท้าย -ла)",
-      target: ["บ่นว่าลืมวางของไว้ที่ไหน", "ใช้พูดกับตัวเองหรือเพื่อนสนิทตอนหาของ", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)"],
-      bank: ["บ่นว่าลืมวางของไว้ที่ไหน", "ใช้พูดกับตัวเองหรือเพื่อนสนิทตอนหาของ", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนขึ้นเวทีสัมมนา", "ถามราคาซิมโทรศัพท์", "ใช้ได้เฉพาะผู้พูดหญิงเท่านั้น", "ขอเข้าห้องน้ำในสถานี", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G41", cat: "routine", gif: "./1798856725871_g41.gif", audio: "./audio/G41.mp3",
-      word: "Я встаю́ в семь", read: "ยา ฟัส-ตา-ยู ฟ เซียม",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกเวลาตื่น/ลุกจากเตียงตอนเช้า — เปลี่ยนตัวเลขเวลาตามตารางเรียนหรือตารางแล็บได้",
-      target: ["ลุกจากเตียงตอนเจ็ดโมงเช้า", "ใช้เล่ากิจวัตรประจำวันกับเพื่อนหรือคนคุ้นเคย", "เปลี่ยนตัวเลขชั่วโมงตามเวลาจริงได้"],
-      bank: ["ลุกจากเตียงตอนเจ็ดโมงเช้า", "ใช้เล่ากิจวัตรประจำวันกับเพื่อนหรือคนคุ้นเคย", "เปลี่ยนตัวเลขชั่วโมงตามเวลาจริงได้", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "ห้ามเปลี่ยนตัวเลขเวลาเด็ดขาด", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"]
-    },
-    {
-      id: "G42", cat: "routine", gif: "./1798856725871_g42.gif", audio: "./audio/G42.mp3",
-      word: "Пойдём пить ко́фе?", read: "ไป-ดยอม ปีต โค-เฟ",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ชวนเพื่อนไปดื่มกาแฟด้วยกัน — กันเองและเป็นธรรมชาติมาก ไม่เหมาะกับชวนอาจารย์",
-      target: ["ชวนไปดื่มกาแฟด้วยกัน", "ใช้กับเพื่อนหรือคนรุ่นเดียวกัน", "ไม่เหมาะกับอาจารย์หรือผู้ใหญ่ที่ยังไม่สนิท"],
-      bank: ["ชวนไปดื่มกาแฟด้วยกัน", "ใช้กับเพื่อนหรือคนรุ่นเดียวกัน", "ไม่เหมาะกับอาจารย์หรือผู้ใหญ่ที่ยังไม่สนิท", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "ใช้ชวนอาจารย์เข้าประชุมได้สบาย", "บอกว่ารู้สึกหิวข้าว", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G43", cat: "routine", gif: "./1798856725871_g43.gif", audio: "./audio/G43.mp3",
-      word: "Я сна́чала умо́юсь", read: "ยา สนา-ชา-ลา อู-โม-ยุส",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกลำดับก่อนทำธุระว่าขอไปล้างหน้าก่อน — ใช้ในหอพักหรือเวลาเพื่อนเร่งออกจากห้อง",
-      target: ["ขอล้างหน้าก่อนทำอย่างอื่น", "ใช้กับเพื่อนร่วมห้องหรือคนคุ้นเคย", "ควรบอกลำดับเวลาให้ชัดถ้ามีนัด"],
-      bank: ["ขอล้างหน้าก่อนทำอย่างอื่น", "ใช้กับเพื่อนร่วมห้องหรือคนคุ้นเคย", "ควรบอกลำดับเวลาให้ชัดถ้ามีนัด", "ขอซื้อตั๋วไปกลับ", "ใช้เฉพาะตอนยื่นใบสมัคร", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าอาบน้ำเสร็จแล้วทั้งหมด", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G44", cat: "routine", gif: "./1798856725871_g44.gif", audio: "./audio/G44.mp3",
-      word: "Пора́ выходи́ть", read: "ปา-รา วี-คา-ดีต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "เตือนจังหวะว่าถึงเวลาออกจากห้องหรือออกจากบ้านแล้ว — ใช้กันสายก่อนไปเรียนหรือขึ้นรถ",
-      target: ["ถึงเวลาต้องออกไปแล้ว", "ใช้เตือนตัวเองหรือเพื่อนก่อนออกจากหอ", "ควรเช็กกุญแจและบัตรก่อนก้าวออก"],
-      bank: ["ถึงเวลาต้องออกไปแล้ว", "ใช้เตือนตัวเองหรือเพื่อนก่อนออกจากหอ", "ควรเช็กกุญแจและบัตรก่อนก้าวออก", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ไม่ต้องเช็กกุญแจก่อนออก", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G45", cat: "routine", gif: "./1798856725871_g45.gif", audio: "./audio/G45.mp3",
-      word: "Дава́й за́втра", read: "ดา-ไว ซาฟ-ตรา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "เลื่อนนัดหรือตกลงทำต่อวันพรุ่งนี้ — กันเองมาก ใช้กับเพื่อนหรือกลุ่มเรียนได้ลื่น",
-      target: ["ตกลงทำต่อหรือเจอกันพรุ่งนี้", "ใช้กับเพื่อนหรือคนคุ้นเคยแบบกันเอง", "ถ้าเลื่อนนัดกับอาจารย์ควรใช้รูปสุภาพกว่า"],
-      bank: ["ตกลงทำต่อหรือเจอกันพรุ่งนี้", "ใช้กับเพื่อนหรือคนคุ้นเคยแบบกันเอง", "ถ้าเลื่อนนัดกับอาจารย์ควรใช้รูปสุภาพกว่า", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "ใช้เลื่อนนัดทางการได้เหมือนเดิม", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G46", cat: "campus", gif: "./1798856725871_g46.gif", audio: "./audio/G46.mp3",
-      word: "Где аудито́рия?", read: "กเดีย อู-ดี-โต-รี-ยา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาห้องเรียนหรือห้องบรรยาย — ระบุหมายเลขห้องเพิ่มได้ถ้าถือตารางเรียนอยู่",
-      target: ["ถามหาห้องเรียนหรือห้องบรรยาย", "ใช้ในอาคารเรียนหรือมหาวิทยาลัย", "ควรระบุเลขห้องหรือชั้นเพิ่มถ้ามี"],
-      bank: ["ถามหาห้องเรียนหรือห้องบรรยาย", "ใช้ในอาคารเรียนหรือมหาวิทยาลัย", "ควรระบุเลขห้องหรือชั้นเพิ่มถ้ามี", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ไม่ต้องดูเลขห้องหรือป้ายอาคาร", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"]
-    },
-    {
-      id: "G47", cat: "campus", gif: "./1798856725871_g47.gif", audio: "./audio/G47.mp3",
-      word: "Когда́ начна́ется па́ра?", read: "กัก-ดา นัช-นา-เยียต-ซา ปา-รา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามว่าคาบเรียนเริ่มกี่โมง — คำว่า па́ра ในมหาลัยรัสเซียคือคาบเรียนยาว (ราว 1.5 ชม.)",
-      target: ["ถามว่าคาบเรียนเริ่มกี่โมง", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "คำว่า па́ра หมายถึงคาบเรียนในมหาลัย"],
-      bank: ["ถามว่าคาบเรียนเริ่มกี่โมง", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "คำว่า па́ра หมายถึงคาบเรียนในมหาลัย", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งกาแฟกลับบ้าน", "ถามอาการแพ้ยา", "แปลว่าเวลาพักเที่ยงจบลงแล้ว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G48", cat: "campus", gif: "./1798856725871_g48.gif", audio: "./audio/G48.mp3",
-      word: "Повтори́те, пожа́луйста", read: "ปัฟ-ตา-รี-เตีย ปา-จาล-สต้า",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอให้อาจารย์หรือเจ้าหน้าที่พูดซ้ำอีกครั้ง — สุภาพและใช้ได้ทั้งในคลาสและหน้าเคาน์เตอร์",
-      target: ["ขอให้พูดซ้ำอีกครั้งอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ และคนทั่วไป", "ควรพูดคู่กับจังหวะฟังไม่ทันหรือจดไม่ทัน"],
-      bank: ["ขอให้พูดซ้ำอีกครั้งอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ และคนทั่วไป", "ควรพูดคู่กับจังหวะฟังไม่ทันหรือจดไม่ทัน", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนลงรถเมล์", "ถามว่าห้องนี้เปิดแอร์ไหม", "ใช้ได้เฉพาะตอนด่าเพื่อนสนิท", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G49", cat: "campus", gif: "./1798856725871_g49.gif", audio: "./audio/G49.mp3",
-      word: "Свобо́дно здесь?", read: "สวา-บอด-นา ซดเยสต์",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามว่าที่นั่งตรงนี้ว่างไหม — ใช้ได้ทั้งในห้องบรรยาย ห้องสมุด และโรงอาหาร",
-      target: ["ถามว่าที่นั่งตรงนี้ว่างไหม", "ใช้ในห้องเรียน ห้องสมุด หรือโรงอาหาร", "ควรดูด้วยว่ามีกระเป๋าหรือของวางจองอยู่ไหม"],
-      bank: ["ถามว่าที่นั่งตรงนี้ว่างไหม", "ใช้ในห้องเรียน ห้องสมุด หรือโรงอาหาร", "ควรดูด้วยว่ามีกระเป๋าหรือของวางจองอยู่ไหม", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "นั่งทับได้ทันทีไม่ต้องรอคำตอบ", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G50", cat: "campus", gif: "./1798856725871_g50.gif", audio: "./audio/G50.mp3",
-      word: "До за́втра!", read: "ดอ ซาฟ-ตรา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ร่ำลาแบบเจอกันพรุ่งนี้ — ใช้ปิดท้ายหลังเลิกคลาสหรือแยกย้ายหน้าอาคารเรียนได้ลื่น",
-      target: ["เจอกันพรุ่งนี้ / ไว้เจอกันใหม่พรุ่งนี้", "ใช้กับเพื่อนหรือคนที่มีนัดเจอกันวันถัดไป", "ไม่เหมาะถ้าไม่ได้จะเจอกันวันพรุ่งนี้จริง"],
-      bank: ["เจอกันพรุ่งนี้ / ไว้เจอกันใหม่พรุ่งนี้", "ใช้กับเพื่อนหรือคนที่มีนัดเจอกันวันถัดไป", "ไม่เหมาะถ้าไม่ได้จะเจอกันวันพรุ่งนี้จริง", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ใช้ได้แม้ไม่เจอกันอีกหลายเดือน", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G51", cat: "pause", gif: "./1798856725871_g51.gif", audio: "./audio/G51.mp3",
-      word: "Так, так, так...", read: "ตัค ตัค ตัค",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "จังหวะนึกไม่ออกหรือกำลังไล่เช็กทีละขั้น — ใช้ถ่วงเวลาให้สมองตั้งหลักก่อนตอบหรือเลือกของ",
-      target: ["จังหวะกำลังคิดหรือไล่เช็กทีละขั้น", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบไม่เป็นทางการ", "ไม่เหมาะใช้เป็นคำตอบปิดท้ายในรายงานทางการ"],
-      bank: ["จังหวะกำลังคิดหรือไล่เช็กทีละขั้น", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบไม่เป็นทางการ", "ไม่เหมาะใช้เป็นคำตอบปิดท้ายในรายงานทางการ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "แปลว่าตัดสินใจจบแล้วทั้งหมด", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"]
-    },
-    {
-      id: "G52", cat: "pause", gif: "./1798856725871_g52.gif", audio: "./audio/G52.mp3",
-      word: "Подожди́, дава́й разберёмся", read: "ปา-ดัช-ดี ดา-ไว ราซ-เบีย-รยอม-ซา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอเบรกนิดนึงแล้วค่อย ๆ ไล่ดูทีละจุด — กันลนเวลาเพื่อนเร่งหรือข้อมูลปนกัน",
-      target: ["ขอรอก่อนแล้วค่อยมาไล่ดูให้เข้าใจ", "ใช้กับเพื่อนหรือกลุ่มทำงานแบบกันเอง", "ถ้าคุยกับอาจารย์ควรปรับรูปให้สุภาพขึ้น"],
-      bank: ["ขอรอก่อนแล้วค่อยมาไล่ดูให้เข้าใจ", "ใช้กับเพื่อนหรือกลุ่มทำงานแบบกันเอง", "ถ้าคุยกับอาจารย์ควรปรับรูปให้สุภาพขึ้น", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งกาแฟกลับบ้าน", "ถามอาการแพ้ยา", "เร่งให้รีบตัดจบโดยไม่ฟัง", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G53", cat: "pause", gif: "./1798856725871_g53.gif", audio: "./audio/G53.mp3",
-      word: "Ага́, вот оно́!", read: "อา-กา วอต อา-โน",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ร้องอ๋อตอนหาของเจอหรือนึกออกแล้ว — ใช้ได้ทั้งตอนหาของในห้องและตอนชี้ให้เพื่อนดู",
-      target: ["นึกออกแล้ว / เจอของที่หาแล้ว", "ใช้ในบทสนทนาทั่วไปหรือตอนหาของ", "ระวังใช้กับผู้ใหญ่หากน้ำเสียงห้วนเกินไป"],
-      bank: ["นึกออกแล้ว / เจอของที่หาแล้ว", "ใช้ในบทสนทนาทั่วไปหรือตอนหาของ", "ระวังใช้กับผู้ใหญ่หากน้ำเสียงห้วนเกินไป", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนลงรถเมล์", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าหาของไม่เจอเลยสักชิ้น", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G54", cat: "pause", gif: "./1798856725871_g54.gif", audio: "./audio/G54.mp3",
-      word: "Вот э́то беру́", read: "วอต เอ-ตา เบ-รู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ชี้เป้าแล้วตัดสินใจเอาชิ้นนี้เลย — ใช้ได้ทั้งหน้าตู้เบเกอรี ร้านของชำ และแผงตลาด",
-      target: ["ตัดสินใจเอาชิ้นนี้ / เลือกอันนี้", "ใช้หน้าเคาน์เตอร์ ร้านค้า หรือตลาด", "ควรชี้หรือแตะตำแหน่งให้ชัดตอนพูด"],
-      bank: ["ตัดสินใจเอาชิ้นนี้ / เลือกอันนี้", "ใช้หน้าเคาน์เตอร์ ร้านค้า หรือตลาด", "ควรชี้หรือแตะตำแหน่งให้ชัดตอนพูด", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "แปลว่าไม่เอาของชิ้นนี้แล้ว", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G55", cat: "pause", gif: "./1798856725871_g55.gif", audio: "./audio/G55.mp3",
-      word: "Секу́ндочку...", read: "เซ-กุน-ดาช-กู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอเวลาสั้น ๆ นิดเดียว — นุ่มและสุภาพกว่า `Подожди́` ใช้คั่นตอนหาไฟล์ หาเงิน หรือนึกคำได้",
-      target: ["ขอเวลานิดนึง / รอสักครู่", "ใช้ได้ทั้งกับเพื่อนและเจ้าหน้าที่ทั่วไป", "เหมาะกับจังหวะสั้น ๆ ไม่ใช่รอนาน"],
-      bank: ["ขอเวลานิดนึง / รอสักครู่", "ใช้ได้ทั้งกับเพื่อนและเจ้าหน้าที่ทั่วไป", "เหมาะกับจังหวะสั้น ๆ ไม่ใช่รอนาน", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ใช้บอกให้รออีกหลายชั่วโมง", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G56", cat: "survival", gif: "./1798856725871_g56.gif", audio: "./audio/G56.mp3",
-      word: "Говори́те поме́дленнее, пожа́луйста", read: "กา-วา-รี-เตีย ปา-เมีย-ดเล-เน-เย ปา-จาล-สต้า",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอให้พูดช้าลงอย่างสุภาพ — ใช้ได้ทั้งกับอาจารย์ เจ้าหน้าที่ และคนในพื้นที่เวลาพูดรัว",
-      target: ["ขอให้พูดช้าลงอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ หรือคนทั่วไป", "ควรใช้ตอนฟังไม่ทันเพราะจังหวะเร็วเกินไป"],
-      bank: ["ขอให้พูดช้าลงอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ หรือคนทั่วไป", "ควรใช้ตอนฟังไม่ทันเพราะจังหวะเร็วเกินไป", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "สั่งให้พูดดังขึ้นจนตะโกน", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G57", cat: "survival", gif: "./1798856725871_g57.gif", audio: "./audio/G57.mp3",
-      word: "Что э́то зна́чит?", read: "ชโต เอ-ตา ซนา-ชิต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามความหมายของคำหรือประโยคที่เพิ่งได้ยิน — ใช้บ่อยมากตอนอ่านป้ายหรือฟังบรรยาย",
-      target: ["ถามว่าคำนี้หรือสิ่งนี้แปลว่าอะไร", "ใช้ได้ทั้งในคลาสเรียนและชีวิตประจำวัน", "ควรชี้คำหรือบริบทที่สงสัยให้ชัด"],
-      bank: ["ถามว่าคำนี้หรือสิ่งนี้แปลว่าอะไร", "ใช้ได้ทั้งในคลาสเรียนและชีวิตประจำวัน", "ควรชี้คำหรือบริบทที่สงสัยให้ชัด", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องระบุคำที่สงสัยเลย", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G58", cat: "survival", gif: "./1798856725871_g58.gif", audio: "./audio/G58.mp3",
-      word: "Мо́жете написа́ть?", read: "มอช-เจ-เตีย นา-ปี-ซาต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอให้เขียนคำ ชื่อสถานที่ หรือตัวเลขลงกระดาษ/มือถือ — ช่วยแก้ขัดตอนฟังสำเนียงไม่ออกได้ไว",
-      target: ["ขอให้ช่วยเขียนเป็นตัวอักษรให้ดู", "ใช้กับเจ้าหน้าที่ คนขายของ หรือเพื่อน", "สะดวกมากเวลาฟังชื่อถนนหรือตัวเลขไม่ออก"],
-      bank: ["ขอให้ช่วยเขียนเป็นตัวอักษรให้ดู", "ใช้กับเจ้าหน้าที่ คนขายของ หรือเพื่อน", "สะดวกมากเวลาฟังชื่อถนนหรือตัวเลขไม่ออก", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าให้ลบข้อความทิ้งทั้งหมด", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G59", cat: "survival", gif: "./1798856725871_g59.gif", audio: "./audio/G59.mp3",
-      word: "Я то́лько учу́ ру́сский", read: "ยา ตอล-กา อู-ชู รุส-กี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกล่วงหน้าว่ากำลังหัดเรียนภาษารัสเซีย — ช่วยให้คู่สนทนาลดความเร็วและใจเย็นขึ้น",
-      target: ["บอกว่ากำลังหัดเรียนภาษารัสเซียอยู่", "ใช้เกริ่นกับคนในพื้นที่ อาจารย์ หรือเจ้าหน้าที่", "ไม่ได้แปลว่าพูดไม่ได้เลย แต่ขอความเข้าใจ"],
-      bank: ["บอกว่ากำลังหัดเรียนภาษารัสเซียอยู่", "ใช้เกริ่นกับคนในพื้นที่ อาจารย์ หรือเจ้าหน้าที่", "ไม่ได้แปลว่าพูดไม่ได้เลย แต่ขอความเข้าใจ", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์", "ถามราคาซิมโทรศัพท์", "แปลว่าจบปริญญาเอกด้านภาษาแล้ว", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G60", cat: "survival", gif: "./1798856725871_g60.gif", audio: "./audio/G60.mp3",
-      word: "Как э́то чита́ется?", read: "กัก เอ-ตา ชี-ตา-เยียต-ซา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามวิธีออกเสียงหรืออ่านคำที่เห็น — เหมาะกับตอนจดคำศัพท์ลงสมุดหรืออ่านป้ายในมอ",
-      target: ["ถามว่าคำนี้อ่านออกเสียงยังไง", "ใช้ในห้องเรียน ห้องสมุด หรือตอนหัดอ่าน", "ควรชี้คำที่ต้องการให้ชัดตอนถาม"],
-      bank: ["ถามว่าคำนี้อ่านออกเสียงยังไง", "ใช้ในห้องเรียน ห้องสมุด หรือตอนหัดอ่าน", "ควรชี้คำที่ต้องการให้ชัดตอนถาม", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าขอแปลเป็นภาษาอังกฤษเท่านั้น", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G61", cat: "tech_repair", gif: "./1798856725871_g61.gif", audio: "./audio/G61.mp3",
-      word: "Э́то не рабо́тает", read: "เอ-ตา เนีย รา-โบ-ตา-เยียต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกสั้น ๆ ว่าอุปกรณ์หรือระบบนี้ไม่ทำงาน — ใช้ได้ทั้งในหอพัก คอมพิวเตอร์ และห้องแล็บ",
-      target: ["อุปกรณ์หรือระบบนี้ใช้งานไม่ได้", "ใช้ได้ทั้งในหอพัก โต๊ะคอม หรือห้องแล็บ", "ควรระบุอาการเพิ่มถ้าต้องเรียกช่าง"],
-      bank: ["อุปกรณ์หรือระบบนี้ใช้งานไม่ได้", "ใช้ได้ทั้งในหอพัก โต๊ะคอม หรือห้องแล็บ", "ควรระบุอาการเพิ่มถ้าต้องเรียกช่าง", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ทำงานลื่นไหลสมบูรณ์แบบแล้ว", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G62", cat: "tech_repair", gif: "./1798856725871_g62.gif", audio: "./audio/G62.mp3",
-      word: "Вы́ключили свет", read: "วี-กลู-ชี-ลี สเวียต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าไฟดับหรือถูกตัดไฟ — ใช้เล่าให้เพื่อนร่วมหอหรือกลุ่มเรียนฟังเวลาทำงานต่อไม่ได้",
-      target: ["ไฟดับ / ถูกตัดไฟ", "ใช้ในหอพัก อาคารเรียน หรือย่านที่พัก", "ควรเช็กเบรกเกอร์หรือประกาศอาคารก่อน"],
-      bank: ["ไฟดับ / ถูกตัดไฟ", "ใช้ในหอพัก อาคารเรียน หรือย่านที่พัก", "ควรเช็กเบรกเกอร์หรือประกาศอาคารก่อน", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "เปิดไฟสว่างทั้งตึกแล้ว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G63", cat: "tech_repair", gif: "./1798856725871_g63.gif", audio: "./audio/G63.mp3",
-      word: "Где розетка?", read: "กเดีย รา-เซียต-กา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาปลั๊กไฟ — สำคัญมากเวลาแบตใกล้หมดในห้องสมุด คาเฟ่ หรือห้องแล็บ",
-      target: ["ถามหาปลั๊กไฟ", "ใช้ในห้องเรียน ห้องสมุด คาเฟ่ หรือหอพัก", "ควรดูแรงดันไฟและหัวปลั๊กก่อนเสียบ"],
-      bank: ["ถามหาปลั๊กไฟ", "ใช้ในห้องเรียน ห้องสมุด คาเฟ่ หรือหอพัก", "ควรดูแรงดันไฟและหัวปลั๊กก่อนเสียบ", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "เสียบได้ทุกแบบไม่ต้องดูแรงดัน", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G64", cat: "tech_repair", gif: "./1798856725871_g64.gif", audio: "./audio/G64.mp3",
-      word: "Мо́жно отвёртку?", read: "มอช-นา อัต-ฟยอร์ต-กู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอยืมไขควง — ใช้ได้ทั้งตอนแกะฝาเคส ซ่อมของเล็ก ๆ ในหอ หรือทำงานแล็บ",
-      target: ["ขอยืมไขควง", "ใช้ในห้องแล็บ โต๊ะช่าง หรือกับเพื่อนหอ", "ควรเช็กขนาดหัวแบนหรือแฉกก่อนใช้"],
-      bank: ["ขอยืมไขควง", "ใช้ในห้องแล็บ โต๊ะช่าง หรือกับเพื่อนหอ", "ควรเช็กขนาดหัวแบนหรือแฉกก่อนใช้", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "ใช้แทนค้อนตอกตะปูได้ทุกกรณี", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G65", cat: "tech_repair", gif: "./1798856725871_g65.gif", audio: "./audio/G65.mp3",
-      word: "На́до перезагрузи́ть", read: "นา-ดา เปีย-เรีย-ซา-กรู-ซีต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าต้องรีสตาร์ตเครื่องหรือระบบ — ใช้ได้ทั้งกับมือถือ คอมพิวเตอร์ และเราเตอร์",
-      target: ["ต้องรีสตาร์ตเครื่องหรือระบบใหม่", "ใช้กับมือถือ คอมพิวเตอร์ หรืออุปกรณ์เครือข่าย", "ควรเซฟงานหรือไฟล์ก่อนกดรีสตาร์ต"],
-      bank: ["ต้องรีสตาร์ตเครื่องหรือระบบใหม่", "ใช้กับมือถือ คอมพิวเตอร์ หรืออุปกรณ์เครือข่าย", "ควรเซฟงานหรือไฟล์ก่อนกดรีสตาร์ต", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ไม่ต้องเซฟไฟล์ก่อนรีสตาร์ตเลย", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G66", cat: "lab_class", gif: "./1798856725871_g66.gif", audio: "./audio/G66.mp3",
-      word: "Мо́жно вы́йти?", read: "มอช-นา วี-ตี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขออนุญาตออกจากห้องเรียนหรือห้องแล็บชั่วคราว — สุภาพและใช้ได้จริงเวลาเข้าคลาส",
-      target: ["ขออนุญาตออกไปข้างนอกห้อง", "ใช้ในห้องเรียนหรือห้องแล็บ", "ควรรอพยักหน้าหรือจังหวะหยุดพูดก่อนลุก"],
-      bank: ["ขออนุญาตออกไปข้างนอกห้อง", "ใช้ในห้องเรียนหรือห้องแล็บ", "ควรรอพยักหน้าหรือจังหวะหยุดพูดก่อนลุก", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ลุกเดินออกได้ทันทีไม่ต้องรอ", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G67", cat: "lab_class", gif: "./1798856725871_g67.gif", audio: "./audio/G67.mp3",
-      word: "Где сда́ть отчёт?", read: "กเดีย สดัต อัต-ชอต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามจุดหรือช่องทางส่งรายงาน/แล็บ — เช็กด้วยว่าต้องส่งกระดาษหรืออัปโหลดระบบ",
-      target: ["ถามที่ส่งรายงานหรือแล็บ", "ใช้กับอาจารย์ เพื่อนร่วมชั้น หรือเจ้าหน้าที่", "ควรเช็กด้วยว่าส่งแบบไฟล์หรือกระดาษ"],
-      bank: ["ถามที่ส่งรายงานหรือแล็บ", "ใช้กับอาจารย์ เพื่อนร่วมชั้น หรือเจ้าหน้าที่", "ควรเช็กด้วยว่าส่งแบบไฟล์หรือกระดาษ", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องเช็กช่องทางส่งเลย", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G68", cat: "lab_class", gif: "./1798856725871_g68.gif", audio: "./audio/G68.mp3",
-      word: "Я не услы́шал", read: "ยา เนีย อู-สลี-ชัล",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าเมื่อกี้ไม่ได้ยิน — รูปนี้ใช้สำหรับผู้พูดชาย (ถ้าผู้หญิงจะลงท้าย -ла)",
-      target: ["เมื่อกี้ไม่ได้ยินที่พูด", "ใช้ในคลาส แล็บ หรือบทสนทนาทั่วไป", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)"],
-      bank: ["เมื่อกี้ไม่ได้ยินที่พูด", "ใช้ในคลาส แล็บ หรือบทสนทนาทั่วไป", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "ใช้ได้เฉพาะผู้พูดหญิงเท่านั้น", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G69", cat: "lab_class", gif: "./1798856725871_g69.gif", audio: "./audio/G69.mp3",
-      word: "Мо́жно прове́рить?", read: "มอช-นา ปรา-เวีย-ริต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอให้อาจารย์หรือเพื่อนช่วยตรวจงาน/วงจร/คำตอบ — สุภาพและใช้บ่อยตอนทำแล็บ",
-      target: ["ขอให้ช่วยตรวจหรือเช็กความถูกต้อง", "ใช้กับอาจารย์ เพื่อน หรือผู้คุมแล็บ", "ควรเตรียมงานหรือไฟล์ให้พร้อมก่อนยื่น"],
-      bank: ["ขอให้ช่วยตรวจหรือเช็กความถูกต้อง", "ใช้กับอาจารย์ เพื่อน หรือผู้คุมแล็บ", "ควรเตรียมงานหรือไฟล์ให้พร้อมก่อนยื่น", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าให้ลบงานทิ้งทั้งหมด", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G70", cat: "lab_class", gif: "./1798856725871_g70.gif", audio: "./audio/G70.mp3",
-      word: "Мы гото́вы", read: "มี กา-โต-วี",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "แจ้งว่ากลุ่มหรือทีมพร้อมแล้ว — ใช้ได้ทั้งตอนพรีเซนต์ ขึ้นแล็บ หรือเริ่มทดลอง",
-      target: ["พร้อมแล้ว (ทั้งกลุ่ม/ทีม)", "ใช้ในห้องแล็บ คลาสเรียน หรือกลุ่มงาน", "ใช้เมื่อเช็กความพร้อมครบทุกคนแล้ว"],
-      bank: ["พร้อมแล้ว (ทั้งกลุ่ม/ทีม)", "ใช้ในห้องแล็บ คลาสเรียน หรือกลุ่มงาน", "ใช้เมื่อเช็กความพร้อมครบทุกคนแล้ว", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่ายังไม่ได้เริ่มเตรียมอะไรเลย", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G71", cat: "direction", gif: "./1798856725871_g71.gif", audio: "./audio/G71.mp3",
-      word: "Иди́те пря́мо", read: "อี-ดี-เตีย เปรีย-มา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "บอกทางว่าเดินตรงไป — ใช้กับคนแปลกหน้าหรือผู้ใหญ่ได้เลย ส่วนกับเพื่อนสนิทอาจลดรูปเป็น Иди́",
-      target: ["เดินตรงไปข้างหน้า", "ใช้บอกทางแบบสุภาพ (พหูพจน์/ทางการ)", "ควรดูป้ายหรือจุดสังเกตประกอบกัน"],
-      bank: ["เดินตรงไปข้างหน้า", "ใช้บอกทางแบบสุภาพ (พหูพจน์/ทางการ)", "ควรดูป้ายหรือจุดสังเกตประกอบกัน", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ให้เลี้ยวกลับหลังหันทันที", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G72", cat: "direction", gif: "./1798856725871_g72.gif", audio: "./audio/G72.mp3",
-      word: "Где вы́ход?", read: "กเดีย วี-คัต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาทางออก — ใช้บ่อยมากในสถานีรถไฟใต้ดิน ห้าง หรืออาคารเรียนขนาดใหญ่",
-      target: ["ถามหาทางออก", "ใช้ในอาคาร สถานี หรือห้างสรรพสินค้า", "ระวังแยกทางออกหลักกับทางออกเชื่อมสายรถ"],
-      bank: ["ถามหาทางออก", "ใช้ในอาคาร สถานี หรือห้างสรรพสินค้า", "ระวังแยกทางออกหลักกับทางออกเชื่อมสายรถ", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "ถามหาห้องเก็บสัมภาระชั่วคราว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G73", cat: "direction", gif: "./1798856725871_g73.gif", audio: "./audio/G73.mp3",
-      word: "Это далеко́?", read: "เอ-ตา ดา-เลีย-โก",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "เช็กระยะทางว่าไกลไหม — ฟังต่อว่าคนบอกหมายถึงเดินเท้าหรือนั่งรถ",
-      target: ["ถามว่าไกลไหม", "ใช้ตอนวางแผนเดินหรือเดินทาง", "ควรฟังต่อว่าเดินเท้าหรือนั่งรถ"],
-      bank: ["ถามว่าไกลไหม", "ใช้ตอนวางแผนเดินหรือเดินทาง", "ควรฟังต่อว่าเดินเท้าหรือนั่งรถ", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าอยู่ติดกันพอดีไม่ต้องก้าว", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G74", cat: "direction", gif: "./1798856725871_g74.gif", audio: "./audio/G74.mp3",
-      word: "Здесь ря́дом", read: "ซดเยสต์ เรีย-ดอม",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าอยู่แถวนี้ใกล้ ๆ — ใช้ได้ทั้งตอบคนถามทางและชี้จุดให้เพื่อนดู",
-      target: ["อยู่ใกล้ ๆ แถวนี้", "ใช้บอกตำแหน่งในบทสนทนาทั่วไป", "ควรระบุจุดอ้างอิงเพิ่มถ้าซอยซับซ้อน"],
-      bank: ["อยู่ใกล้ ๆ แถวนี้", "ใช้บอกตำแหน่งในบทสนทนาทั่วไป", "ควรระบุจุดอ้างอิงเพิ่มถ้าซอยซับซ้อน", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าอยู่คนละเมืองเลย", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G75", cat: "direction", gif: "./1798856725871_g75.gif", audio: "./audio/G75.mp3",
-      word: "На второ́м этаже́", read: "นา ฟตา-โรม เอ-ตา-เฌ",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกตำแหน่งชั้นสอง — ระวังระบบนับชั้นในบางอาคาร/ประเทศที่ต่างกันเล็กน้อย",
-      target: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก"],
-      bank: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าอยู่ชั้นใต้ดินลึกสุด", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G76", cat: "direction", gif: "./1798856725871_g76.gif", audio: "./audio/G76.mp3",
-      word: "На пе́рвом этаже́", read: "นา เปียร์-วัม เอ-ตา-เฌ",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกตำแหน่งชั้นหนึ่ง — ถ้าเป็นตึกฝั่งรัสเซียบางแห่งต้องระวังเทียบกับชั้นล่าง/ชั้นโถงด้วย",
-      target: ["อยู่ที่ชั้นหนึ่ง", "ใช้บอกตำแหน่งในอาคารเรียน หอพัก หรือห้าง", "เช็กป้ายชั้นให้ตรงกับระบบของตึก"],
-      bank: ["อยู่ที่ชั้นหนึ่ง", "ใช้บอกตำแหน่งในอาคารเรียน หอพัก หรือห้าง", "เช็กป้ายชั้นให้ตรงกับระบบของตึก", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าอยู่ชั้นดาดฟ้าเปิดโล่ง", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G77", cat: "direction", gif: "./1798856725871_g77.gif", audio: "./audio/G77.mp3",
-      word: "Наверху́ / внизу́", read: "นา-แวร์-คู / ฟนี-ซู",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกตำแหน่งด้านบนหรือด้านล่าง — ใช้ได้ทั้งในตึก บันได หรือชั้นวางของ",
-      target: ["อยู่ข้างบน / อยู่ข้างล่าง", "ใช้บอกตำแหน่งในอาคารหรือห้องทั่วไป", "ระวังสลับคำตอนรีบชี้เป้า"],
-      bank: ["อยู่ข้างบน / อยู่ข้างล่าง", "ใช้บอกตำแหน่งในอาคารหรือห้องทั่วไป", "ระวังสลับคำตอนรีบชี้เป้า", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "แปลว่าอยู่คนละอาคารเลย", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G78", cat: "direction", gif: "./1798856725871_g78.gif", audio: "./audio/G78.mp3",
-      word: "Напро́тив", read: "นา-ปรอ-ติฟ",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าอยู่ตรงข้าม — สะดวกมากเวลาบอกตำแหน่งห้องแล็บ คาเฟ่ หรือป้ายรถเมล์",
-      target: ["อยู่ตรงข้าม", "ใช้บอกตำแหน่งอาคาร ห้อง หรือร้านค้า", "ควรระบุจุดอ้างอิงหลักคู่ไปด้วย"],
-      bank: ["อยู่ตรงข้าม", "ใช้บอกตำแหน่งอาคาร ห้อง หรือร้านค้า", "ควรระบุจุดอ้างอิงหลักคู่ไปด้วย", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าอยู่ถัดไปสามชั้น", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G79", cat: "direction", gif: "./1798856725871_g79.gif", audio: "./audio/G79.mp3",
-      word: "За угло́м", read: "ซา อุก-ลอม",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าอยู่หัวมุมถัดไป — ใช้บ่อยเวลาบอกทางไปร้านขายยา ตู้กดน้ำ หรือทางเข้าหอ",
-      target: ["อยู่ตรงหัวมุมถัดไป", "ใช้บอกทางในเมืองหรือทางเดินยาว", "ต้องเดินเลี้ยวพ้นมุมก่อนถึงจะเห็น"],
-      bank: ["อยู่ตรงหัวมุมถัดไป", "ใช้บอกทางในเมืองหรือทางเดินยาว", "ต้องเดินเลี้ยวพ้นมุมก่อนถึงจะเห็น", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าอยู่ตรงกลางลานกว้าง", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G80", cat: "direction", gif: "./1798856725871_g80.gif", audio: "./audio/G80.mp3",
-      word: "В конце́ коридо́ра", read: "ฟ กอน-ตเซ คา-รี-โด-รา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าอยู่สุดทางเดิน — เจอบ่อยเวลาหาห้องน้ำ ห้องแล็บ หรือประตูหนีไฟในตึกเรียน",
-      target: ["อยู่สุดทางเดิน", "ใช้บอกตำแหน่งภายในอาคารเรียนหรือหอพัก", "ควรเช็กป้ายเลขห้องอีกครั้งตอนถึงปลายทาง"],
-      bank: ["อยู่สุดทางเดิน", "ใช้บอกตำแหน่งภายในอาคารเรียนหรือหอพัก", "ควรเช็กป้ายเลขห้องอีกครั้งตอนถึงปลายทาง", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าอยู่หน้าลิฟต์ตัวแรก", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G81", cat: "tech_repair", gif: "./1798856725871_g81.gif", audio: "./audio/G81.mp3",
-      word: "Не включа́ется", read: "เนีย ฟกลู-ชา-เยียต-ซา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกสั้น ๆ ว่าเปิดเครื่องไม่ติด — ใช้ได้ทั้งกับมือถือ คอมพิวเตอร์ หรือเครื่องใช้ในหอ",
-      target: ["เปิดเครื่องไม่ติด", "ใช้กับอุปกรณ์ไฟฟ้าหรืออิเล็กทรอนิกส์", "ควรเช็กสายไฟ แบต หรือสวิตช์ก่อน"],
-      bank: ["เปิดเครื่องไม่ติด", "ใช้กับอุปกรณ์ไฟฟ้าหรืออิเล็กทรอนิกส์", "ควรเช็กสายไฟ แบต หรือสวิตช์ก่อน", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "แบตเตอรี่เต็มและทำงานปกติแล้ว", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G82", cat: "tech_repair", gif: "./1798856725871_g82.gif", audio: "./audio/G82.mp3",
-      word: "Плохо́й сигна́л", read: "ปลา-คอ ซิก-นัล",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าสัญญาณอ่อนหรือขาด ๆ หาย ๆ — เจอบ่อยทั้ง Wi-Fi หอพักและมือถือในอาคาร",
-      target: ["สัญญาณอ่อนหรือขาด ๆ หาย ๆ", "ใช้กับ Wi-Fi มือถือ หรือเครือข่าย", "ลองขยับจุดหรือเช็กเราเตอร์ก่อนสรุป"],
-      bank: ["สัญญาณอ่อนหรือขาด ๆ หาย ๆ", "ใช้กับ Wi-Fi มือถือ หรือเครือข่าย", "ลองขยับจุดหรือเช็กเราเตอร์ก่อนสรุป", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "ความเร็วเต็มสปีดไม่สะดุดเลย", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G83", cat: "tech_repair", gif: "./1798856725871_g83.gif", audio: "./audio/G83.mp3",
-      word: "Сел аккумуля́тор", read: "เซล อา-กู-มู-เลีย-ตอร์",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าแบตหมดเกลี้ยง — ใช้ได้ทั้งกับมือถือ โน้ตบุ๊ก หรืออุปกรณ์ในแล็บ",
-      target: ["แบตเตอรี่หมดเกลี้ยง", "ใช้กับอุปกรณ์พกพาหรือเครื่องสำรองไฟ", "ควรเสียบชาร์จหรือเปลี่ยนก้อนก่อนใช้งาน"],
-      bank: ["แบตเตอรี่หมดเกลี้ยง", "ใช้กับอุปกรณ์พกพาหรือเครื่องสำรองไฟ", "ควรเสียบชาร์จหรือเปลี่ยนก้อนก่อนใช้งาน", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าชาร์จเต็มร้อยเปอร์เซ็นต์แล้ว", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G84", cat: "tech_repair", gif: "./1798856725871_g84.gif", audio: "./audio/G84.mp3",
-      word: "Ну́жен ка́бель", read: "นู-เจน กา-เบียล",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าต้องการสายเคเบิล — ระบุชนิดหัวต่อเพิ่มได้ถ้าต้องใช้เฉพาะทาง",
-      target: ["ต้องการสายเคเบิล", "ใช้ในห้องแล็บ โต๊ะคอม หรือร้านอุปกรณ์", "ควรระบุชนิดหัวต่อให้ตรงกับพอร์ต"],
-      bank: ["ต้องการสายเคเบิล", "ใช้ในห้องแล็บ โต๊ะคอม หรือร้านอุปกรณ์", "ควรระบุชนิดหัวต่อให้ตรงกับพอร์ต", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "ไม่ต้องดูชนิดหัวต่อเลยเสียบได้หมด", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G85", cat: "tech_repair", gif: "./1798856725871_g85.gif", audio: "./audio/G85.mp3",
-      word: "Дава́й почи́ним", read: "ดา-ไว ปา-ชี-นิม",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ชวนกันลงมือซ่อม — กันเองและลุย ๆ เหมาะกับเพื่อนร่วมหอหรือทีมทำแล็บ",
-      target: ["ชวนกันซ่อมอุปกรณ์หรือของที่เสีย", "ใช้กับเพื่อนหรือทีมงานแบบกันเอง", "ควรตัดไฟและเช็กความปลอดภัยก่อนเริ่ม"],
-      bank: ["ชวนกันซ่อมอุปกรณ์หรือของที่เสีย", "ใช้กับเพื่อนหรือทีมงานแบบกันเอง", "ควรตัดไฟและเช็กความปลอดภัยก่อนเริ่ม", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าให้โยนทิ้งถังขยะทันที", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G86", cat: "lab_class", gif: "./1798856725871_g86.gif", audio: "./audio/G86.mp3",
-      word: "Мо́жно зада́ть вопро́с?", read: "มอช-นา ซา-ดัต วา-โปรส",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)",
-      note: "ขอถามคำถามอย่างสุภาพ — ใช้ได้ทั้งในเลกเชอร์ ห้องแล็บ หรือตอนคุยกับผู้คุมสอบ",
-      target: ["ขออนุญาตถามคำถาม", "ใช้กับอาจารย์ ผู้บรรยาย หรือเจ้าหน้าที่", "ควรรอจังหวะหยุดพูดก่อนยกมือถาม"],
-      bank: ["ขออนุญาตถามคำถาม", "ใช้กับอาจารย์ ผู้บรรยาย หรือเจ้าหน้าที่", "ควรรอจังหวะหยุดพูดก่อนยกมือถาม", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "แปลว่าขอสั่งยกเลิกคาบเรียน", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G87", cat: "lab_class", gif: "./1798856725871_g87.gif", audio: "./audio/G87.mp3",
-      word: "Где методи́чка?", read: "กเดีย เมีย-โต-ดีช-กา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามหาคู่มือแล็บหรือเอกสารประกอบการเรียน — ศัพท์แคมปัสที่เจอบ่อยมากในมหาลัยรัสเซีย",
-      target: ["ถามหาคู่มือแล็บหรือชีตประกอบการเรียน", "ใช้กับเพื่อนร่วมชั้นหรือผู้คุมแล็บ", "เป็นคำสแลง/คำย่อที่ใช้บ่อยในมหาวิทยาลัย"],
-      bank: ["ถามหาคู่มือแล็บหรือชีตประกอบการเรียน", "ใช้กับเพื่อนร่วมชั้นหรือผู้คุมแล็บ", "เป็นคำสแลง/คำย่อที่ใช้บ่อยในมหาวิทยาลัย", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "แปลว่าขอเปลี่ยนโต๊ะตรวจโรค", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G88", cat: "lab_class", gif: "./1798856725871_g88.gif", audio: "./audio/G88.mp3",
-      word: "Я записа́л", read: "ยา ซา-ปี-ซัล",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกว่าจดบันทึกหรืออัดไว้แล้ว — รูปนี้ใช้กับผู้พูดชาย (ถ้าผู้หญิงจะลงท้าย -ла)",
-      target: ["จดบันทึกหรืออัดไว้เรียบร้อยแล้ว", "ใช้ในคลาสเรียน ห้องแล็บ หรือประชุม", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)"],
-      bank: ["จดบันทึกหรืออัดไว้เรียบร้อยแล้ว", "ใช้ในคลาสเรียน ห้องแล็บ หรือประชุม", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "ใช้ได้เฉพาะผู้พูดหญิงเท่านั้น", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G89", cat: "lab_class", gif: "./1798856725871_g89.gif", audio: "./audio/G89.mp3",
-      word: "Когда́ зачёт?", read: "กัก-ดา ซา-ชอต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามวันสอบเก็บคะแนน/สอบผ่านรายวิชา — ในมหาลัยรัสเซียจะแยกจาก экза́мен (สอบใหญ่)",
-      target: ["ถามวันสอบเก็บคะแนนหรือสอบผ่านรายวิชา", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "ต่างจาก экза́мен ที่มักเป็นสอบใหญ่ปลายภาค"],
-      bank: ["ถามวันสอบเก็บคะแนนหรือสอบผ่านรายวิชา", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "ต่างจาก экза́мен ที่มักเป็นสอบใหญ่ปลายภาค", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าผ่านวิชานี้ได้เกียรตินิยมแล้ว", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G90", cat: "lab_class", gif: "./1798856725871_g90.gif", audio: "./audio/G90.mp3",
-      word: "Переры́в есть?", read: "เปีย-เรีย-รีฟ เยสต์",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามว่ามีพักเบรกไหม — ใช้ได้ทั้งระหว่างคาบเรียนและช่วงทำแล็บยาว ๆ",
-      target: ["ถามว่ามีเวลาพักเบรกไหม", "ใช้ในห้องเรียน ห้องแล็บ หรือเวิร์กช็อป", "ควรเช็กตารางเวลาคาบถัดไปประกอบกัน"],
-      bank: ["ถามว่ามีเวลาพักเบรกไหม", "ใช้ในห้องเรียน ห้องแล็บ หรือเวิร์กช็อป", "ควรเช็กตารางเวลาคาบถัดไปประกอบกัน", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าเลิกเรียนถาวรทั้งเทอมแล้ว", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    },
-    {
-      id: "G91", cat: "pharmacy", gif: "./1798856725871_g91.gif", audio: "./audio/G91.mp3",
-      word: "У меня́ бо́лит го́рло", read: "อู มี-เนีย บอ-ลิต กอร์-ลา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "บอกอาการเจ็บคอ — ใช้ได้ทั้งกับเภสัชกร หมอ หรือเพื่อนร่วมหอเวลาเริ่มเป็นหวัด",
-      target: ["เจ็บคอ", "ใช้บอกอาการกับเภสัชกร หมอ หรือเพื่อน", "ควรบอกระยะเวลาหรือไข้ร่วมด้วยถ้ามี"],
-      bank: ["เจ็บคอ", "ใช้บอกอาการกับเภสัชกร หมอ หรือเพื่อน", "ควรบอกระยะเวลาหรือไข้ร่วมด้วยถ้ามี", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "แปลว่าเสียงใสขึ้นแบบไม่เคยเป็นมาก่อน", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"]
-    },
-    {
-      id: "G92", cat: "pharmacy", gif: "./1798856725871_g92.gif", audio: "./audio/G92.mp3",
-      word: "У меня́ аллерги́я", read: "อู มี-เนีย อา-เลีย-กี-ยา",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "แจ้งว่ามีอาการแพ้ (อาหาร ยา หรือละออง) — ควรระบุสิ่งที่แพ้เพิ่มเพื่อความปลอดภัย",
-      target: ["มีอาการแพ้ / แพ้บางอย่าง", "ใช้กับร้านขายยา ร้านอาหาร หรือแพทย์", "ควรระบุสารหรือยาที่แพ้ให้ชัดเจน"],
-      bank: ["มีอาการแพ้ / แพ้บางอย่าง", "ใช้กับร้านขายยา ร้านอาหาร หรือแพทย์", "ควรระบุสารหรือยาที่แพ้ให้ชัดเจน", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามราคาซิมโทรศัพท์", "แปลว่ากินได้ทุกอย่างโดยไม่เคยแพ้", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"]
-    },
-    {
-      id: "G93", cat: "pharmacy", gif: "./1798856725871_g93.gif", audio: "./audio/G93.mp3",
-      word: "Что-нибу́дь от ка́шля", read: "ชโต-นี-บุต อัต กาช-เลีย",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ขอคำแนะนำยาแก้ไอแบบเปิดกว้าง — ระวังแยกไอแห้งกับไอมีเสมหะก่อนรับยา",
-      target: ["ขอยาแก้ไอสักอย่าง", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรแยกอาการไอแห้งกับไอมีเสมหะด้วย"],
-      bank: ["ขอยาแก้ไอสักอย่าง", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรแยกอาการไอแห้งกับไอมีเสมหะด้วย", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "ไม่ต้องสนใจอาการไอแห้งหรือมีเสมหะ", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"]
-    },
-    {
-      id: "G94", cat: "pharmacy", gif: "./1798856725871_g94.gif", audio: "./audio/G94.mp3",
-      word: "Как принима́ть?", read: "กัก ปรี-นี-มัต",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามวิธีรับประทานยา — เช็กทั้งก่อน/หลังอาหาร จำนวนเม็ด และระยะห่างต่อวันให้ชัวร์",
-      target: ["ถามวิธีรับประทานยา", "ใช้กับเภสัชกรหรือแพทย์หลังได้ยา", "ควรเช็กมื้ออาหารและจำนวนครั้งต่อวันให้ครบ"],
-      bank: ["ถามวิธีรับประทานยา", "ใช้กับเภสัชกรหรือแพทย์หลังได้ยา", "ควรเช็กมื้ออาหารและจำนวนครั้งต่อวันให้ครบ", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าให้เทยาทิ้งทั้งหมดทันที", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"]
-    },
-    {
-      id: "G95", cat: "pharmacy", gif: "./1798856725871_g95.gif", audio: "./audio/G95.mp3",
-      word: "Ну́жен реце́пт?", read: "นู-เจน เรีย-ตเซปต์",
-      hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)",
-      note: "ถามว่ายานี้ต้องใช้ใบสั่งแพทย์ไหม — สำคัญมากเวลาซื้อยาในรัสเซียเพราะหลายตัวคุมเข้ม",
-      target: ["ถามว่าต้องใช้ใบสั่งแพทย์ไหม", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ยาหลายชนิดในรัสเซียต้องมีใบสั่งแพทย์"],
-      bank: ["ถามว่าต้องใช้ใบสั่งแพทย์ไหม", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ยาหลายชนิดในรัสเซียต้องมีใบสั่งแพทย์", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าขอใบเสร็จค่าหอพักย้อนหลัง", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"]
-    }
-    ];
+    { id: "G1", cat: "greeting", word: "Приве́т!", read: "ปรี-เวียต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)", note: "ดูท่าโบกมือในสวนแล้วเลือกให้ตรงบริบท ระวังตัวหลอกสายทางการ", target: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์"], bank: ["สวัสดี (กันเอง)", "ใช้กับเพื่อน / คนรุ่นเดียวกัน", "ห้ามใช้กับผู้ใหญ่ / อาจารย์", "สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / คนแปลกหน้า", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G2", cat: "reaction", word: "Как дела́?", read: "กัค เด-ลา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)", note: "จังหวะถามไถ่ว่าสบายดีไหมบนม้านั่งในสวน — ใช้กับเพื่อนหรือคนคุ้นเคย", target: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ"], bank: ["สบายดีไหม (คำถามเปิด)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานทางการ", "คุณชื่ออะไร / ฉันชื่อ...", "ใช้กับคนแปลกหน้า / ตำรวจ", "ขอโทษนะ / ไม่เป็นไร", "ราคาเท่าไหร่ / แพงมาก", "ช่วยด้วย / รีบมา", "ราตรีสวัสดิ์ / ฝันดี"] },
+    { id: "G3", cat: "reaction", word: "Отли́чно!", read: "อัต-ลีช-นา", hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)", note: "คำตอบรับแบบสดใสว่าเยี่ยมมาก — ใช้ตอบเพื่อนหรือคนคุ้นเคยได้ลื่น แต่ถ้าเป็นรายงานทางการมักใช้คำเต็มรูปกว่า", target: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ"], bank: ["เยี่ยมเลย / สุดยอด (ตอบรับ)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับรายงานหรือเอกสารทางการ", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"] },
+    { id: "G4", cat: "reaction", word: "Хорошо́!", read: "คะ-รอ-โช", hint: "จับชิปภาษาไทยให้ครบทั้งระดับอารมณ์ การใช้งาน และข้อควรระวัง (3 ชิป)", note: "คำตอบรับว่าโอเค/ดีนะ — นุ่มและกลางกว่า Отли́чно! ใช้ได้ทั้งตอบเพื่อนและบทสนทนาทั่วไป", target: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)"], bank: ["โอเค / ดีนะ (ตอบรับ)", "ใช้ได้ทั้งกับเพื่อนและคนทั่วไป", "ไม่สดใสจัดเท่า Отли́чно! (โทนกลาง ๆ บวก)", "สบายดีไหม (คำถามเปิด)", "ลาก่อน (กันเอง)", "ขอโทษนะ", "ขอบคุณมาก", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"] },
+    { id: "G5", cat: "greeting", word: "Здра́вствуйте!", read: "ซดราฟ-สต์วุย-เตีย", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ทักทายอาจารย์หรือผู้ใหญ่หน้าห้องเรียน — สุภาพและเป็นทางการมาก", target: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)"], bank: ["สวัสดี (ทางการมาก)", "ใช้กับผู้ใหญ่ / อาจารย์ / คนแปลกหน้า", "ไม่เหมาะกับเพื่อนสนิท (ดูห่างเหิน)", "สวัสดี (กันเองมาก)", "ใช้กับเพื่อนรุ่นเดียวกัน", "ลาก่อน (กันเอง)", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G6", cat: "greeting", word: "Пока́!", read: "ปา-กา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสนิท และข้อควรระวัง (3 ชิป)", note: "โบกมือลาเพื่อนในสวนช่วงเย็น — กันเองมาก ไม่เหมาะกับผู้ใหญ่หรืออาจารย์", target: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย"], bank: ["ลาก่อน / บ๊ายบาย (กันเอง)", "ใช้กับเพื่อน / คนคุ้นเคย", "ไม่เหมาะกับอาจารย์ / เจ้านาย", "ลาก่อน (สุภาพมาก)", "ใช้ในที่ประชุมทางการ", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G7", cat: "greeting", word: "До свида́ния!", read: "ดอ สวี-ดา-นียา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ร่ำลาอาจารย์ ผู้ใหญ่ หรือเจ้าหน้าที่หลังจบธุระ — สุภาพและเป็นทางการกว่า Пока́!", target: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท"], bank: ["ลาก่อน (สุภาพ / ทางการ)", "ใช้กับอาจารย์ / ผู้ใหญ่ / เจ้าหน้าที่", "ฟังดูห่างเหินถ้าใช้กับเพื่อนสนิท", "บ๊ายบาย (กันเองมาก)", "ใช้กับเพื่อนสนิทในกลุ่มแชท", "สวัสดีตอนเช้า", "ขอบคุณมาก", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G8", cat: "polite", word: "Извини́те!", read: "อิซ-วี-นี-เตีย", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ใช้ขอโทษหรือขอทางคนแปลกหน้า ผู้ใหญ่ และเรียกพนักงาน — สุภาพและปลอดภัยสุดในชีวิตจริง", target: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้"], bank: ["ขอโทษ / ขออนุญาต (สุภาพ)", "ใช้กับคนแปลกหน้า / ผู้ใหญ่ / พนักงาน", "ใช้รบกวนถามทางหรือเรียกความสนใจได้", "ขอโทษนะ (กันเองมาก)", "ใช้ด่าหรือไล่คนออกจากทาง", "ขอบคุณมาก (ทางการ)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ราตรีสวัสดิ์"] },
+    { id: "G9", cat: "polite", word: "Спаси́бо!", read: "สปา-ซี-บา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอบคุณแบบมาตรฐานในชีวิตประจำวัน — ใช้ได้ทั้งกับเพื่อน คนรู้จัก และผู้ใหญ่ทั่วไป", target: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное"], bank: ["ขอบคุณ (มาตรฐานทั่วไป)", "ใช้ได้กับทั้งเพื่อนและผู้ใหญ่ทั่วไป", "ถ้าอยากสุภาพจัดในงานทางการให้เพิ่ม Большое / Огромное", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ไม่เป็นไร / ยินดี", "ราตรีสวัสดิ์"] },
+    { id: "G10", cat: "polite", word: "Пожа́луйста!", read: "ปา-จาล-สต้า", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "คู่หูของ Спаси́бо! — ใช้ได้ทั้งตอบรับคำขอบคุณ และใช้ตอนขอร้องอย่างสุภาพ", target: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)"], bank: ["ไม่เป็นไร / ด้วยความยินดี / กรุณา", "ใช้ได้ทั้งกับเพื่อนและผู้ใหญ่ทั่วไป", "ความหมายเปลี่ยนตามบริบท (ตอบขอบคุณ vs ขอร้อง)", "ขอโทษนะ (กันเอง)", "สวัสดี (ทางการมาก)", "ลาก่อน / บ๊ายบาย", "สบายดีไหม", "ขอบคุณมาก", "ราตรีสวัสดิ์"] },
+    { id: "G11", cat: "reply", word: "Да / Нет", read: "ดา / เนียต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ตอบรับหรือปฏิเสธแบบสั้นกระชับ — ชัดเจนแต่ถ้าตอบกับผู้ใหญ่หรือเจ้านาย มักต่อด้วยคำสุภาพเพิ่ม", target: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม"], bank: ["ใช่ / ไม่ใช่", "ใช้ได้ทุกวงสนทนาแบบสั้นกระชับ", "ถ้าคุยกับผู้ใหญ่/ทางการ ควรต่อด้วยคำสุภาพเพิ่ม", "ขอบคุณมาก", "ขอโทษนะ (กันเอง)", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "สบายดีไหม", "ราตรีสวัสดิ์"] },
+    { id: "G12", cat: "intro", word: "Меня́ зову́т...", read: "มี-เนีย ซา-วูต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "แพตเทิร์นแนะนำชื่อตัวเองมาตรฐาน — ใช้ได้ทั้งกับอาจารย์ เพื่อนร่วมชั้น และทำเอกสาร", target: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง"], bank: ["ฉันชื่อ... (แนะนำตัว)", "ใช้ได้ทั้งทางการและกันเอง", "ตามด้วยชื่อจริงของตัวเอง", "คุณชื่ออะไร (คำถาม)", "ห้ามใช้กับอาจารย์", "ลาก่อน / บ๊ายบาย", "ขอบคุณมาก", "ขอโทษนะ", "สบายดีไหม"] },
+    { id: "G13", cat: "survival", word: "Я не понима́ю", read: "ยา เนีย ปา-นี-มา-ยู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ประโยครอดชีวิตตอนฟังไม่ทัน — พูดคู่กับ Повтори́те, пожа́луйста จะยิ่งลื่น", target: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง"], bank: ["ฉันไม่เข้าใจ (ฟังไม่ทัน)", "ใช้ได้ทุกสถานการณ์เวลาสื่อสารติดขัด", "ควรต่อด้วยคำขอซ้ำหรือขอให้พูดช้าลง", "ฉันเข้าใจหมดแล้ว", "ใช้เฉพาะกับเพื่อนสนิท", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "สวัสดีตอนเช้า", "ราตรีสวัสดิ์"] },
+    { id: "G14", cat: "direction", word: "Нале́во / напра́во", read: "นา-เลีย-วา / นา-ปรา-วา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกทิศทางซ้าย-ขวาเวลาถามทางหรือเดินในแคมปัส — เช็กมุมมองตัวเองกับคนบอกให้ดี", target: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด"], bank: ["ไปทางซ้าย / ไปทางขวา", "ใช้ถามทางหรือบอกเส้นทางทั่วไป", "ระวังสับสนมุมซ้าย-ขวาตอนฟังสด", "ข้างบน / ข้างล่าง", "ใช้เฉพาะในห้องเรียน", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G15", cat: "lab_class", word: "Мо́жно войти́?", read: "มอช-นา วอย-ตี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "เคาะประตูแล้วขออนุญาตเข้าห้องเรียนหรือห้องแล็บ — สุภาพ ปลอดภัย และใช้ได้จริงในมหาวิทยาลัย", target: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด"], bank: ["ขออนุญาตเข้าไปได้ไหม", "ใช้กับอาจารย์ / เจ้าหน้าที่ห้องแล็บ", "ควรเคาะประตูหรือรอจังหวะก่อนพูด", "ห้ามเข้าห้องเด็ดขาด", "ใช้เฉพาะตอนสั่งอาหาร", "ขอบคุณมาก", "ลาก่อน / บ๊ายบาย", "ขอโทษนะ", "ราตรีสวัสดิ์"] },
+    { id: "G16", cat: "pharmacy", word: "У меня́ боли́т голова́", read: "อู มี-เนีย บอ-ลีต กอ-ลา-วา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกอาการปวดหัวกับเพื่อนหรือเภสัชกร — ถ้าอาการรุนแรงให้เล่ารายละเอียดเพิ่ม", target: ["ปวดหัว / ไม่ค่อยสบาย", "ใช้บอกอาการกับเพื่อนหรือเภสัชกร", "ถ้าอาการหนักควรบอกรายละเอียดเพิ่ม"], bank: ["ปวดหัว / ไม่ค่อยสบาย", "ใช้บอกอาการกับเพื่อนหรือเภสัชกร", "ถ้าอาการหนักควรบอกรายละเอียดเพิ่ม", "ปวดท้องหลังกินข้าว", "ใช้เฉพาะตอนสั่งเมนูของหวาน", "ขอใบเสร็จค่าที่พัก", "ห้ามใช้กับเภสัชกร", "ถามทางไปชานชาลา", "ยาลดน้ำมูกแบบพ่น"] },
+    { id: "G17", cat: "pharmacy", word: "Мне ну́жен врач", read: "มเนีย นู-เจน วรัช", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอพบหมอหรือความช่วยเหลือทางการแพทย์ — ระบุสถานที่หรืออาการเพิ่มได้ถ้าฉุกเฉิน", target: ["ขอพบหมอ / ต้องการความช่วยเหลือทางการแพทย์", "ใช้ได้ทุกสถานการณ์ฉุกเฉินหรือป่วยหนัก", "ควรบอกอาการหรือสถานที่เพิ่มถ้าทำได้"], bank: ["ขอพบหมอ / ต้องการความช่วยเหลือทางการแพทย์", "ใช้ได้ทุกสถานการณ์ฉุกเฉินหรือป่วยหนัก", "ควรบอกอาการหรือสถานที่เพิ่มถ้าทำได้", "ขอเปลี่ยนโต๊ะริมหน้าต่าง", "ใช้เฉพาะตอนซ้อมบทละคร", "ขอซื้อยาอมแก้ไอ", "ใช้ได้แค่ตอนตรวจสุขภาพประจำปี", "ถามเวลาที่รถเมล์ออก", "ไม่ต้องบอกอาการใด ๆ ทั้งสิ้น"] },
+    { id: "G18", cat: "pharmacy", word: "Где апте́ка?", read: "กเดีย อัป-เตีย-กา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหาร้านขายยาใกล้ตัว — ตั้งใจฟังทิศทางหรือดูแผนที่ตามหลัง", target: ["ถามหาร้านขายยา", "ใช้กับคนในพื้นที่หรือเจ้าหน้าที่", "ฟังคำตอบทิศทางให้ชัดหลังถาม"], bank: ["ถามหาร้านขายยา", "ใช้กับคนในพื้นที่หรือเจ้าหน้าที่", "ฟังคำตอบทิศทางให้ชัดหลังถาม", "ขอเติมน้ำร้อนใส่แก้ว", "ใช้เฉพาะตอนจ่ายค่าหอพัก", "ถามราคาซิมโทรศัพท์", "ห้ามถามเจ้าหน้าที่ในเมือง", "ขอเข้าห้องน้ำในสถานี", "เช็กตารางสอบปลายภาค"] },
+    { id: "G19", cat: "pharmacy", word: "От температу́ры", read: "อัต เทม-เป-รา-ตู-รี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกจุดประสงค์ว่าเอายาลดไข้ — อย่าลืมเช็กขนาดยาและข้อห้ามกับเภสัชกร", target: ["ระบุอาการ/จุดประสงค์ตอนซื้อยา", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรเช็กขนาดยาและข้อห้ามกับเภสัชกร"], bank: ["ระบุอาการ/จุดประสงค์ตอนซื้อยา", "ใช้หน้าเคาน์เตอร์ร้านขายยา", "ควรเช็กขนาดยาและข้อห้ามกับเภสัชกร", "ขอแลกธนบัตรย่อย", "ใช้เฉพาะตอนรับพัสดุ", "ถามว่ามีที่นั่งว่างไหม", "ไม่ต้องสนใจข้อห้ามใช้ยา", "ขอต่ออายุบัตรนักศึกษา", "สั่งกาแฟไม่ใส่น้ำตาล"] },
+    { id: "G20", cat: "pharmacy", word: "Мне лу́чше", read: "มเนีย ลูช-เช", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่ารู้สึกดีขึ้นแล้วหลังพักหรือกินยา — ไม่ได้แปลว่าหายขาดร้อยเปอร์เซ็นต์", target: ["บอกว่ารู้สึกดีขึ้น", "ใช้ตอบเพื่อนหรือหมอหลังพัก/กินยา", "ยังไม่ถือว่าหายขาดร้อยเปอร์เซ็นต์"], bank: ["บอกว่ารู้สึกดีขึ้น", "ใช้ตอบเพื่อนหรือหมอหลังพัก/กินยา", "ยังไม่ถือว่าหายขาดร้อยเปอร์เซ็นต์", "อาการแย่ลงจนเดินไม่ไหว", "ใช้เฉพาะตอนเปิดบัญชีธนาคาร", "ขอเช็กบิลค่าอาหาร", "แปลว่าหายขาด 100% ทันที", "ถามทางไปห้องสมุด", "ขอยืมปากกาสีน้ำเงิน"] },
+    { id: "G21", cat: "food", word: "Я хочу́ есть", read: "ยา คา-ชู เยสต์", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่ารู้สึกหิวข้าว — ใช้กับเพื่อนหรือคนคุ้นเคยได้สบาย ส่วนทางการค่อยปรับรูป", target: ["หิวข้าว / อยากกินอาหาร", "ใช้กับเพื่อนหรือคนในหอพักได้เป็นธรรมชาติ", "ถ้าพูดกับคนแปลกหน้าหรือทางการควรเกริ่นเพิ่ม"], bank: ["หิวข้าว / อยากกินอาหาร", "ใช้กับเพื่อนหรือคนในหอพักได้เป็นธรรมชาติ", "ถ้าพูดกับคนแปลกหน้าหรือทางการควรเกริ่นเพิ่ม", "อิ่มจนจุกแล้ว", "ใช้เฉพาะตอนยื่นวีซ่า", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามพูดกับเพื่อนร่วมห้อง", "ขอซื้อตั๋วรถไฟด่วน", "ยาลดไข้สำหรับเด็ก"] },
+    { id: "G22", cat: "food", word: "Ско́лько э́то сто́ит?", read: "สกอล-กา เอ-ตา สโต-อิต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามราคาของหรืออาหาร — ชี้ไปที่ป้ายหรือสินค้าให้ชัดเพื่อกันเข้าใจผิด", target: ["ถามราคาสิ่งของหรืออาหาร", "ใช้ได้ทั้งร้านค้า โรงอาหาร และตลาด", "ควรชี้หรือระบุชิ้นที่ถามให้ชัดเจน"], bank: ["ถามราคาสิ่งของหรืออาหาร", "ใช้ได้ทั้งร้านค้า โรงอาหาร และตลาด", "ควรชี้หรือระบุชิ้นที่ถามให้ชัดเจน", "ขอส่วนลดครึ่งราคาเสมอ", "ใช้เฉพาะในห้องผ่าตัด", "บอกอาการเจ็บคอ", "ไม่จำเป็นต้องชี้ของที่ถาม", "ขอรหัสเข้าหอพัก", "นัดเวลาส่งการบ้าน"] },
+    { id: "G23", cat: "food", word: "Мне, пожа́луйста, ко́фе", read: "มเนีย ปา-จาลุส-ตา โค-เฟ", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "สั่งกาแฟแบบสุภาพ — เปลี่ยนคำท้ายเป็นชื่อเครื่องดื่มหรืออาหารที่ต้องการได้", target: ["สั่งกาแฟอย่างสุภาพ", "ใช้ได้ตามคาเฟ่ ร้านอาหาร และเคาน์เตอร์", "เปลี่ยนคำท้ายเป็นรายการอื่นตามบริบทได้"], bank: ["สั่งกาแฟอย่างสุภาพ", "ใช้ได้ตามคาเฟ่ ร้านอาหาร และเคาน์เตอร์", "เปลี่ยนคำท้ายเป็นรายการอื่นตามบริบทได้", "ขอคืนเงินค่ากาแฟทั้งหมด", "ใช้เฉพาะตอนลงรถเมล์", "ห้ามเปลี่ยนคำท้ายเด็ดขาด", "ถามหาร้านขายยา", "ขอต่อสายโทรศัพท์", "บอกเวลาที่รถมาถึง"] },
+    { id: "G24", cat: "food", word: "С собо́й, пожа́луйста", read: "ส ซา-บอย ปา-จาลุส-ตา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกพนักงานว่าเอากลับบ้าน — พูดย้ำตอนสั่งเพื่อไม่ให้จัดลงจานกินที่ร้าน", target: ["สั่งกลับบ้าน / ห่อกลับ", "ใช้กับร้านอาหาร คาเฟ่ หรือเบเกอรี", "ควรบอกตั้งแต่ตอนสั่งหรือก่อนคิดเงิน"], bank: ["สั่งกลับบ้าน / ห่อกลับ", "ใช้กับร้านอาหาร คาเฟ่ หรือเบเกอรี", "ควรบอกตั้งแต่ตอนสั่งหรือก่อนคิดเงิน", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "บอกว่ารอตอนจ่ายเงินทีหลัง", "ถามอาการแพ้ยา", "ขอเปลี่ยนสายรถไฟ", "สวัสดีตอนบ่าย"] },
+    { id: "G25", cat: "food", word: "Счёт, пожа́луйста", read: "สชอต ปา-จาลุส-ตา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "เรียกเก็บเงินหลังกินเสร็จ — เตรียมเงินสดหรือบัตรให้พร้อมหลังเรียก", target: ["ขอเช็กบิล / เรียกเก็บเงิน", "ใช้ในร้านอาหารหรือคาเฟ่หลังทานเสร็จ", "เตรียมวิธีชำระเงินให้พร้อมหลังเรียก"], bank: ["ขอเช็กบิล / เรียกเก็บเงิน", "ใช้ในร้านอาหารหรือคาเฟ่หลังทานเสร็จ", "เตรียมวิธีชำระเงินให้พร้อมหลังเรียก", "ขอเติมเมนูเพิ่มอีกสามอย่าง", "ใช้เฉพาะตอนขึ้นลิฟต์", "ไม่ต้องเตรียมเงินหรือบัตร", "ถามหาป้ายรถเมล์", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"] },
+    { id: "G26", cat: "transit", word: "Кото́рый час?", read: "กา-โต-รี ชัส", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามเวลาแบบเป็นกันเอง — ใช้กับเพื่อนหรือคนเดินผ่านได้ แต่ถ้าเป็นทางการค่อยปรับรูป", target: ["ถามว่าตอนนี้กี่โมงแล้ว", "ใช้กับเพื่อนหรือคนทั่วไปในชีวิตประจำวัน", "ฟังคำตอบตัวเลขและคำบอกช่วงเวลาให้ชัด"], bank: ["ถามว่าตอนนี้กี่โมงแล้ว", "ใช้กับเพื่อนหรือคนทั่วไปในชีวิตประจำวัน", "ฟังคำตอบตัวเลขและคำบอกช่วงเวลาให้ชัด", "ขอเพิ่มน้ำแข็งในแก้ว", "ใช้เฉพาะตอนยื่นใบลาออก", "ถามราคาซุปประจำวัน", "ไม่ต้องฟังตัวเลขคำตอบ", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอห่ออาหารกลับบ้าน"] },
+    { id: "G27", cat: "transit", word: "Где остано́вка?", read: "กเดีย อัส-ตา-นอฟ-กา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหาป้ายรถเมล์หรือจุดจอด — ระบุสายรถเพิ่มได้ถ้ากำลังตามหาสายเฉพาะ", target: ["ถามหาป้ายรถเมล์หรือจุดจอด", "ใช้ในเมืองหรือรอบแคมปัสตอนเดินทาง", "ควรดูทิศทางที่คนชี้ประกอบกัน"], bank: ["ถามหาป้ายรถเมล์หรือจุดจอด", "ใช้ในเมืองหรือรอบแคมปัสตอนเดินทาง", "ควรดูทิศทางที่คนชี้ประกอบกัน", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์", "ห้ามดูทิศทางที่คนชี้", "ถามอาการปวดหัว", "ขอเปลี่ยนขนาดเสื้อ", "นัดเวลาเข้าแล็บ"] },
+    { id: "G28", cat: "transit", word: "Э́тот авто́бус идёт до...?", read: "เอ-ตัต อัฟ-โต-บุส อี-ดยอต ดา...", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "เช็กว่าสายนี้ไปถึงปลายทางที่ต้องการไหม — ตรงจุด `...` ให้เติมชื่อสถานที่หรือป้าย", target: ["ถามว่ารถเมล์คันนี้ไปถึงปลายทางที่ระบุหรือไม่", "ใช้ก่อนขึ้นรถหรือหน้าป้ายจอด", "ต้องเติมชื่อสถานที่หรือจุดหมายต่อท้าย"], bank: ["ถามว่ารถเมล์คันนี้ไปถึงปลายทางที่ระบุหรือไม่", "ใช้ก่อนขึ้นรถหรือหน้าป้ายจอด", "ต้องเติมชื่อสถานที่หรือจุดหมายต่อท้าย", "ห้ามเติมชื่อปลายทางเด็ดขาด", "ใช้เฉพาะตอนสั่งขนมปัง", "บอกว่ารู้สึกหิวข้าว", "ถามหาร้านขายยา", "ขอต่ออายุวีซ่า", "ขอบคุณที่ช่วยถือของ"] },
+    { id: "G29", cat: "transit", word: "Вы выхо́дите?", read: "วี วี-โค-ดี-เต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามคนข้างหน้าบนรถหรือทางเดินว่าจะลงไหม — ใช้บ่อยมากบนรถเมล์กับรถไฟใต้ดิน", target: ["ถามผู้โดยสารข้างหน้าว่าจะลงป้ายนี้ไหม", "ใช้บนรถเมล์ รถราง หรือรถไฟใต้ดิน", "พูดพร้อมขยับตัวให้สุภาพไม่เบียดเกินไป"], bank: ["ถามผู้โดยสารข้างหน้าว่าจะลงป้ายนี้ไหม", "ใช้บนรถเมล์ รถราง หรือรถไฟใต้ดิน", "พูดพร้อมขยับตัวให้สุภาพไม่เบียดเกินไป", "ขอสั่งกลับบ้าน", "ใช้เฉพาะตอนตรวจเอกสาร", "เบียดแทรกโดยไม่ต้องพูด", "ถามราคาอาหารจานหลัก", "ขอพบแพทย์ฉุกเฉิน", "บอกเวลาที่ตื่นนอน"] },
+    { id: "G30", cat: "transit", word: "Я опозда́ю", read: "ยา อา-ปัส-ดา-ยู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่ากำลังจะไปสาย — ใช้แจ้งเพื่อนหรือนัดหมายได้ทันที ส่วนผู้ชายใช้รูปนี้ได้เลย", target: ["บอกว่าจะไปสาย / มาไม่ทันเวลา", "ใช้แจ้งเพื่อน กลุ่มเรียน หรือนัดหมาย", "ถ้าแจ้งอาจารย์ควรเพิ่มคำขอโทษให้สุภาพขึ้น"], bank: ["บอกว่าจะไปสาย / มาไม่ทันเวลา", "ใช้แจ้งเพื่อน กลุ่มเรียน หรือนัดหมาย", "ถ้าแจ้งอาจารย์ควรเพิ่มคำขอโทษให้สุภาพขึ้น", "ขอเช็กบิลโต๊ะนี้", "ใช้เฉพาะตอนเปิดประตูห้อง", "แปลว่าถึงก่อนเวลานานมาก", "ถามหาร้านขายยา", "ขอรหัสผ่านอินเทอร์เน็ต", "บอกอาการไข้ขึ้น"] },
+    { id: "G31", cat: "money_help", word: "Помоги́те, пожа́луйста", read: "ปา-มา-กี-เตีย ปา-จาล-สต้า", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขอความช่วยเหลือแบบสุภาพ — ใช้ได้ทั้งกับเจ้าหน้าที่ คนผ่านทาง หรือเพื่อนร่วมชั้น", target: ["ขอความช่วยเหลืออย่างสุภาพ", "ใช้ได้กับเจ้าหน้าที่หรือคนทั่วไป", "ควรบอกต่อว่าให้ช่วยเรื่องอะไร"], bank: ["ขอความช่วยเหลืออย่างสุภาพ", "ใช้ได้กับเจ้าหน้าที่หรือคนทั่วไป", "ควรบอกต่อว่าให้ช่วยเรื่องอะไร", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งของหวาน", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามพูดกับเจ้าหน้าที่เด็ดขาด", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"] },
+    { id: "G32", cat: "money_help", word: "Мо́жно ка́ртой?", read: "มอช-นา การ์-ตาย", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามว่าจ่ายด้วยบัตรได้ไหม — เผื่อเงินสดไม่พอหรือเครื่องรูดขัดข้อง", target: ["ถามว่ารับชำระด้วยบัตรไหม", "ใช้หน้าเคาน์เตอร์ร้านค้า คาเฟ่ หรือรถ", "ควรพกเงินสดสำรองไว้ด้วยเสมอ"], bank: ["ถามว่ารับชำระด้วยบัตรไหม", "ใช้หน้าเคาน์เตอร์ร้านค้า คาเฟ่ หรือรถ", "ควรพกเงินสดสำรองไว้ด้วยเสมอ", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ไม่ต้องพกเงินสดสำรองเลย", "ถามอาการแพ้ยา", "ขอจองโต๊ะริมหน้าต่าง", "บอกชื่อสายรถไฟใต้ดิน"] },
+    { id: "G33", cat: "money_help", word: "У меня́ нет ме́лочи", read: "อู มี-เนีย เนียต เมีย-ลา-ชี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่าไม่มีเหรียญหรือแบงก์ย่อย — เจอบ่อยตอนจ่ายค่ารถเมล์หรือซื้อของชิ้นเล็ก", target: ["ไม่มีเหรียญหรือเงินย่อย", "ใช้ตอนจ่ายเงินหน้าเคาน์เตอร์หรือบนรถ", "ควรลองถามขอแลกหรือเตรียมบัตรแทน"], bank: ["ไม่มีเหรียญหรือเงินย่อย", "ใช้ตอนจ่ายเงินหน้าเคาน์เตอร์หรือบนรถ", "ควรลองถามขอแลกหรือเตรียมบัตรแทน", "มีเงินสดเหลือเฟือทุกสกุล", "ใช้เฉพาะตอนเปิดบัญชีธนาคาร", "ห้ามถามขอแลกเงินเด็ดขาด", "ถามหาร้านขายยา", "ขอห่ออาหารกลับบ้าน", "นัดเวลาเข้าแล็บวิศวะ"] },
+    { id: "G34", cat: "money_help", word: "Когда́ это закро́ется?", read: "กัก-ดา เอ-ตา ซัก-รอย-เอียต-ซา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามเวลาร้าน อาคาร หรือห้องสมุดปิด — วางแผนเวลาเดินทางกลับหอได้ง่ายขึ้น", target: ["ถามว่าสถานที่นี้ปิดกี่โมง", "ใช้กับร้านค้า ห้องสมุด หรือสำนักงาน", "ฟังตัวเลขเวลาและวันทำการให้ครบ"], bank: ["ถามว่าสถานที่นี้ปิดกี่โมง", "ใช้กับร้านค้า ห้องสมุด หรือสำนักงาน", "ฟังตัวเลขเวลาและวันทำการให้ครบ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนทักทายเพื่อนสนิท", "ไม่ต้องสนใจวันทำการ", "บอกอาการปวดหัว", "ขอซื้อตั๋วไปกลับ", "ถามว่ามีที่นั่งว่างไหม"] },
+    { id: "G35", cat: "money_help", word: "Сда́чи не на́до", read: "ซดา-ชี เนีย นา-ดา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกไม่ต้องทอนเงิน — ใช้ระวังนิดนึงเพราะบางร้านหรือบริบทอาจตีความต่างกัน", target: ["ไม่ต้องทอนเงิน", "ใช้ตอนจ่ายเงินในร้านหรือบริการ", "เช็กยอดเงินให้ตรงก่อนพูดเสมอ"], bank: ["ไม่ต้องทอนเงิน", "ใช้ตอนจ่ายเงินในร้านหรือบริการ", "เช็กยอดเงินให้ตรงก่อนพูดเสมอ", "ขอทอนเป็นเหรียญทั้งหมด", "ใช้เฉพาะตอนลงรถเมล์", "ไม่ต้องเช็กยอดเงินก่อน", "ถามทางไปชานชาลา", "บอกว่ารู้สึกหิวข้าว", "ขอยืมปากกาสีดำ"] },
+    { id: "G36", cat: "items", word: "Где мои́ ключи́?", read: "กเดีย มา-อี กลู-ชี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหากุญแจห้องหรือกุญแจหอ — เจอบ่อยมากตอนกำลังจะออกจากห้องหรือลงไปข้างล่าง", target: ["ถามหากุญแจของตัวเอง", "ใช้ในหอพัก ห้องเรียน หรือก่อนออกจากบ้าน", "ควรนึกย้อนจุดวางล่าสุดหรือเช็กในกระเป๋า"], bank: ["ถามหากุญแจของตัวเอง", "ใช้ในหอพัก ห้องเรียน หรือก่อนออกจากบ้าน", "ควรนึกย้อนจุดวางล่าสุดหรือเช็กในกระเป๋า", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องเช็กในกระเป๋าเลย", "ถามอาการแพ้ยา", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G37", cat: "items", word: "Вот э́то вот", read: "วอต เอ-ตา วอต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ชี้เป้าของที่ต้องการแบบกันเอง — ใช้ได้ทั้งตอนหาของเจอในห้องและตอนชี้สินค้าหน้าเคาน์เตอร์", target: ["ชี้เป้าของชิ้นนี้ / เจอแล้ว", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบกันเอง", "ควรชี้หรือแตะให้ชัดถ้าของอยู่รวมกันเยอะ"], bank: ["ชี้เป้าของชิ้นนี้ / เจอแล้ว", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบกันเอง", "ควรชี้หรือแตะให้ชัดถ้าของอยู่รวมกันเยอะ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนยื่นเอกสารราชการ", "ถามว่าห้องนี้เปิดแอร์ไหม", "ห้ามชี้ของหน้าเคาน์เตอร์", "บอกเวลาที่รถเมล์มาถึง", "ขอซ้ำคำเมื่อฟังไม่ทัน"] },
+    { id: "G38", cat: "items", word: "Мо́жно заря́дку?", read: "มอช-นา ซา-เรียด-กู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอยืมสายชาร์จมือถือหรือโน้ตบุ๊ก — เช็กหัวปลั๊กและกำลังไฟก่อนเสียบด้วยเสมอ", target: ["ขอยืมที่ชาร์จ", "ใช้กับเพื่อนร่วมชั้น เพื่อนหอ หรือโต๊ะทำงาน", "ควรเช็กหัวชาร์จให้ตรงกับเครื่องก่อน"], bank: ["ขอยืมที่ชาร์จ", "ใช้กับเพื่อนร่วมชั้น เพื่อนหอ หรือโต๊ะทำงาน", "ควรเช็กหัวชาร์จให้ตรงกับเครื่องก่อน", "ขอคืนเงินค่ามัดจำห้อง", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "เสียบได้ทันทีไม่ต้องเช็กหัว", "บอกอาการปวดหัว", "ถามหาร้านขายยา", "ขอสั่งกลับบ้าน"] },
+    { id: "G39", cat: "items", word: "Дай, пожа́луйста, ру́чку", read: "ได ปา-จาล-สต้า รูช-กู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอยืมปากกาแบบกันเองแต่สุภาพ — ถ้าคุยกับอาจารย์หรือคนไม่สนิทให้เปลี่ยนเป็น Да́йте", target: ["ขอยืมปากกา", "ใช้กับเพื่อนหรือคนคุ้นเคยในคลาส", "ถ้าคุยกับผู้ใหญ่หรือทางการให้เปลี่ยนเป็น Да́йте"], bank: ["ขอยืมปากกา", "ใช้กับเพื่อนหรือคนคุ้นเคยในคลาส", "ถ้าคุยกับผู้ใหญ่หรือทางการให้เปลี่ยนเป็น Да́йте", "ขอเปลี่ยนสายรถไฟใต้ดิน", "ใช้เฉพาะตอนรับพัสดุ", "ถามว่ามีที่นั่งว่างไหม", "ใช้กับอาจารย์ได้เหมือนเดิมเป๊ะ", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G40", cat: "items", word: "Куда́ я положи́л...?", read: "กู-ดา ยา ปา-ลา-จิล", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บ่นกับตัวเองตอนลืมว่าวางของไว้ไหน — รูปนี้ใช้สำหรับผู้ชาย (ถ้าผู้หญิงจะลงท้าย -ла)", target: ["บ่นว่าลืมวางของไว้ที่ไหน", "ใช้พูดกับตัวเองหรือเพื่อนสนิทตอนหาของ", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)"], bank: ["บ่นว่าลืมวางของไว้ที่ไหน", "ใช้พูดกับตัวเองหรือเพื่อนสนิทตอนหาของ", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนขึ้นเวทีสัมมนา", "ถามราคาซิมโทรศัพท์", "ใช้ได้เฉพาะผู้พูดหญิงเท่านั้น", "ขอเข้าห้องน้ำในสถานี", "นัดเวลาส่งการบ้าน"] },
+    { id: "G41", cat: "routine", word: "Я встаю́ в семь", read: "ยา ฟัส-ตา-ยู ฟ เซียม", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกเวลาตื่น/ลุกจากเตียงตอนเช้า — เปลี่ยนตัวเลขเวลาตามตารางเรียนหรือตารางแล็บได้", target: ["ลุกจากเตียงตอนเจ็ดโมงเช้า", "ใช้เล่ากิจวัตรประจำวันกับเพื่อนหรือคนคุ้นเคย", "เปลี่ยนตัวเลขชั่วโมงตามเวลาจริงได้"], bank: ["ลุกจากเตียงตอนเจ็ดโมงเช้า", "ใช้เล่ากิจวัตรประจำวันกับเพื่อนหรือคนคุ้นเคย", "เปลี่ยนตัวเลขชั่วโมงตามเวลาจริงได้", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "ห้ามเปลี่ยนตัวเลขเวลาเด็ดขาด", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"] },
+    { id: "G42", cat: "routine", word: "Пойдём пить ко́фе?", read: "ไป-ดยอม ปีต โค-เฟ", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ชวนเพื่อนไปดื่มกาแฟด้วยกัน — กันเองและเป็นธรรมชาติมาก ไม่เหมาะกับชวนอาจารย์", target: ["ชวนไปดื่มกาแฟด้วยกัน", "ใช้กับเพื่อนหรือคนรุ่นเดียวกัน", "ไม่เหมาะกับอาจารย์หรือผู้ใหญ่ที่ยังไม่สนิท"], bank: ["ชวนไปดื่มกาแฟด้วยกัน", "ใช้กับเพื่อนหรือคนรุ่นเดียวกัน", "ไม่เหมาะกับอาจารย์หรือผู้ใหญ่ที่ยังไม่สนิท", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "ใช้ชวนอาจารย์เข้าประชุมได้สบาย", "บอกว่ารู้สึกหิวข้าว", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G43", cat: "routine", word: "Я сна́чала умо́юсь", read: "ยา สนา-ชา-ลา อู-โม-ยุส", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกลำดับก่อนทำธุระว่าขอไปล้างหน้าก่อน — ใช้ในหอพักหรือเวลาเพื่อนเร่งออกจากห้อง", target: ["ขอล้างหน้าก่อนทำอย่างอื่น", "ใช้กับเพื่อนร่วมห้องหรือคนคุ้นเคย", "ควรบอกลำดับเวลาให้ชัดถ้ามีนัด"], bank: ["ขอล้างหน้าก่อนทำอย่างอื่น", "ใช้กับเพื่อนร่วมห้องหรือคนคุ้นเคย", "ควรบอกลำดับเวลาให้ชัดถ้ามีนัด", "ขอซื้อตั๋วไปกลับ", "ใช้เฉพาะตอนยื่นใบสมัคร", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าอาบน้ำเสร็จแล้วทั้งหมด", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G44", cat: "routine", word: "Пора́ выходи́ть", read: "ปา-รา วี-คา-ดีต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "เตือนจังหวะว่าถึงเวลาออกจากห้องหรือออกจากบ้านแล้ว — ใช้กันสายก่อนไปเรียนหรือขึ้นรถ", target: ["ถึงเวลาต้องออกไปแล้ว", "ใช้เตือนตัวเองหรือเพื่อนก่อนออกจากหอ", "ควรเช็กกุญแจและบัตรก่อนก้าวออก"], bank: ["ถึงเวลาต้องออกไปแล้ว", "ใช้เตือนตัวเองหรือเพื่อนก่อนออกจากหอ", "ควรเช็กกุญแจและบัตรก่อนก้าวออก", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ไม่ต้องเช็กกุญแจก่อนออก", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G45", cat: "routine", word: "Дава́й за́втра", read: "ดา-ไว ซาฟ-ตรา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "เลื่อนนัดหรือตกลงทำต่อวันพรุ่งนี้ — กันเองมาก ใช้กับเพื่อนหรือกลุ่มเรียนได้ลื่น", target: ["ตกลงทำต่อหรือเจอกันพรุ่งนี้", "ใช้กับเพื่อนหรือคนคุ้นเคยแบบกันเอง", "ถ้าเลื่อนนัดกับอาจารย์ควรใช้รูปสุภาพกว่า"], bank: ["ตกลงทำต่อหรือเจอกันพรุ่งนี้", "ใช้กับเพื่อนหรือคนคุ้นเคยแบบกันเอง", "ถ้าเลื่อนนัดกับอาจารย์ควรใช้รูปสุภาพกว่า", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "ใช้เลื่อนนัดทางการได้เหมือนเดิม", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G46", cat: "campus", word: "Где аудито́рия?", read: "กเดีย อู-ดี-โต-รี-ยา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหาห้องเรียนหรือห้องบรรยาย — ระบุหมายเลขห้องเพิ่มได้ถ้าถือตารางเรียนอยู่", target: ["ถามหาห้องเรียนหรือห้องบรรยาย", "ใช้ในอาคารเรียนหรือมหาวิทยาลัย", "ควรระบุเลขห้องหรือชั้นเพิ่มถ้ามี"], bank: ["ถามหาห้องเรียนหรือห้องบรรยาย", "ใช้ในอาคารเรียนหรือมหาวิทยาลัย", "ควรระบุเลขห้องหรือชั้นเพิ่มถ้ามี", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ไม่ต้องดูเลขห้องหรือป้ายอาคาร", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"] },
+    { id: "G47", cat: "campus", word: "Когда́ начна́ется па́ра?", read: "กัก-ดา นัช-นา-เยียต-ซา ปา-รา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามว่าคาบเรียนเริ่มกี่โมง — คำว่า па́ра ในมหาลัยรัสเซียคือคาบเรียนยาว (ราว 1.5 ชม.)", target: ["ถามว่าคาบเรียนเริ่มกี่โมง", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "คำว่า па́ра หมายถึงคาบเรียนในมหาลัย"], bank: ["ถามว่าคาบเรียนเริ่มกี่โมง", "ใช้กับเพื่อนร่วมชั้นหรือกลุ่มเรียน", "คำว่า па́ра หมายถึงคาบเรียนในมหาลัย", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งกาแฟกลับบ้าน", "ถามอาการแพ้ยา", "แปลว่าเวลาพักเที่ยงจบลงแล้ว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G48", cat: "campus", word: "Повтори́те, пожа́луйста", read: "ปัฟ-ตา-รี-เตีย ปา-จาล-สต้า", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขอให้อาจารย์หรือเจ้าหน้าที่พูดซ้ำอีกครั้ง — สุภาพและใช้ได้ทั้งในคลาสและหน้าเคาน์เตอร์", target: ["ขอให้พูดซ้ำอีกครั้งอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ และคนทั่วไป", "ควรพูดคู่กับจังหวะฟังไม่ทันหรือจดไม่ทัน"], bank: ["ขอให้พูดซ้ำอีกครั้งอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ และคนทั่วไป", "ควรพูดคู่กับจังหวะฟังไม่ทันหรือจดไม่ทัน", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนลงรถเมล์", "ถามว่าห้องนี้เปิดแอร์ไหม", "ใช้ได้เฉพาะตอนด่าเพื่อนสนิท", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G49", cat: "campus", word: "Свобо́дно здесь?", read: "สวา-บอด-นา ซดเยสต์", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามว่าที่นั่งตรงนี้ว่างไหม — ใช้ได้ทั้งในห้องบรรยาย ห้องสมุด และโรงอาหาร", target: ["ถามว่าที่นั่งตรงนี้ว่างไหม", "ใช้ในห้องเรียน ห้องสมุด หรือโรงอาหาร", "ควรดูด้วยว่ามีกระเป๋าหรือของวางจองอยู่ไหม"], bank: ["ถามว่าที่นั่งตรงนี้ว่างไหม", "ใช้ในห้องเรียน ห้องสมุด หรือโรงอาหาร", "ควรดูด้วยว่ามีกระเป๋าหรือของวางจองอยู่ไหม", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "นั่งทับได้ทันทีไม่ต้องรอคำตอบ", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G50", cat: "campus", word: "До за́втра!", read: "ดอ ซาฟ-ตรา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ร่ำลาแบบเจอกันพรุ่งนี้ — ใช้ปิดท้ายหลังเลิกคลาสหรือแยกย้ายหน้าอาคารเรียนได้ลื่น", target: ["เจอกันพรุ่งนี้ / ไว้เจอกันใหม่พรุ่งนี้", "ใช้กับเพื่อนหรือคนที่มีนัดเจอกันวันถัดไป", "ไม่เหมาะถ้าไม่ได้จะเจอกันวันพรุ่งนี้จริง"], bank: ["เจอกันพรุ่งนี้ / ไว้เจอกันใหม่พรุ่งนี้", "ใช้กับเพื่อนหรือคนที่มีนัดเจอกันวันถัดไป", "ไม่เหมาะถ้าไม่ได้จะเจอกันวันพรุ่งนี้จริง", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ใช้ได้แม้ไม่เจอกันอีกหลายเดือน", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G51", cat: "pause", word: "Так, так, так...", read: "ตัค ตัค ตัค", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "จังหวะนึกไม่ออกหรือกำลังไล่เช็กทีละขั้น — ใช้ถ่วงเวลาให้สมองตั้งหลักก่อนตอบหรือเลือกของ", target: ["จังหวะกำลังคิดหรือไล่เช็กทีละขั้น", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบไม่เป็นทางการ", "ไม่เหมาะใช้เป็นคำตอบปิดท้ายในรายงานทางการ"], bank: ["จังหวะกำลังคิดหรือไล่เช็กทีละขั้น", "ใช้กับเพื่อนหรือสถานการณ์ทั่วไปแบบไม่เป็นทางการ", "ไม่เหมาะใช้เป็นคำตอบปิดท้ายในรายงานทางการ", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "แปลว่าตัดสินใจจบแล้วทั้งหมด", "บอกอาการปวดหัว", "ขอซ้ำคำเมื่อฟังไม่ทัน"] },
+    { id: "G52", cat: "pause", word: "Подожди́, дава́й разберёмся", read: "ปา-ดัช-ดี ดา-ไว ราซ-เบีย-รยอม-ซา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอเบรกนิดนึงแล้วค่อย ๆ ไล่ดูทีละจุด — กันลนเวลาเพื่อนเร่งหรือข้อมูลปนกัน", target: ["ขอรอก่อนแล้วค่อยมาไล่ดูให้เข้าใจ", "ใช้กับเพื่อนหรือกลุ่มทำงานแบบกันเอง", "ถ้าคุยกับอาจารย์ควรปรับรูปให้สุภาพขึ้น"], bank: ["ขอรอก่อนแล้วค่อยมาไล่ดูให้เข้าใจ", "ใช้กับเพื่อนหรือกลุ่มทำงานแบบกันเอง", "ถ้าคุยกับอาจารย์ควรปรับรูปให้สุภาพขึ้น", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนสั่งกาแฟกลับบ้าน", "ถามอาการแพ้ยา", "เร่งให้รีบตัดจบโดยไม่ฟัง", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G53", cat: "pause", word: "Ага́, вот оно́!", read: "อา-กา วอต อา-โน", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ร้องอ๋อตอนหาของเจอหรือนึกออกแล้ว — ใช้ได้ทั้งตอนหาของในห้องและตอนชี้ให้เพื่อนดู", target: ["นึกออกแล้ว / เจอของที่หาแล้ว", "ใช้ในบทสนทนาทั่วไปหรือตอนหาของ", "ระวังใช้กับผู้ใหญ่หากน้ำเสียงห้วนเกินไป"], bank: ["นึกออกแล้ว / เจอของที่หาแล้ว", "ใช้ในบทสนทนาทั่วไปหรือตอนหาของ", "ระวังใช้กับผู้ใหญ่หากน้ำเสียงห้วนเกินไป", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนลงรถเมล์", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าหาของไม่เจอเลยสักชิ้น", "บอกเวลาที่รถเมล์มาถึง", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G54", cat: "pause", word: "Вот э́то беру́", read: "วอต เอ-ตา เบ-รู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ชี้เป้าแล้วตัดสินใจเอาชิ้นนี้เลย — ใช้ได้ทั้งหน้าตู้เบเกอรี ร้านของชำ และแผงตลาด", target: ["ตัดสินใจเอาชิ้นนี้ / เลือกอันนี้", "ใช้หน้าเคาน์เตอร์ ร้านค้า หรือตลาด", "ควรชี้หรือแตะตำแหน่งให้ชัดตอนพูด"], bank: ["ตัดสินใจเอาชิ้นนี้ / เลือกอันนี้", "ใช้หน้าเคาน์เตอร์ ร้านค้า หรือตลาด", "ควรชี้หรือแตะตำแหน่งให้ชัดตอนพูด", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามราคาซิมโทรศัพท์", "แปลว่าไม่เอาของชิ้นนี้แล้ว", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G55", cat: "pause", word: "Секу́ндочку...", read: "เซ-กุน-ดาช-กู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอเวลาสั้น ๆ นิดเดียว — นุ่มและสุภาพกว่า Подожди́ ใช้คั่นตอนหาไฟล์ หาเงิน หรือนึกคำได้", target: ["ขอเวลานิดนึง / รอสักครู่", "ใช้ได้ทั้งกับเพื่อนและเจ้าหน้าที่ทั่วไป", "เหมาะกับจังหวะสั้น ๆ ไม่ใช่รอนาน"], bank: ["ขอเวลานิดนึง / รอสักครู่", "ใช้ได้ทั้งกับเพื่อนและเจ้าหน้าที่ทั่วไป", "เหมาะกับจังหวะสั้น ๆ ไม่ใช่รอนาน", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ใช้บอกให้รออีกหลายชั่วโมง", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G56", cat: "survival", word: "Говори́те поме́дленнее, пожа́луйста", read: "กา-วา-รี-เตีย ปา-เมีย-ดเล-เน-เย ปา-จาล-สต้า", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขอให้พูดช้าลงอย่างสุภาพ — ใช้ได้ทั้งกับอาจารย์ เจ้าหน้าที่ และคนในพื้นที่เวลาพูดรัว", target: ["ขอให้พูดช้าลงอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ หรือคนทั่วไป", "ควรใช้ตอนฟังไม่ทันเพราะจังหวะเร็วเกินไป"], bank: ["ขอให้พูดช้าลงอย่างสุภาพ", "ใช้ได้กับอาจารย์ เจ้าหน้าที่ หรือคนทั่วไป", "ควรใช้ตอนฟังไม่ทันเพราะจังหวะเร็วเกินไป", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "สั่งให้พูดดังขึ้นจนตะโกน", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G57", cat: "survival", word: "Что э́то зна́чит?", read: "ชโต เอ-ตา ซนา-ชิต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามความหมายของคำหรือประโยคที่เพิ่งได้ยิน — ใช้บ่อยมากตอนอ่านป้ายหรือฟังบรรยาย", target: ["ถามว่าคำนี้หรือสิ่งนี้แปลว่าอะไร", "ใช้ได้ทั้งในคลาสเรียนและชีวิตประจำวัน", "ควรชี้คำหรือบริบทที่สงสัยให้ชัด"], bank: ["ถามว่าคำนี้หรือสิ่งนี้แปลว่าอะไร", "ใช้ได้ทั้งในคลาสเรียนและชีวิตประจำวัน", "ควรชี้คำหรือบริบทที่สงสัยให้ชัด", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องระบุคำที่สงสัยเลย", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G58", cat: "survival", word: "Мо́жете написа́ть?", read: "มอช-เจ-เตีย นา-ปี-ซาต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขอให้เขียนคำ ชื่อสถานที่ หรือตัวเลขลงกระดาษ/มือถือ — ช่วยแก้ขัดตอนฟังสำเนียงไม่ออกได้ไว", target: ["ขอให้ช่วยเขียนเป็นตัวอักษรให้ดู", "ใช้กับเจ้าหน้าที่ คนขายของ หรือเพื่อน", "สะดวกมากเวลาฟังชื่อถนนหรือตัวเลขไม่ออก"], bank: ["ขอให้ช่วยเขียนเป็นตัวอักษรให้ดู", "ใช้กับเจ้าหน้าที่ คนขายของ หรือเพื่อน", "สะดวกมากเวลาฟังชื่อถนนหรือตัวเลขไม่ออก", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าให้ลบข้อความทิ้งทั้งหมด", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"] },
+    { id: "G59", cat: "survival", word: "Я то́лько учу́ ру́сский", read: "ยา ตอล-กา อู-ชู รุส-กี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกล่วงหน้าว่ากำลังหัดเรียนภาษารัสเซีย — ช่วยให้คู่สนทนาลดความเร็วและใจเย็นขึ้น", target: ["บอกว่ากำลังหัดเรียนภาษารัสเซียอยู่", "ใช้เกริ่นกับคนในพื้นที่ อาจารย์ หรือเจ้าหน้าที่", "ไม่ได้แปลว่าพูดไม่ได้เลย แต่ขอความเข้าใจ"], bank: ["บอกว่ากำลังหัดเรียนภาษารัสเซียอยู่", "ใช้เกริ่นกับคนในพื้นที่ อาจารย์ หรือเจ้าหน้าที่", "ไม่ได้แปลว่าพูดไม่ได้เลย แต่ขอความเข้าใจ", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์", "ถามราคาซิมโทรศัพท์", "แปลว่าจบปริญญาเอกด้านภาษาแล้ว", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G60", cat: "survival", word: "Как э́то чита́ется?", read: "กัก เอ-ตา ชี-ตา-เยียต-ซา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามวิธีออกเสียงหรืออ่านคำที่เห็น — เหมาะกับตอนจดคำศัพท์ลงสมุดหรืออ่านป้ายในมอ", target: ["ถามว่าคำนี้อ่านออกเสียงยังไง", "ใช้ในห้องเรียน ห้องสมุด หรือตอนหัดอ่าน", "ควรชี้คำที่ต้องการให้ชัดตอนถาม"], bank: ["ถามว่าคำนี้อ่านออกเสียงยังไง", "ใช้ในห้องเรียน ห้องสมุด หรือตอนหัดอ่าน", "ควรชี้คำที่ต้องการให้ชัดตอนถาม", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าขอแปลเป็นภาษาอังกฤษเท่านั้น", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G61", cat: "tech_repair", word: "Э́то не рабо́тает", read: "เอ-ตา เนีย รา-โบ-ตา-เยียต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกสั้น ๆ ว่าอุปกรณ์หรือระบบนี้ไม่ทำงาน — ใช้ได้ทั้งในหอพัก คอมพิวเตอร์ และห้องแล็บ", target: ["อุปกรณ์หรือระบบนี้ใช้งานไม่ได้", "ใช้ได้ทั้งในหอพัก โต๊ะคอม หรือห้องแล็บ", "ควรระบุอาการเพิ่มถ้าต้องเรียกช่าง"], bank: ["อุปกรณ์หรือระบบนี้ใช้งานไม่ได้", "ใช้ได้ทั้งในหอพัก โต๊ะคอม หรือห้องแล็บ", "ควรระบุอาการเพิ่มถ้าต้องเรียกช่าง", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ทำงานลื่นไหลสมบูรณ์แบบแล้ว", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G62", cat: "tech_repair", word: "Вы́ключили свет", read: "วี-กลู-ชี-ลี สเวียต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่าไฟดับหรือถูกตัดไฟ — ใช้เล่าให้เพื่อนร่วมหอหรือกลุ่มเรียนฟังเวลาทำงานต่อไม่ได้", target: ["ไฟดับ / ถูกตัดไฟ", "ใช้ในหอพัก อาคารเรียน หรือย่านที่พัก", "ควรเช็กเบรกเกอร์หรือประกาศอาคารก่อน"], bank: ["ไฟดับ / ถูกตัดไฟ", "ใช้ในหอพัก อาคารเรียน หรือย่านที่พัก", "ควรเช็กเบรกเกอร์หรือประกาศอาคารก่อน", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "เปิดไฟสว่างทั้งตึกแล้ว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G63", cat: "tech_repair", word: "Где розетка?", read: "กเดีย รา-เซียต-กา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหาปลั๊กไฟ — สำคัญมากเวลาแบตใกล้หมดในห้องสมุด คาเฟ่ หรือห้องแล็บ", target: ["ถามหาปลั๊กไฟ", "ใช้ในห้องเรียน ห้องสมุด คาเฟ่ หรือหอพัก", "ควรดูแรงดันไฟและหัวปลั๊กก่อนเสียบ"], bank: ["ถามหาปลั๊กไฟ", "ใช้ในห้องเรียน ห้องสมุด คาเฟ่ หรือหอพัก", "ควรดูแรงดันไฟและหัวปลั๊กก่อนเสียบ", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "เสียบได้ทุกแบบไม่ต้องดูแรงดัน", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"] },
+    { id: "G64", cat: "tech_repair", word: "Мо́жно отвёртку?", read: "มอช-นา อัต-ฟยอร์ต-กู", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ขอยืมไขควง — ใช้ได้ทั้งตอนแกะฝาเคส ซ่อมของเล็ก ๆ ในหอ หรือทำงานแล็บ", target: ["ขอยืมไขควง", "ใช้ในห้องแล็บ โต๊ะช่าง หรือกับเพื่อนหอ", "ควรเช็กขนาดหัวแบนหรือแฉกก่อนใช้"], bank: ["ขอยืมไขควง", "ใช้ในห้องแล็บ โต๊ะช่าง หรือกับเพื่อนหอ", "ควรเช็กขนาดหัวแบนหรือแฉกก่อนใช้", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "ใช้แทนค้อนตอกตะปูได้ทุกกรณี", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G65", cat: "tech_repair", word: "На́до перезагрузи́ть", read: "นา-ดา เปีย-เรีย-ซา-กรู-ซีต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่าต้องรีสตาร์ตเครื่องหรือระบบ — ใช้ได้ทั้งกับมือถือ คอมพิวเตอร์ และเราเตอร์", target: ["ต้องรีสตาร์ตเครื่องหรือระบบใหม่", "ใช้กับมือถือ คอมพิวเตอร์ หรืออุปกรณ์เครือข่าย", "ควรเซฟงานหรือไฟล์ก่อนกดรีสตาร์ต"], bank: ["ต้องรีสตาร์ตเครื่องหรือระบบใหม่", "ใช้กับมือถือ คอมพิวเตอร์ หรืออุปกรณ์เครือข่าย", "ควรเซฟงานหรือไฟล์ก่อนกดรีสตาร์ต", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "ไม่ต้องเซฟไฟล์ก่อนรีสตาร์ตเลย", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G66", cat: "lab_class", word: "Мо́жно вы́йти?", read: "มอช-นา วี-ตี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขออนุญาตออกจากห้องเรียนหรือห้องแล็บชั่วคราว — สุภาพและใช้ได้จริงเวลาเข้าคลาส", target: ["ขออนุญาตออกไปข้างนอกห้อง", "ใช้ในห้องเรียนหรือห้องแล็บ", "ควรรอพยักหน้าหรือจังหวะหยุดพูดก่อนลุก"], bank: ["ขออนุญาตออกไปข้างนอกห้อง", "ใช้ในห้องเรียนหรือห้องแล็บ", "ควรรอพยักหน้าหรือจังหวะหยุดพูดก่อนลุก", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ลุกเดินออกได้ทันทีไม่ต้องรอ", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G67", cat: "lab_class", word: "Где сда́ть отчёт?", read: "กเดีย สดัต อัต-ชอต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามจุดหรือช่องทางส่งรายงาน/แล็บ — เช็กด้วยว่าต้องส่งกระดาษหรืออัปโหลดระบบ", target: ["ถามที่ส่งรายงานหรือแล็บ", "ใช้กับอาจารย์ เพื่อนร่วมชั้น หรือเจ้าหน้าที่", "ควรเช็กด้วยว่าส่งแบบไฟล์หรือกระดาษ"], bank: ["ถามที่ส่งรายงานหรือแล็บ", "ใช้กับอาจารย์ เพื่อนร่วมชั้น หรือเจ้าหน้าที่", "ควรเช็กด้วยว่าส่งแบบไฟล์หรือกระดาษ", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "บอกว่ารู้สึกหิวข้าว", "ไม่ต้องเช็กช่องทางส่งเลย", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G68", cat: "lab_class", word: "Я не услы́шал", read: "ยา เนีย อู-สลี-ชัล", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่าเมื่อกี้ไม่ได้ยิน — รูปนี้ใช้สำหรับผู้พูดชาย (ถ้าผู้หญิงจะลงท้าย -ла)", target: ["เมื่อกี้ไม่ได้ยินที่พูด", "ใช้ในคลาส แล็บ หรือบทสนทนาทั่วไป", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)"], bank: ["เมื่อกี้ไม่ได้ยินที่พูด", "ใช้ในคลาส แล็บ หรือบทสนทนาทั่วไป", "รูปนี้ใช้กับผู้พูดชาย (ผู้หญิงใช้ -ла)", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "ใช้ได้เฉพาะผู้พูดหญิงเท่านั้น", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"] },
+    { id: "G69", cat: "lab_class", word: "Мо́жно прове́рить?", read: "มอช-นา ปรา-เวีย-ริต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "ขอให้อาจารย์หรือเพื่อนช่วยตรวจงาน/วงจร/คำตอบ — สุภาพและใช้บ่อยตอนทำแล็บ", target: ["ขอให้ช่วยตรวจหรือเช็กความถูกต้อง", "ใช้กับอาจารย์ เพื่อน หรือผู้คุมแล็บ", "ควรเตรียมงานหรือไฟล์ให้พร้อมก่อนยื่น"], bank: ["ขอให้ช่วยตรวจหรือเช็กความถูกต้อง", "ใช้กับอาจารย์ เพื่อน หรือผู้คุมแล็บ", "ควรเตรียมงานหรือไฟล์ให้พร้อมก่อนยื่น", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าให้ลบงานทิ้งทั้งหมด", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G70", cat: "lab_class", word: "Мы гото́вы", read: "มี กา-โต-วี", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "แจ้งว่ากลุ่มหรือทีมพร้อมแล้ว — ใช้ได้ทั้งตอนพรีเซนต์ ขึ้นแล็บ หรือเริ่มทดลอง", target: ["พร้อมแล้ว (ทั้งกลุ่ม/ทีม)", "ใช้ในห้องแล็บ คลาสเรียน หรือกลุ่มงาน", "ใช้เมื่อเช็กความพร้อมครบทุกคนแล้ว"], bank: ["พร้อมแล้ว (ทั้งกลุ่ม/ทีม)", "ใช้ในห้องแล็บ คลาสเรียน หรือกลุ่มงาน", "ใช้เมื่อเช็กความพร้อมครบทุกคนแล้ว", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่ายังไม่ได้เริ่มเตรียมอะไรเลย", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] },
+    { id: "G71", cat: "direction", word: "Иди́те пря́мо", read: "อี-ดี-เตีย เปรีย-มา", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับความสุภาพ และข้อควรระวัง (3 ชิป)", note: "บอกทางว่าเดินตรงไป — ใช้กับคนแปลกหน้าหรือผู้ใหญ่ได้เลย ส่วนกับเพื่อนสนิทอาจลดรูปเป็น Иди́", target: ["เดินตรงไปข้างหน้า", "ใช้บอกทางแบบสุภาพ (พหูพจน์/ทางการ)", "ควรดูป้ายหรือจุดสังเกตประกอบกัน"], bank: ["เดินตรงไปข้างหน้า", "ใช้บอกทางแบบสุภาพ (พหูพจน์/ทางการ)", "ควรดูป้ายหรือจุดสังเกตประกอบกัน", "ขอเช็กบิลโต๊ะนี้ด้วย", "ใช้เฉพาะตอนจ่ายค่าตั๋วรถไฟ", "ถามราคาซิมโทรศัพท์", "ให้เลี้ยวกลับหลังหันทันที", "บอกอาการปวดหัว", "ขอห่อของหวานกลับบ้าน"] },
+    { id: "G72", cat: "direction", word: "Где вы́ход?", read: "กเดีย วี-คัต", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "ถามหาทางออก — ใช้บ่อยมากในสถานีรถไฟใต้ดิน ห้าง หรืออาคารเรียนขนาดใหญ่", target: ["ถามหาทางออก", "ใช้ในอาคาร สถานี หรือห้างสรรพสินค้า", "ระวังแยกทางออกหลักกับทางออกเชื่อมสายรถ"], bank: ["ถามหาทางออก", "ใช้ในอาคาร สถานี หรือห้างสรรพสินค้า", "ระวังแยกทางออกหลักกับทางออกเชื่อมสายรถ", "ขอคืนเงินมัดจำหอพัก", "ใช้เฉพาะตอนลงรถเมล์", "ถามอาการแพ้ยา", "ถามหาห้องเก็บสัมภาระชั่วคราว", "บอกชื่อสายรถไฟใต้ดิน", "ขอต่ออายุบัตรนักศึกษา"] },
+    { id: "G73", cat: "direction", word: "Это далеко́?", read: "เอ-ตา ดา-เลีย-โก", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "เช็กระยะทางว่าไกลไหม — ฟังต่อว่าคนบอกหมายถึงเดินเท้าหรือนั่งรถ", target: ["ถามว่าไกลไหม", "ใช้ตอนวางแผนเดินหรือเดินทาง", "ควรฟังต่อว่าเดินเท้าหรือนั่งรถ"], bank: ["ถามว่าไกลไหม", "ใช้ตอนวางแผนเดินหรือเดินทาง", "ควรฟังต่อว่าเดินเท้าหรือนั่งรถ", "ขอจองห้องประชุมใหญ่", "ใช้เฉพาะตอนตรวจพาสปอร์ต", "ถามว่าห้องนี้เปิดแอร์ไหม", "แปลว่าอยู่ติดกันพอดีไม่ต้องก้าว", "บอกเวลาที่รถเมล์มาถึง", "ขอเปลี่ยนขนาดรองเท้า"] },
+    { id: "G74", cat: "direction", word: "Здесь ря́дом", read: "ซดเยสต์ เรีย-ดอม", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกว่าอยู่แถวนี้ใกล้ ๆ — ใช้ได้ทั้งตอบคนถามทางและชี้จุดให้เพื่อนดู", target: ["อยู่ใกล้ ๆ แถวนี้", "ใช้บอกตำแหน่งในบทสนทนาทั่วไป", "ควรระบุจุดอ้างอิงเพิ่มถ้าซอยซับซ้อน"], bank: ["อยู่ใกล้ ๆ แถวนี้", "ใช้บอกตำแหน่งในบทสนทนาทั่วไป", "ควรระบุจุดอ้างอิงเพิ่มถ้าซอยซับซ้อน", "ขอเช็กบิลค่ากาแฟ", "ใช้เฉพาะตอนซ่อมคอมพิวเตอร์ทางไกล", "ถามราคาซิมโทรศัพท์", "แปลว่าอยู่คนละเมืองเลย", "บอกอาการไข้ขึ้น", "นัดเวลาส่งการบ้าน"] },
+    { id: "G75", cat: "direction", word: "На второ́м этаже́", read: "นา ฟตา-โรม เอ-ตา-เฌ", hint: "จับชิปภาษาไทยให้ครบทั้งความหมาย ระดับการใช้งาน และข้อควรระวัง (3 ชิป)", note: "บอกตำแหน่งชั้นสอง — ระวังระบบนับชั้นในบางอาคาร/ประเทศที่ต่างกันเล็กน้อย", target: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก"], bank: ["อยู่ที่ชั้นสอง", "ใช้บอกตำแหน่งในอาคารเรียนหรือหอพัก", "เช็กป้ายชั้นให้ตรงกับระบบของตึก", "ขอรหัสผ่านอินเทอร์เน็ตหอ", "ใช้เฉพาะตอนสั่งยาแก้แพ้", "ถามทางไปชานชาลา", "แปลว่าอยู่ชั้นใต้ดินลึกสุด", "บอกว่ารู้สึกดีขึ้นแล้ว", "ขอสั่งกลับบ้าน"] }
+  ];
 
   const FLOW_MS = 220;
   const FLY_MS = 250;
@@ -1344,9 +587,8 @@
   let voicePlayer = null;
   let syncTimeoutId = null;
 
-  function baseFileName(path) {
-    if (!path) return "";
-    return path.split("/").pop().split("?")[0].toLowerCase();
+  function mediaKey(type, questId) {
+    return `override_${type}:${String(questId || "").toLowerCase()}`;
   }
 
   function openMediaDb() {
@@ -1362,22 +604,22 @@
     });
   }
 
-  async function saveLocalBlob(name, file) {
+  async function saveLocalBlob(key, file) {
     const db = await openMediaDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(MEDIA_STORE, "readwrite");
-      tx.objectStore(MEDIA_STORE).put(file, name);
+      tx.objectStore(MEDIA_STORE).put(file, key);
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error); };
     });
   }
 
-  async function getLocalBlob(name) {
+  async function getLocalBlob(key) {
     try {
       const db = await openMediaDb();
       return await new Promise((resolve) => {
         const tx = db.transaction(MEDIA_STORE, "readonly");
-        const req = tx.objectStore(MEDIA_STORE).get(name);
+        const req = tx.objectStore(MEDIA_STORE).get(key);
         req.onsuccess = () => { db.close(); resolve(req.result || null); };
         req.onerror = () => { db.close(); resolve(null); };
       });
@@ -1396,34 +638,65 @@
     } catch { return 0; }
   }
 
-  async function resolveMediaUrl(path) {
-    if (!path) return "";
-    const key = baseFileName(path);
+  async function resolveQuestMediaUrl(type, questId) {
+    const key = mediaKey(type, questId);
     if (localUrlCache.has(key)) return localUrlCache.get(key);
     const blob = await getLocalBlob(key);
-    if (blob) {
-      const url = URL.createObjectURL(blob);
-      localUrlCache.set(key, url);
-      return url;
-    }
-    return path;
+    if (!blob) return "";
+    const url = URL.createObjectURL(blob);
+    localUrlCache.set(key, url);
+    return url;
   }
 
-  async function importLocalFiles(fileList) {
-    if (!fileList || !fileList.length) return;
-    setSyncUi(`กำลังบันทึก ${fileList.length} ไฟล์ลงเครื่อง...`, "ซิงก์เว็บ", true);
-    for (const file of Array.from(fileList)) {
-      const key = baseFileName(file.name);
-      if (!key) continue;
-      await saveLocalBlob(key, file);
-      if (localUrlCache.has(key)) {
-        URL.revokeObjectURL(localUrlCache.get(key));
-        localUrlCache.delete(key);
-      }
+  async function handleQuestMediaUpload(type, inputEl) {
+    const file = inputEl?.files?.[0];
+    const item = QUESTS[queue[qPos % queue.length]];
+    if (!file || !item) return;
+
+    const key = mediaKey(type, item.id);
+    await saveLocalBlob(key, file);
+    if (localUrlCache.has(key)) {
+      URL.revokeObjectURL(localUrlCache.get(key));
+      localUrlCache.delete(key);
     }
-    await renderSavedSyncMeta();
-    const input = document.getElementById("localPackInput");
-    if (input) input.value = "";
+    inputEl.value = "";
+    await syncQuestMediaUi(item.id);
+    if (type === "audio") speakTarget();
+  }
+
+  async function syncQuestMediaUi(questId) {
+    const gifBox = document.getElementById("gifBox");
+    const gifImg = document.getElementById("gifImg");
+    const gifBtn = document.getElementById("uploadGifBtn");
+    const audioBtn = document.getElementById("uploadAudioBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
+
+    const gifUrl = await resolveQuestMediaUrl("gif", questId);
+    const audioUrl = await resolveQuestMediaUrl("audio", questId);
+
+    if (gifUrl) {
+      gifBox.classList.remove("empty");
+      if (gifImg.getAttribute("src") !== gifUrl) gifImg.src = gifUrl;
+      gifBtn.classList.add("has-file");
+      gifBtn.textContent = "🖼 ทับ GIF/ภาพ";
+    } else {
+      gifImg.removeAttribute("src");
+      gifBox.classList.add("empty");
+      gifBtn.classList.remove("has-file");
+      gifBtn.textContent = "🖼 อัปโหลด GIF/ภาพ";
+    }
+
+    if (audioUrl) {
+      audioBtn.classList.add("has-file");
+      audioBtn.textContent = "🎵 ทับเสียง";
+      ttsBtn.disabled = false;
+      ttsBtn.title = "ฟังเสียงของข้อนี้";
+    } else {
+      audioBtn.classList.remove("has-file");
+      audioBtn.textContent = "🎵 อัปโหลดเสียง";
+      ttsBtn.disabled = true;
+      ttsBtn.title = "ยังไม่ได้อัปโหลดเสียงของข้อนี้";
+    }
   }
 
   function stopVoice() {
@@ -1550,11 +823,7 @@
     if (!list) return;
     if (pickerElasticCleanup) pickerElasticCleanup();
 
-    let startY = 0;
-    let edge = 0;
-    let active = false;
-    let currentScale = 1;
-
+    let startY = 0, edge = 0, active = false, currentScale = 1;
     const setStretch = (scale, origin, animate) => {
       if (currentScale === scale && !animate) return;
       currentScale = scale;
@@ -1562,59 +831,26 @@
       list.style.transition = animate ? "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
       list.style.transform = scale === 1 ? "" : `scaleY(${scale})`;
     };
-
-    const onTouchStart = (e) => {
-      if (e.touches.length !== 1) return;
-      startY = e.touches[0].clientY;
-      edge = 0;
-      active = false;
-      setStretch(1, null, false);
-    };
-
+    const onTouchStart = (e) => { if (e.touches.length === 1) { startY = e.touches[0].clientY; edge = 0; active = false; setStretch(1, null, false); } };
     const onTouchMove = (e) => {
       if (e.touches.length !== 1) return;
-      const y = e.touches[0].clientY;
-      const dy = y - startY;
-      const atTop = list.scrollTop <= 0;
-      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
-
+      const y = e.touches[0].clientY, dy = y - startY;
+      const atTop = list.scrollTop <= 0, atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
       if (!active) {
-        if (atTop && dy > 6) {
-          edge = 1;
-          active = true;
-          startY = y;
-        } else if (atBottom && dy < -6) {
-          edge = -1;
-          active = true;
-          startY = y;
-        }
+        if (atTop && dy > 6) { edge = 1; active = true; startY = y; }
+        else if (atBottom && dy < -6) { edge = -1; active = true; startY = y; }
         return;
       }
-
       const delta = y - startY;
-      if ((edge === 1 && delta <= 0) || (edge === -1 && delta >= 0)) {
-        active = false;
-        edge = 0;
-        setStretch(1, null, false);
-        return;
-      }
-
-      const stretch = 1 + Math.min(0.045, Math.abs(delta) / 2600);
-      setStretch(stretch, edge === 1 ? "50% 0%" : "50% 100%", false);
+      if ((edge === 1 && delta <= 0) || (edge === -1 && delta >= 0)) { active = false; edge = 0; setStretch(1, null, false); return; }
+      setStretch(1 + Math.min(0.045, Math.abs(delta) / 2600), edge === 1 ? "50% 0%" : "50% 100%", false);
     };
-
-    const onTouchEnd = () => {
-      if (!active && currentScale === 1) return;
-      active = false;
-      edge = 0;
-      setStretch(1, null, true);
-    };
+    const onTouchEnd = () => { if (active || currentScale !== 1) { active = false; edge = 0; setStretch(1, null, true); } };
 
     list.addEventListener("touchstart", onTouchStart, { passive: true });
     list.addEventListener("touchmove", onTouchMove, { passive: true });
     list.addEventListener("touchend", onTouchEnd, { passive: true });
     list.addEventListener("touchcancel", onTouchEnd, { passive: true });
-
     pickerElasticCleanup = () => {
       list.removeEventListener("touchstart", onTouchStart);
       list.removeEventListener("touchmove", onTouchMove);
@@ -1656,9 +892,7 @@
     list.scrollTop = 0;
     scrollPickerToCurrent("instant");
     bindPickerElasticScroll();
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => picker.classList.add("is-open"));
-    });
+    requestAnimationFrame(() => requestAnimationFrame(() => picker.classList.add("is-open")));
   }
 
   function closeQuestPicker() {
@@ -1667,10 +901,7 @@
     clearTimeout(pickerCloseTimer);
     picker.classList.remove("is-open");
     pickerCloseTimer = setTimeout(() => {
-      if (pickerElasticCleanup) {
-        pickerElasticCleanup();
-        pickerElasticCleanup = null;
-      }
+      if (pickerElasticCleanup) { pickerElasticCleanup(); pickerElasticCleanup = null; }
       picker.classList.add("hidden");
       unlockBodyScroll();
     }, 240);
@@ -1689,15 +920,11 @@
   }
 
   function clearAnimClasses(el) {
-    el.classList.remove(
-      "is-hidden", "is-leaving", "is-entering",
-      "anim-in-zoom", "anim-out-push", "anim-in-pull"
-    );
+    el.classList.remove("is-hidden", "is-entering", "anim-in-zoom", "anim-in-pull");
   }
 
   function switchViewZoom(targetView, direction) {
     clearTimeout(viewTimer);
-    const stackEl = document.querySelector(".stage-stack");
     const homeEl = document.getElementById("homeView");
     const playEl = document.getElementById("playView");
     const incoming = targetView === "play" ? playEl : homeEl;
@@ -1712,45 +939,22 @@
 
     view = targetView;
     syncChrome();
-
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
-    outgoing.style.visibility = "";
-    incoming.style.visibility = "";
-
-    if (!isIn) {
-      outgoing.classList.add("is-hidden");
-      incoming.classList.add("is-entering", "anim-in-pull");
-      window.scrollTo({ top: homeScrollY, behavior: "instant" });
-
-      const finishOut = () => {
-        clearTimeout(viewTimer);
-        incoming.removeEventListener("animationend", finishOut);
-        activeFinish = null;
-        clearAnimClasses(incoming);
-        syncChrome();
-      };
-      activeFinish = finishOut;
-      incoming.addEventListener("animationend", finishOut, { once: true });
-      viewTimer = setTimeout(finishOut, FLOW_MS + 50);
-      return;
-    }
-
     outgoing.classList.add("is-hidden");
-    stackEl.classList.remove("is-transitioning");
-    incoming.classList.add("is-entering", "anim-in-zoom");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    incoming.classList.add("is-entering", isIn ? "anim-in-zoom" : "anim-in-pull");
+    window.scrollTo({ top: isIn ? 0 : homeScrollY, behavior: "instant" });
 
-    const finishIn = () => {
+    const finish = () => {
       clearTimeout(viewTimer);
-      incoming.removeEventListener("animationend", finishIn);
+      incoming.removeEventListener("animationend", finish);
       activeFinish = null;
       clearAnimClasses(incoming);
       syncChrome();
     };
-    activeFinish = finishIn;
-    incoming.addEventListener("animationend", finishIn, { once: true });
-    viewTimer = setTimeout(finishIn, FLOW_MS + 50);
+    activeFinish = finish;
+    incoming.addEventListener("animationend", finish, { once: true });
+    viewTimer = setTimeout(finish, FLOW_MS + 50);
   }
 
   function openCategory(catId) {
@@ -1825,9 +1029,10 @@
 
   async function speakTarget() {
     const item = QUESTS[queue[qPos % queue.length]];
-    if (!item || !item.audio) return;
+    if (!item) return;
+    const src = await resolveQuestMediaUrl("audio", item.id);
+    if (!src) return;
     stopVoice();
-    const src = await resolveMediaUrl(item.audio);
     const player = new Audio(src);
     player.preload = "auto";
     player.playbackRate = 1.0;
@@ -1852,13 +1057,7 @@
     const canAfford = state.xp >= HINT_COST;
     const hasChip = hasRemainingHintChip();
     btn.disabled = !(canAfford && hasChip);
-    if (!canAfford) {
-      btn.title = `XP ไม่พอ (ต้องใช้ ${HINT_COST} XP • ผ่านด่านได้ +${XP_PER_WIN} XP)`;
-    } else if (!hasChip) {
-      btn.title = "ใบ้ครบทุกชิปในข้อนี้แล้ว";
-    } else {
-      btn.title = `ใบ้ชิปแรก (-${HINT_COST} XP)`;
-    }
+    btn.title = !canAfford ? `XP ไม่พอ (ต้องใช้ ${HINT_COST} XP)` : (!hasChip ? "ใบ้ครบทุกชิปในข้อนี้แล้ว" : `ใบ้ชิปแรก (-${HINT_COST} XP)`);
   }
 
   function renderHud() {
@@ -1875,18 +1074,11 @@
   }
 
   function paintQuestionContent() {
-    const qIdx = queue[qPos % queue.length];
-    const item = QUESTS[qIdx];
+    const item = QUESTS[queue[qPos % queue.length]];
     const showStress = document.getElementById("optStress").checked;
     const showTh = document.getElementById("optTh").checked;
 
-    const gifBox = document.getElementById("gifBox");
-    const gifImg = document.getElementById("gifImg");
-    gifBox.classList.remove("broken");
-    resolveMediaUrl(item.gif).then((url) => {
-      if (gifImg.getAttribute("src") !== url) gifImg.src = url;
-    });
-
+    syncQuestMediaUi(item.id);
     document.getElementById("catTag").textContent = getCatObj(item.cat).label;
     document.getElementById("ruWord").textContent = showStress ? item.word : stripStress(item.word);
     document.getElementById("ruRead").textContent = showTh ? `คำอ่าน: ${item.read}` : "ซ่อนคำอ่าน";
@@ -1900,27 +1092,18 @@
 
   function renderQ(resetSelection = true, animateSwap = false) {
     renderHud();
-    const qIdx = queue[qPos % queue.length];
-    const item = QUESTS[qIdx];
+    const item = QUESTS[queue[qPos % queue.length]];
     const card = document.getElementById("stageCard");
 
     if (resetSelection) {
-      stopVoice();
-      stopClearTimers();
-      clearTimeout(layoutTimer);
-      picked = [];
-      flyingBankSet.clear();
-      flyingTrayPos = -1;
+      stopVoice(); stopClearTimers(); clearTimeout(layoutTimer);
+      picked = []; flyingBankSet.clear(); flyingTrayPos = -1;
       bankOrder = item.bank.map((w, i) => ({ i, w })).sort(() => Math.random() - 0.5);
       hideResult(animateSwap);
     }
 
     card.classList.remove("ok-glow", "bad-glow");
-
-    if (!animateSwap) {
-      paintQuestionContent();
-      return;
-    }
+    if (!animateSwap) { paintQuestionContent(); return; }
 
     clearTimeout(swapTimer);
     card.classList.add("q-swap");
@@ -1934,56 +1117,34 @@
   function smoothLayoutUpdate(updateFn) {
     const tray = document.getElementById("tray");
     if (!tray || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-      updateFn();
-      return;
+      updateFn(); return;
     }
-
     clearTimeout(layoutTimer);
     const oldH = tray.getBoundingClientRect().height;
     updateFn();
-
     tray.style.transition = "none";
     tray.style.height = "auto";
     const newH = tray.getBoundingClientRect().height;
-
-    if (Math.abs(oldH - newH) <= 1) {
-      tray.style.height = "";
-      tray.style.transition = "";
-      return;
-    }
-
+    if (Math.abs(oldH - newH) <= 1) { tray.style.height = ""; tray.style.transition = ""; return; }
     tray.style.height = `${oldH}px`;
     void tray.offsetHeight;
-
     requestAnimationFrame(() => {
       tray.style.transition = `height ${FLOW_MS}ms var(--steady-ease)`;
       tray.style.height = `${newH}px`;
-      layoutTimer = setTimeout(() => {
-        tray.style.transition = "";
-        tray.style.height = "";
-      }, FLOW_MS + 30);
+      layoutTimer = setTimeout(() => { tray.style.transition = ""; tray.style.height = ""; }, FLOW_MS + 30);
     });
   }
 
   function drawTrayAndBank() {
     const tray = document.getElementById("tray");
     const bank = document.getElementById("bank");
-
     const seen = new Set();
-    const dedupedPicked = picked.filter((p) => {
-      if (seen.has(p.i)) return false;
-      seen.add(p.i);
-      return true;
-    });
-    if (dedupedPicked.length !== picked.length) picked = dedupedPicked;
+    picked = picked.filter((p) => (seen.has(p.i) ? false : (seen.add(p.i), true)));
 
     const sig = picked.map((p, i) => `${p.i}:${i === flyingTrayPos ? 1 : 0}`).join("|");
     if (tray.dataset.sig !== sig) {
       tray.innerHTML = picked.length
-        ? picked.map((p, i) => {
-            const hide = i === flyingTrayPos ? "flight-hide" : "";
-            return `<button class="chip ${hide}" data-tray-pos="${i}" data-chip-i="${p.i}" onclick="removePick(${i})">${p.w} ✕</button>`;
-          }).join("")
+        ? picked.map((p, i) => `<button class="chip ${i === flyingTrayPos ? "flight-hide" : ""}" data-tray-pos="${i}" data-chip-i="${p.i}" onclick="removePick(${i})">${p.w} ✕</button>`).join("")
         : `<span style="color:var(--muted);font-size:0.88rem;">จิ้มชิปความหมาย + คนใช้ + ข้อควรระวัง (จิ้มซ้ำในถาดเพื่อถอด)</span>`;
       tray.dataset.sig = sig;
     }
@@ -1991,84 +1152,49 @@
     bank.innerHTML = bankOrder.map(({ i, w }) => {
       const used = picked.some(p => p.i === i);
       const isFlying = flyingBankSet.has(i);
-      const hide = isFlying ? "flight-hide" : "";
-      const disabled = used || isFlying ? "disabled" : "";
-      return `<button class="chip ${used ? "used" : ""} ${hide}" data-bank-idx="${i}" ${disabled} onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
+      return `<button class="chip ${used ? "used" : ""} ${isFlying ? "flight-hide" : ""}" data-bank-idx="${i}" ${used || isFlying ? "disabled" : ""} onclick="addPick(${i}, '${w.replace(/'/g, "\\'")}')">${w}</button>`;
     }).join("");
     syncHintButton();
   }
 
   function flyChip(fromRect, targetEl, label, onDone) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (onDone) onDone();
-      return;
-    }
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { if (onDone) onDone(); return; }
     const tray = document.getElementById("tray");
     const trayRect = tray ? tray.getBoundingClientRect() : null;
-    if (!trayRect) {
-      if (onDone) onDone();
-      return;
-    }
+    if (!trayRect) { if (onDone) onDone(); return; }
 
     const safeMaxW = Math.max(120, Math.min(trayRect.width - 20, window.innerWidth - 32));
     const rawW = Math.ceil(fromRect.width) + 4;
     const fitsOneLine = rawW <= safeMaxW;
     const lockW = fitsOneLine ? rawW : safeMaxW;
-    const minH = Math.ceil(fromRect.height) || 34;
-
     const curX = Math.max(16, Math.min(fromRect.left, window.innerWidth - lockW - 16));
     const curY = fromRect.top;
 
     const flyer = document.createElement("div");
     flyer.className = "chip-flyer";
     flyer.textContent = label;
-    flyer.style.transition = "none";
-    flyer.style.left = "0px";
-    flyer.style.top = "0px";
-    flyer.style.whiteSpace = fitsOneLine ? "nowrap" : "normal";
-    flyer.style.width = `${lockW}px`;
-    flyer.style.minHeight = `${minH}px`;
-    flyer.style.opacity = "0.96";
-    flyer.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+    flyer.style.cssText = `left:0;top:0;white-space:${fitsOneLine ? "nowrap" : "normal"};width:${lockW}px;min-height:${Math.ceil(fromRect.height) || 34}px;opacity:0.96;transform:translate3d(${curX}px,${curY}px,0)`;
     document.body.appendChild(flyer);
 
     const startTime = performance.now();
-    let rafId = 0;
-    let cancelled = false;
-
-    const cleanup = () => {
-      cancelled = true;
-      cancelAnimationFrame(rafId);
-      flyer.remove();
-    };
-
+    let rafId = 0, cancelled = false;
+    const cleanup = () => { cancelled = true; cancelAnimationFrame(rafId); flyer.remove(); };
     const step = (now) => {
       if (cancelled) return;
       const t = Math.min(1, (now - startTime) / FLY_MS);
       const ease = 1 - Math.pow(1 - t, 3);
-
       const curTray = document.getElementById("tray");
       const curTrayRect = curTray ? curTray.getBoundingClientRect() : trayRect;
       const toEl = (targetEl && targetEl.isConnected) ? targetEl : curTray;
       const toRect = toEl ? toEl.getBoundingClientRect() : curTrayRect;
-
       const minX = curTrayRect ? curTrayRect.left + 10 : 16;
-      const maxX = curTrayRect
-        ? Math.max(minX, curTrayRect.right - lockW - 10)
-        : Math.max(16, window.innerWidth - lockW - 16);
+      const maxX = curTrayRect ? Math.max(minX, curTrayRect.right - lockW - 10) : Math.max(16, window.innerWidth - lockW - 16);
       const targetX = toRect ? Math.max(minX, Math.min(toRect.left, maxX)) : curX;
       const targetY = toRect ? toRect.top : curY;
-
-      if (!toRect || toRect.bottom < 0 || toRect.top > window.innerHeight) {
-        flyer.style.opacity = String(Math.max(0, 1 - t * 2));
-      }
-
-      flyer.style.transform = `translate3d(${curX + (targetX - curX) * ease}px, ${curY + (targetY - curY) * ease}px, 0)`;
-
+      flyer.style.transform = `translate3d(${curX + (targetX - curX) * ease}px,${curY + (targetY - curY) * ease}px,0)`;
       if (t < 1) rafId = requestAnimationFrame(step);
       else { flyer.remove(); if (onDone) onDone(); }
     };
-
     rafId = requestAnimationFrame(step);
     clearTimers.push(cleanup);
   }
@@ -2078,68 +1204,43 @@
     stopClearTimers();
     const sourceEl = document.querySelector(`.bank .chip[data-bank-idx="${i}"]`);
     const fromRect = sourceEl ? sourceEl.getBoundingClientRect() : null;
-
-    flyingBankSet.clear();
-    flyingBankSet.add(i);
+    flyingBankSet.clear(); flyingBankSet.add(i);
     picked.push({ i, w });
     const trayPos = picked.length - 1;
     flyingTrayPos = trayPos;
     smoothLayoutUpdate(drawTrayAndBank);
-
     const targetEl = document.querySelector(`.tray .chip[data-tray-pos="${trayPos}"]`);
     if (fromRect && targetEl) {
-      requestAnimationFrame(() => {
-        flyChip(fromRect, targetEl, w, () => {
-          flyingBankSet.delete(i);
-          flyingTrayPos = -1;
-          drawTrayAndBank();
-        });
-      });
+      requestAnimationFrame(() => flyChip(fromRect, targetEl, w, () => { flyingBankSet.delete(i); flyingTrayPos = -1; drawTrayAndBank(); }));
     } else {
-      flyingBankSet.delete(i);
-      flyingTrayPos = -1;
-      drawTrayAndBank();
+      flyingBankSet.delete(i); flyingTrayPos = -1; drawTrayAndBank();
     }
   }
 
   function removePick(pos) {
     if (pos < 0 || pos >= picked.length) return;
-    stopClearTimers();
-    picked.splice(pos, 1);
-    flyingBankSet.clear();
-    flyingTrayPos = -1;
-    smoothLayoutUpdate(drawTrayAndBank);
+    stopClearTimers(); picked.splice(pos, 1);
+    flyingBankSet.clear(); flyingTrayPos = -1; smoothLayoutUpdate(drawTrayAndBank);
   }
 
   function clearTray() {
     if (!picked.length) return;
-    stopClearTimers();
-    picked = [];
-    flyingBankSet.clear();
-    flyingTrayPos = -1;
-    smoothLayoutUpdate(drawTrayAndBank);
+    stopClearTimers(); picked = [];
+    flyingBankSet.clear(); flyingTrayPos = -1; smoothLayoutUpdate(drawTrayAndBank);
   }
 
   function useHint() {
     if (state.xp < HINT_COST) {
-      beep(false);
-      bumpBox("xpBox");
-      syncHintButton();
-      showResult(
-        false,
-        `XP ไม่พอใช้ใบ้ (ต้องใช้ ${HINT_COST} XP)`,
-        `ตอนนี้มี ${state.xp} XP — ผ่านด่านให้ได้ +${XP_PER_WIN} XP ก่อนนะ`
-      );
+      beep(false); bumpBox("xpBox"); syncHintButton();
+      showResult(false, `XP ไม่พอใช้ใบ้ (ต้องใช้ ${HINT_COST} XP)`, `ตอนนี้มี ${state.xp} XP`);
       return;
     }
     const item = QUESTS[queue[qPos % queue.length]];
     const nextWord = item.target.find(t => !picked.some(p => p.w === t));
-    if (!nextWord) { syncHintButton(); return; }
-    const match = bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
+    const match = nextWord && bankOrder.find(b => b.w === nextWord && !picked.some(p => p.i === b.i));
     if (!match) { syncHintButton(); return; }
     state.xp = Math.max(0, state.xp - HINT_COST);
-    saveState(); renderHud(); bumpBox("xpBox");
-    addPick(match.i, match.w);
+    saveState(); renderHud(); bumpBox("xpBox"); addPick(match.i, match.w);
   }
 
   function checkSentence() {
@@ -2151,16 +1252,11 @@
     const ok = chosen.length === expected.length && chosen.every((w, i) => w === expected[i]);
 
     const card = document.getElementById("stageCard");
-    card.classList.remove("ok-glow", "bad-glow");
-    void card.offsetWidth;
+    card.classList.remove("ok-glow", "bad-glow"); void card.offsetWidth;
     card.classList.add(ok ? "ok-glow" : "bad-glow");
 
     beep(ok);
-    showResult(
-      ok,
-      ok ? `ถูกต้อง (+${XP_PER_WIN} XP)` : "ยังไม่ตรงบริบท ลองจัดใหม่อีกที",
-      `ครบชุด: ${item.target.join(" • ")}`
-    );
+    showResult(ok, ok ? `ถูกต้อง (+${XP_PER_WIN} XP)` : "ยังไม่ตรงบริบท ลองจัดใหม่อีกที", `ครบชุด: ${item.target.join(" • ")}`);
 
     if (ok) {
       state.xp += XP_PER_WIN; state.streak += 1;
@@ -2175,61 +1271,31 @@
   }
 
   function saveSyncMeta(done, total) {
-    try {
-      if (total <= 0) return;
-      localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
-    } catch (_) {}
+    try { if (total > 0) localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() })); } catch (_) {}
   }
 
   async function renderSavedSyncMeta() {
     const localCount = await countLocalFiles();
-    if (localCount > 0) {
-      setSyncUi(`ในเครื่อง ${localCount} ไฟล์`, "ซิงก์เว็บ", false);
-    } else {
-      setSyncUi("ไม่มีไฟล์", "ซิงก์เว็บ", false);
-    }
+    setSyncUi(localCount > 0 ? `ในเครื่อง ${localCount} ไฟล์` : "ไม่มีไฟล์", "ซิงก์เว็บ", false);
   }
 
   function setSyncUi(text, btnText, disabled) {
     const btn = document.getElementById("syncOfflineBtn");
     const statusEl = document.getElementById("syncStatus");
     if (statusEl) statusEl.textContent = text;
-    if (btn) {
-      btn.disabled = !!disabled;
-      btn.textContent = btnText;
-    }
+    if (btn) { btn.disabled = !!disabled; btn.textContent = btnText; }
   }
 
   async function syncOfflinePack() {
-    if (!("serviceWorker" in navigator)) {
-      setSyncUi("เครื่องนี้ไม่รองรับ Service Worker", "ซิงก์เว็บ", false);
-      return;
-    }
-    if (!navigator.onLine) {
-      await renderSavedSyncMeta();
-      return;
-    }
-
+    if (!("serviceWorker" in navigator) || !navigator.onLine) { await renderSavedSyncMeta(); return; }
     clearTimeout(syncTimeoutId);
-    setSyncUi("กำลังส่งชุดไฟล์ให้แคช...", "กำลังซิงก์...", true);
-
+    setSyncUi("กำลังซิงก์โค้ดเว็บ...", "กำลังซิงก์...", true);
     try {
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active || reg.waiting || reg.installing;
       if (!worker) throw new Error("no worker");
-
-      const candidates = ["./", "./index.html", "./manifest.json", "./sw.js"];
-      QUESTS.forEach((q) => {
-        if (q.gif) candidates.push(q.gif);
-        if (q.audio) candidates.push(q.audio);
-      });
-      const uniqueUrls = Array.from(new Set(candidates));
-
-      syncTimeoutId = setTimeout(async () => {
-        await renderSavedSyncMeta();
-      }, 15000);
-
-      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: uniqueUrls });
+      syncTimeoutId = setTimeout(renderSavedSyncMeta, 15000);
+      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: ["./", "./index.html", "./manifest.json", "./sw.js"] });
     } catch (_) {
       clearTimeout(syncTimeoutId);
       await renderSavedSyncMeta();
@@ -2239,24 +1305,17 @@
   navigator.serviceWorker?.addEventListener("message", async (event) => {
     if (event.data?.type === "SYNC_DONE") {
       clearTimeout(syncTimeoutId);
-      const done = Number(event.data.done) || 0;
-      const total = Number(event.data.total) || 0;
+      const done = Number(event.data.done) || 0, total = Number(event.data.total) || 0;
       if (done > 0) saveSyncMeta(done, total);
       await renderSavedSyncMeta();
     }
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeQuestPicker();
-  });
-
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeQuestPicker(); });
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
-  applyTheme();
-  renderHome();
-  syncChrome();
-  renderSavedSyncMeta();
+  applyTheme(); renderHome(); syncChrome(); renderSavedSyncMeta();
 </script>
 </body>
 </html>
