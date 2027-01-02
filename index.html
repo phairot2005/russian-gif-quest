@@ -81,7 +81,7 @@
     }
     .sync-info { flex: 1; min-width: 180px; }
     .sync-title { font-weight: 800; font-size: 0.88rem; }
-    .sync-status { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .sync-status { font-size: 0.78rem; color: var(--muted); margin-top: 2px; line-height: 1.38; }
     .sync-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .sync-btn {
       background: var(--accent-2); color: #082f49; border: none;
@@ -376,8 +376,8 @@
       </div>
       <div class="sync-card">
         <div class="sync-info">
-          <div class="sync-title">พื้นที่สื่อในเครื่อง (IndexedDB)</div>
-          <div class="sync-status" id="syncStatus">ไม่มีไฟล์</div>
+          <div class="sync-title">ข้อมูลในเครื่อง &amp; เว็บ</div>
+          <div class="sync-status" id="syncStatus">สื่อในเครื่อง 0 ไฟล์ • ซิงก์เว็บอัปเดตเฉพาะตัวหนังสือ/โค้ด</div>
         </div>
         <div class="sync-actions">
           <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">ซิงก์เว็บ</button>
@@ -1276,7 +1276,11 @@
 
   async function renderSavedSyncMeta() {
     const localCount = await countLocalFiles();
-    setSyncUi(localCount > 0 ? `ในเครื่อง ${localCount} ไฟล์` : "ไม่มีไฟล์", "ซิงก์เว็บ", false);
+    setSyncUi(
+      `สื่อในเครื่อง ${localCount} ไฟล์ • ซิงก์เว็บอัปเดตเฉพาะตัวหนังสือ/โค้ด`,
+      "ซิงก์เว็บ",
+      false
+    );
   }
 
   function setSyncUi(text, btnText, disabled) {
@@ -1289,7 +1293,7 @@
   async function syncOfflinePack() {
     if (!("serviceWorker" in navigator) || !navigator.onLine) { await renderSavedSyncMeta(); return; }
     clearTimeout(syncTimeoutId);
-    setSyncUi("กำลังซิงก์โค้ดเว็บ...", "กำลังซิงก์...", true);
+    setSyncUi("กำลังซิงก์ตัวหนังสือ/โค้ดจากเว็บ...", "กำลังซิงก์...", true);
     try {
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active || reg.waiting || reg.installing;
