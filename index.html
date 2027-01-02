@@ -278,6 +278,9 @@
       width: 32px; height: 32px; padding: 0;
       font-size: 0.96rem; line-height: 1; text-align: center;
     }
+    body.light .top .theme-btn {
+      padding-right: 3px;
+    }
     .chip:active { transform: scale(0.96); }
     .chip.used { opacity: 0.22; pointer-events: none; }
     .chip.flight-hide { opacity: 0; }
@@ -452,7 +455,7 @@
       <div class="sync-card">
         <div class="sync-info">
           <div class="sync-title">อัปเดตข้อมูล &amp; ไฟล์ออฟไลน์</div>
-          <div class="sync-status" id="syncStatus">กดตอนมีเน็ตเพื่อดึงจากเว็บ หรือเลือกไฟล์ GIF/เสียงจากเครื่อง</div>
+          <div class="sync-status" id="syncStatus">ไม่มีไฟล์</div>
         </div>
         <div class="sync-actions">
           <input type="file" id="localPackInput" multiple accept="image/gif,audio/*" hidden onchange="importLocalFiles(this.files)" />
@@ -1557,33 +1560,16 @@
   function saveSyncMeta(done, total) {
     try {
       if (total <= 0) return;
-      const existingRaw = localStorage.getItem(SYNC_META_KEY);
-      if (done === 0 && existingRaw) {
-        const existing = JSON.parse(existingRaw);
-        if (existing && existing.done > 0) return;
-      }
       localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
     } catch (_) {}
-  }
-
-  function readSyncMeta() {
-    try {
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (!raw) return null;
-      const meta = JSON.parse(raw);
-      return (meta && typeof meta.done === "number") ? meta : null;
-    } catch (_) { return null; }
   }
 
   async function renderSavedSyncMeta() {
     const localCount = await countLocalFiles();
     if (localCount > 0) {
       setSyncUi(`ในเครื่อง ${localCount} ไฟล์`, "ซิงก์เว็บ", false);
-      return;
-    }
-    const meta = readSyncMeta();
-    if (meta && meta.done > 0) {
-      setSyncUi(`ในเครื่อง ${meta.done} ไฟล์`, "ซิงก์เว็บ", false);
+    } else {
+      setSyncUi("ไม่มีไฟล์", "ซิงก์เว็บ", false);
     }
   }
 
@@ -1603,9 +1589,7 @@
       return;
     }
     if (!navigator.onLine) {
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (raw) renderSavedSyncMeta();
-      else setSyncUi("ไม่มีเน็ต ลองเปิดเน็ตแล้วกดซิงก์ใหม่", "ซิงก์เว็บ", false);
+      await renderSavedSyncMeta();
       return;
     }
 
@@ -1631,9 +1615,7 @@
       worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: uniqueUrls });
     } catch (_) {
       clearTimeout(syncTimeoutId);
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (raw) renderSavedSyncMeta();
-      else setSyncUi("ซิงก์ไม่สำเร็จ ลองเช็กเน็ตหรือรีเฟรชหน้า", "ซิงก์เว็บ", false);
+      await renderSavedSyncMeta();
     }
   }
 
